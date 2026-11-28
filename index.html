@@ -30,7 +30,7 @@
       "url": "https://elvonstore-lang.github.io/ELVON-STORE/",
       "logo": "https://elvonstore-lang.github.io/ELVON-STORE/apple-touch-icon.png",
       "image": "https://elvonstore-lang.github.io/ELVON-STORE/og-image.jpg",
-      "sameAs": ["https://www.instagram.com/elvon__store", "https://www.facebook.com/share/1E8MUe7q3p/"],
+      "sameAs": ["https://www.instagram.com/elvon__store", "https://www.facebook.com/share/1E8MUe7q3p/", "https://www.tiktok.com/@.elvon_store"],
       "description": "متجر إلفون للإكسسوارات والملحقات التقنية في طنجة، المغرب",
       "address": {
         "@type": "PostalAddress",
@@ -50,7 +50,7 @@
 
     <!-- Tailwind CSS -->
     <!-- tw.css: Tailwind مبني مسبقا (أسرع بزاف من cdn.tailwindcss.com). ملي تزيد classes جداد عاود بنيه: npx tailwindcss@3.4.17 -c tailwind.config.js -o tw.css --minify -->
-    <link rel="stylesheet" href="tw.css?v=20261128e">
+    <link rel="stylesheet" href="tw.css?v=20261128f">
     <!-- Lucide Icons -->
     <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 
@@ -460,12 +460,12 @@
                 <!-- شريط البحث الذكي -->
                 <div id="search-wrap" class="relative flex-1 max-w-xl">
                     <input type="text" id="main-search-input" placeholder="ابحث عن هاتف، شاحن، سماعة، كفر، ساعة ذكية..."
-                           oninput="handleSearchInput(this.value)" onfocus="renderSearchSuggestions()" onkeydown="if(event.key==='Enter'){commitSearch()}" autocomplete="off"
+                           oninput="handleSearchInput(this.value)" onfocus="renderSearchSuggestions()" onkeydown="if(event.key==='Enter'){commitSearch()}" autocomplete="off" enterkeyhint="search"
                            class="w-full bg-elvon-card text-white placeholder-zinc-500 text-xs sm:text-sm rounded-full pr-4 pl-11 h-10 border border-elvon-border focus:outline-none focus:border-[#DC0A14] transition-all">
                     <button onclick="commitSearch()" class="absolute left-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#DC0A14] hover:bg-[#B90810] text-white flex items-center justify-center transition-colors" title="بحث" aria-label="بحث">
                         <i data-lucide="search" class="w-4 h-4"></i>
                     </button>
-                    <div id="search-suggest" class="hidden absolute top-full right-0 left-0 mt-2 bg-elvon-card border border-elvon-border rounded-2xl shadow-2xl overflow-hidden z-50 max-h-80 overflow-y-auto"></div>
+                    <div id="search-suggest" class="hidden absolute top-full right-0 left-0 min-w-[300px] mt-2 bg-elvon-card border border-elvon-border rounded-2xl shadow-2xl overflow-hidden z-50 max-h-80 overflow-y-auto"></div>
                 </div>
 
                 <!-- اللغة، المفضلة، ELVON AI والسلة -->
@@ -569,7 +569,7 @@
                     ⚡ أحسن شاحن سريع
                 </button>
                 <button onclick="openElvonAiModal()" class="px-4 py-2.5 rounded-xl bg-[#DC0A14] hover:bg-[#B90810] text-white text-xs sm:text-sm font-black flex items-center gap-2 elvon-shadow">
-                    <i data-lucide="message-square-sparkles" class="w-4 h-4"></i>
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
                     <span>تحدث مع ELVON AI</span>
                 </button>
             </div>
@@ -631,13 +631,17 @@
 
         <!-- شبكة المنتجات -->
         <section>
+            <p id="search-loose-note" class="hidden text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 mb-3"></p>
             <div id="store-products-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"></div>
 
             <div id="empty-search-state" class="hidden text-center py-14 bg-elvon-card border border-elvon-border rounded-3xl">
                 <i data-lucide="package-search" class="w-12 h-12 text-zinc-600 mx-auto mb-3"></i>
                 <h3 class="text-base font-black text-white" data-i18n="noResultsTitle">لم نجد منتجات مطابقة</h3>
                 <p class="text-xs text-zinc-400 mt-1 mb-4" data-i18n="noResultsDesc">جرب البحث بكلمة أخرى أو اعرض جميع المنتجات المتوفرة.</p>
-                <button onclick="resetFilters()" class="px-5 py-2 rounded-xl bg-[#DC0A14] text-white text-xs font-black" data-i18n="showAllBtn">عرض كل المنتجات</button>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button onclick="resetFilters()" class="px-5 py-2 rounded-xl bg-[#DC0A14] text-white text-xs font-black" data-i18n="showAllBtn">عرض كل المنتجات</button>
+                    <button onclick="askMissingProduct()" class="px-5 py-2 rounded-xl bg-[#25D366] text-white text-xs font-black">ما لقيتيهش؟ سولنا ف واتساب</button>
+                </div>
             </div>
         </section>
 
@@ -872,12 +876,14 @@
                     <p id="low-stock-summary" class="text-[11px] text-zinc-400 mt-0.5"></p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="toggleProductHealth()" id="health-btn" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-black flex items-center gap-1.5" title="كيقلب على الأخطاء ف المنتجات (سميات، أقسام، أثمنة، صور)">🩺 فحص المنتجات</button>
                     <button onclick="optimizeAllImages()" id="opt-img-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black flex items-center gap-1.5" title="كيصغر الصور باش يولي الموقع أسرع">⚡ ضغط الصور</button>
                     <button onclick="openProductModal()" class="px-3.5 py-2 rounded-xl bg-[#DC0A14] text-white text-xs font-black flex items-center gap-1.5">
                         <i data-lucide="image-plus" class="w-4 h-4"></i> إكسسوار جديد
                     </button>
                 </div>
             </div>
+            <div id="product-health" class="hidden border-b border-elvon-border p-4 sm:p-5 space-y-2"></div>
             <div class="overflow-x-auto">
                 <table class="w-full text-right border-collapse">
                     <thead>
@@ -1043,15 +1049,15 @@
 
                 <!-- نموذج معلومات العميل وإرسال الطلب إلى واتساب -->
                 <form id="checkout-form" onsubmit="submitOrder(event)" class="space-y-2">
-                    <input type="text" id="customer-name" required placeholder="الاسم الكامل"
+                    <input type="text" id="customer-name" required autocomplete="name" placeholder="الاسم الكامل"
                            class="w-full bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]">
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="tel" id="customer-phone" required placeholder="رقم الهاتف (06...)"
+                        <input type="tel" id="customer-phone" required inputmode="tel" autocomplete="tel" maxlength="16" placeholder="رقم الهاتف (06...)"
                                class="w-full bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]">
                         <select id="customer-city" onchange="updateCartUI()" class="w-full bg-elvon-black border border-elvon-border rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]"><option value="طنجة">طنجة</option><option value="تطوان">تطوان</option><option value="الدار البيضاء">الدار البيضاء</option><option value="الرباط">الرباط</option><option value="فاس">فاس</option><option value="مراكش">مراكش</option><option value="أكادير">أكادير</option><option value="مكناس">مكناس</option><option value="وجدة">وجدة</option><option value="القنيطرة">القنيطرة</option><option value="سلا">سلا</option><option value="تمارة">تمارة</option><option value="المحمدية">المحمدية</option><option value="الجديدة">الجديدة</option><option value="آسفي">آسفي</option><option value="بني ملال">بني ملال</option><option value="خريبكة">خريبكة</option><option value="الناظور">الناظور</option><option value="تازة">تازة</option><option value="العرائش">العرائش</option><option value="القصر الكبير">القصر الكبير</option><option value="الحسيمة">الحسيمة</option><option value="شفشاون">شفشاون</option><option value="وزان">وزان</option><option value="أصيلة">أصيلة</option><option value="المضيق">المضيق</option><option value="الفنيدق">الفنيدق</option><option value="مرتيل">مرتيل</option><option value="سطات">سطات</option><option value="برشيد">برشيد</option><option value="بن سليمان">بن سليمان</option><option value="الخميسات">الخميسات</option><option value="تيفلت">تيفلت</option><option value="الصويرة">الصويرة</option><option value="ورزازات">ورزازات</option><option value="الرشيدية">الرشيدية</option><option value="ميدلت">ميدلت</option><option value="إفران">إفران</option><option value="خنيفرة">خنيفرة</option><option value="أزرو">أزرو</option><option value="صفرو">صفرو</option><option value="تيزنيت">تيزنيت</option><option value="إنزكان">إنزكان</option><option value="آيت ملول">آيت ملول</option><option value="تارودانت">تارودانت</option><option value="طانطان">طانطان</option><option value="كلميم">كلميم</option><option value="العيون">العيون</option><option value="الداخلة">الداخلة</option><option value="بوجدور">بوجدور</option><option value="السمارة">السمارة</option><option value="الفقيه بن صالح">الفقيه بن صالح</option><option value="قلعة السراغنة">قلعة السراغنة</option><option value="سيدي سليمان">سيدي سليمان</option><option value="سيدي قاسم">سيدي قاسم</option><option value="سيدي بنور">سيدي بنور</option><option value="الوالدية">الوالدية</option><option value="أزيلال">أزيلال</option><option value="بركان">بركان</option><option value="تاوريرت">تاوريرت</option><option value="جرادة">جرادة</option><option value="فجيج">فجيج</option><option value="بوعرفة">بوعرفة</option><option value="زاكورة">زاكورة</option><option value="تنغير">تنغير</option><option value="الدريوش">الدريوش</option><option value="العروي">العروي</option><option value="تاونات">تاونات</option><option value="كلميمة">كلميمة</option><option value="سيدي إفني">سيدي إفني</option><option value="اليوسفية">اليوسفية</option><option value="الحاجب">الحاجب</option><option value="مدينة أخرى">مدينة أخرى</option></select>
                     </div>
 
-                    <input type="text" id="customer-address" required placeholder="العنوان التفصيلي / الحي"
+                    <input type="text" id="customer-address" required autocomplete="street-address" placeholder="العنوان التفصيلي / الحي"
                            class="w-full bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]">
                     <div class="flex gap-2"><input type="text" id="cart-promo" maxlength="20" autocomplete="off" dir="ltr" placeholder="عندك كود تخفيض؟" class="flex-1 min-w-0 bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-[#DC0A14]"><button type="button" onclick="applyDiscountCode('cart')" class="shrink-0 px-3 rounded-xl bg-elvon-black border border-zinc-600 text-white text-xs font-black">طبق</button></div><p id="cart-promo-msg" class="hidden text-[11px] font-bold"></p>
                     <label class="flex items-start gap-2 text-[11px] text-zinc-300 font-bold cursor-pointer leading-relaxed"><input type="checkbox" id="customer-optin" class="mt-0.5 w-4 h-4 shrink-0 accent-[#DC0A14]"><span>بغيت توصلني العروض والتخفيضات ديال ELVON ف واتساب (تقدر توقفها ف أي وقت)</span></label>
@@ -1091,7 +1097,7 @@
 
             <!-- ملخص المنتج المختار تلقائياً -->
             <div class="flex items-center gap-3 bg-elvon-black border border-elvon-border rounded-2xl p-3">
-                <img id="wa-modal-prod-img" src="" alt="" class="w-16 h-16 rounded-xl object-cover border border-elvon-border shrink-0">
+                <img id="wa-modal-prod-img" alt="" class="w-16 h-16 rounded-xl object-cover border border-elvon-border shrink-0">
                 <div class="flex-1 min-w-0">
                     <p id="wa-modal-prod-name" class="text-xs sm:text-sm font-black text-white truncate"></p>
                     <p id="wa-modal-prod-unit-price" class="text-xs font-bold text-[#DC0A14] mt-0.5"></p>
@@ -1104,12 +1110,12 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                         <label class="block text-[11px] font-bold text-zinc-300 mb-1">الاسم الكامل *</label>
-                        <input type="text" id="wa-modal-name" required placeholder="أدخل اسمك الكامل"
+                        <input type="text" id="wa-modal-name" required autocomplete="name" placeholder="أدخل اسمك الكامل"
                                class="w-full bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]">
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-zinc-300 mb-1">رقم الهاتف *</label>
-                        <input type="tel" id="wa-modal-phone" required placeholder="06XXXXXXXX"
+                        <input type="tel" id="wa-modal-phone" required inputmode="tel" autocomplete="tel" maxlength="16" placeholder="06XXXXXXXX"
                                class="w-full bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]">
                     </div>
                 </div>
@@ -1129,7 +1135,7 @@
 
                 <div>
                     <label class="block text-[11px] font-bold text-zinc-300 mb-1">العنوان بالتفصيل *</label>
-                    <input type="text" id="wa-modal-address" required placeholder="الحي، الشارع، رقم المنزل..."
+                    <input type="text" id="wa-modal-address" required autocomplete="street-address" placeholder="الحي، الشارع، رقم المنزل..."
                            class="w-full bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]">
                 </div>
                 <div class="flex gap-2"><input type="text" id="wa-promo" maxlength="20" autocomplete="off" dir="ltr" placeholder="عندك كود تخفيض؟" class="flex-1 min-w-0 bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-[#DC0A14]"><button type="button" onclick="applyDiscountCode('wa')" class="shrink-0 px-3 rounded-xl bg-elvon-black border border-zinc-600 text-white text-xs font-black">طبق</button></div><p id="wa-promo-msg" class="hidden text-[11px] font-bold"></p>
@@ -1227,7 +1233,7 @@
         <div class="relative bg-elvon-card border border-elvon-border rounded-3xl w-full max-w-sm p-6 z-10 space-y-4">
             <div class="flex items-center justify-between">
                 <h3 class="text-base font-black text-white flex items-center gap-2">
-                    <i data-lucide="shield-lock" class="w-5 h-5 text-[#DC0A14]"></i>
+                    <i data-lucide="lock-keyhole" class="w-5 h-5 text-[#DC0A14]"></i>
                     <span>دخول لوحة التحكم</span>
                 </h3>
                 <button onclick="closeAdminAuthModal()" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -2499,10 +2505,78 @@
         // =====================================================================
         // البحث والتصفية
         // =====================================================================
+        // بحث ذكي: كيفهم الدارجة والفرنسية والأخطاء ديال الهمزة/التاء المربوطة
+        function normAr(t) {
+            return String(t || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[éèêë]/g, 'e').replace(/[àâ]/g, 'a').replace(/[ç]/g, 'c').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+        }
+        const SEARCH_SYN = [
+            ['شاحن', 'شارجور', 'شارجر', 'شرجور', 'chargeur', 'charger', 'chargeurs', 'adaptateur', 'تيت', 'tete'],
+            ['كابل', 'كابلي', 'كابلات', 'سلك', 'cable', 'câble', 'fil', 'cordon'],
+            ['سماعات', 'سماعه', 'كيت', 'ecouteur', 'ecouteurs', 'écouteurs', 'airpods', 'earbuds', 'headphone', 'casque', 'kit', 'tws', 'بلوتوث'],
+            ['بوشيط', 'بوشيت', 'pochette', 'coque', 'كوك', 'case', 'cover', 'غطاء'],
+            ['باور بانك', 'باوربانك', 'powerbank', 'power bank', 'batterie externe', 'بطاريه', 'باتري'],
+            ['واقي', 'حامي', 'زجاج', 'اسكران', 'سكران', 'verre', 'glass', 'protection', 'ecran', 'لاصق'],
+            ['ساعه', 'montre', 'watch', 'smartwatch', 'ساعات'],
+            ['حامل', 'support', 'holder', 'porte', 'ستاند', 'stand'],
+            ['سياره', 'طوموبيل', 'طونوبيل', 'voiture', 'car', 'auto', 'موطور', 'moto'],
+            ['مكبر صوت', 'سبيكر', 'speaker', 'baffle', 'haut parleur', 'enceinte', 'كاريوكي', 'karaoke'],
+            ['ايفون', 'iphone', 'apple', 'ابل', 'lightning', 'magsafe'],
+            ['سامسونغ', 'سامسونج', 'samsung', 'galaxy'],
+            ['type-c', 'type c', 'typec', 'usb-c', 'usb c', 'تايب سي'],
+            ['ميكروفون', 'ميكرو', 'micro', 'microphone', 'mic'],
+            ['اضاءه', 'ضوء', 'lumiere', 'light', 'led', 'رينغ', 'ring'],
+            ['مانيطه', 'manette', 'gamepad', 'controller', 'العاب', 'جيمينغ', 'gaming']
+        ].map(g => g.map(normAr));
+        function searchTerms(tok) {
+            const out = new Set([tok]);
+            if (tok.length > 4 && tok.startsWith('ال')) out.add(tok.slice(2));
+            for (const t of [...out]) for (const g of SEARCH_SYN) if (g.some(w => w === t || (t.length >= 3 && (w.startsWith(t) || t.startsWith(w))))) g.forEach(w => out.add(w));
+            return [...out];
+        }
+        // نقطة الملاءمة: full = كل الكلمات لقيناهم، score = باش نرتبو (السمية قبل الوصف)
+        function searchScore(p, q) {
+            let nq = normAr(q); if (!nq) return { full: true, score: 1 };
+            const name = normAr(`${p.name || ''} ${p.brand || ''}`), hay = normAr(`${p.name || ''} ${p.brand || ''} ${p.desc || ''} ${CATEGORY_LABELS[p.category] || ''} ${p.category || ''}`);
+            const N = ' ' + name + ' ', H = ' ' + hay + ' ';
+            const short = nq.length <= 3;
+            if (short ? N.includes(' ' + nq) : name.includes(nq)) return { full: true, score: 100 };
+            if (short ? H.includes(' ' + nq) : hay.includes(nq)) return { full: true, score: 25 };
+            const inName = w => w.length <= 3 ? N.includes(' ' + w) : name.includes(w), inHay = w => w.length <= 3 ? H.includes(' ' + w) : hay.includes(w);
+            let score = 0, hit = 0, total = 0;
+            for (const g of SEARCH_SYN) { // عبارات بجوج كلمات (باور بانك، type c...)
+                const ph = g.find(w => w.includes(' ') && nq.includes(w));
+                if (ph) { total++; nq = nq.replace(ph, ' '); if (g.some(inName)) { hit++; score += 12; } else if (g.some(inHay)) { hit++; score += 4; } }
+            }
+            for (const tok of nq.split(' ').filter(Boolean)) {
+                total++; const terms = searchTerms(tok);
+                if (terms.some(inName)) { hit++; score += 10; } else if (terms.some(inHay)) { hit++; score += 3; }
+            }
+            return { full: total > 0 && hit === total, score: hit ? score + (hit === total ? 20 : 0) : 0 };
+        }
+        function matchesSearch(p, q) { return searchScore(p, q).full; }
         function handleSearchInput(val) {
             searchQuery = val.trim();
             renderSearchSuggestions();
             renderStoreProducts();
+        }
+
+        // رسائل التحقق بالعربية/الفرنسية بلاصة "Please fill out this field"
+        document.addEventListener('invalid', (e) => {
+            const el = e.target; if (!el || !el.setCustomValidity) return;
+            const fr = typeof currentLang !== 'undefined' && currentLang === 'fr', en = typeof currentLang !== 'undefined' && currentLang === 'en';
+            let m = fr ? 'Merci de remplir ce champ' : en ? 'Please fill out this field' : 'عافاك عمر هاد الخانة';
+            if (el.type === 'tel') m = fr ? 'Entrez votre numéro (ex : 0612345678)' : en ? 'Enter your phone (e.g. 0612345678)' : 'دخل رقم الهاتف ديالك (مثال: 0612345678)';
+            else if (el.type === 'number' && el.validity.rangeOverflow) m = (fr ? 'Maximum : ' : en ? 'Max: ' : 'الحد الأقصى: ') + el.max;
+            else if (el.type === 'number' && el.validity.rangeUnderflow) m = (fr ? 'Minimum : ' : en ? 'Min: ' : 'أقل حاجة: ') + el.min;
+            else if (el.type === 'password') m = fr ? 'Entrez le mot de passe' : en ? 'Enter the password' : 'دخل كلمة السر';
+            el.setCustomValidity(m);
+            setTimeout(() => el.setCustomValidity(''), 0); // كنمسحوها مورا ما تبان باش الخانة ما تبقاش "غالطة" ديما
+        }, true);
+
+        function askMissingProduct() {
+            const q = (searchQuery || '').slice(0, 80);
+            const msg = `السلام، قلبت ف الموقع على "${q || 'منتج'}" وما لقيتوش. واش ممكن تجيبوه ليا؟`;
+            window.open(`https://wa.me/${(settings.waPhone || DEFAULT_WA_PHONE).replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
         }
 
         function commitSearch() {
@@ -2510,6 +2584,12 @@
             if (suggest) suggest.classList.add('hidden');
             switchView('store');
             renderStoreProducts();
+            // كنهبطو للنتائج (ف التيليفون كانت كتبقا الصفحة فوق ف العروض) ونسدو الكلافي
+            if (searchQuery) {
+                document.getElementById('main-search-input')?.blur();
+                const t = document.getElementById('visible-count-label') || document.getElementById('store-products-grid');
+                if (t) setTimeout(() => window.scrollTo({ top: Math.max(0, t.getBoundingClientRect().top + window.scrollY - 150), behavior: 'smooth' }), 60);
+            }
         }
 
         function renderSearchSuggestions() {
@@ -2517,7 +2597,7 @@
             if (!suggest) return;
             const q = searchQuery.toLowerCase();
             const matches = q
-                ? products.filter(p => p.name.toLowerCase().includes(q) || (CATEGORY_LABELS[p.category] || '').includes(q)).slice(0, 5)
+                ? products.map(p => [p, searchScore(p, q)]).filter(x => x[1].full).sort((a, b) => b[1].score - a[1].score).map(x => x[0]).slice(0, 5)
                 : products.slice(0, 4);
 
             if (!matches.length) {
@@ -2582,8 +2662,18 @@
         // =====================================================================
         // شبكة المنتجات الرئيسية
         // =====================================================================
+        // كنخبيو الأقسام اللي ما فيهم حتى منتج (باش الزبون ما يكليكيش على قسم خاوي)
+        function updateCategoryPills() {
+            if (!products.length) return;
+            document.querySelectorAll('.cat-pill[data-cat]').forEach(b => {
+                const c = b.dataset.cat; if (['all', 'new', 'bestsellers', 'car'].includes(c) || c === activeCategory) { b.classList.remove('hidden'); return; }
+                const has = c === 'coins' ? products.some(p => Number(p.coins) > 0) : products.some(p => p.category === c);
+                b.classList.toggle('hidden', !has);
+            });
+        }
         function renderStoreProducts() {
             const grid = document.getElementById('store-products-grid');
+            updateCategoryPills();
             const emptyState = document.getElementById('empty-search-state');
             const countLabel = document.getElementById('visible-count-label');
             const sortBy = document.getElementById('sort-products-select')?.value || 'featured';
@@ -2604,11 +2694,18 @@
                     || (priceFilter === 'under-100' && p.price < 100)
                     || (priceFilter === '100-300' && p.price >= 100 && p.price <= 300)
                     || (priceFilter === 'over-300' && p.price > 300);
-                const q = searchQuery.toLowerCase();
-                const matchSearch = !q || p.name.toLowerCase().includes(q) || (p.brand || '').toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q) || (CATEGORY_LABELS[p.category] || '').includes(q);
                 const matchCompat = compatFilter === 'all' || COMPAT[compatFilter].test(`${p.name || ''} ${p.brand || ''} ${p.desc || ''}`);
-                return matchCat && matchDeal && matchBrand && matchPrice && matchSearch && matchCompat;
+                return matchCat && matchDeal && matchBrand && matchPrice && matchCompat;
             });
+            // البحث: النتائج الكاملة مرتبة حسب الملاءمة، وإلا ما كايناش كنوريو الأقرب
+            let looseNote = '';
+            if (searchQuery.trim()) {
+                const sc = new Map(filtered.map(p => [p, searchScore(p, searchQuery)]));
+                const full = filtered.filter(p => sc.get(p).full);
+                if (full.length) filtered = full;
+                else { filtered = filtered.filter(p => sc.get(p).score > 0); if (filtered.length) looseNote = 'ما لقيناش بالضبط داكشي اللي كتقلب عليه — هادو أقرب منتجات 👇'; }
+                if (sortBy === 'featured') filtered.sort((a, b) => sc.get(b).score - sc.get(a).score);
+            }
 
             if (sortBy === 'price-asc') {
                 filtered.sort((a, b) => a.price - b.price);
@@ -2617,6 +2714,8 @@
             }
 
             if (countLabel) countLabel.textContent = `${filtered.length} منتج`;
+            const ln = document.getElementById('search-loose-note');
+            if (ln) { ln.textContent = looseNote; ln.classList.toggle('hidden', !looseNote); }
 
             if (!filtered.length) {
                 grid.innerHTML = '';
@@ -5255,6 +5354,79 @@
             return w;
         }
 
+        // ===== فحص جودة المنتجات (للمدير) =====
+        const HEALTH_CATS = {
+            powerbanks: /(باور ?بانك|power ?bank|batterie externe|[0-9]{4,5} ?mah)/i,
+            watches: /(^|\s)(ساعة|ساعه|smart ?watch|montre|patek|rolex)/i,
+            audio: /(سماع|ايربود|إيربود|airpod|earbud|ecouteur|casque|headphone|سبيكر|مكبر صوت|speaker|كاريوكي)/i,
+            car: /(سيارة|سياره|طوموبيل|موطور|للسيارة|car charger|voiture|خوذة)/i,
+            protection: /(بوشيط|كفر|جراب|coque|واقي|حامي عدسات|زجاج|verre|lens film)/i,
+            holders: /(حامل|ستاند|support|holder)/i,
+            chargers: /(شاحن|كابل|cable|câble|adaptateur|otg|chargeur)/i
+        };
+        function productIssues(p, nameCount) {
+            const out = [], name = String(p.name || '').trim();
+            if (!name) out.push({ t: 'name', m: 'ما عندوش سمية' });
+            else {
+                if (/^[\s:：(（\-–]/.test(name) || /^\([^)]*\)\s*:/.test(name)) out.push({ t: 'name', m: 'السمية كتبدا بـ ":" ولا "(" (غالبا تنسخات غلط)', fix: 'trim' });
+                if (name.length > 70) out.push({ t: 'name', m: `السمية طويلة بزاف (${name.length} حرف) — كتبان بحال وصف` });
+                if ((nameCount[name] || 0) > 1) out.push({ t: 'name', m: `نفس السمية كاينة ف ${nameCount[name]} منتجات — الزبون ما كيعرفش الفرق` });
+            }
+            const price = Number(p.price), old = Number(p.oldPrice);
+            if (!(price > 0)) out.push({ t: 'price', m: 'ما عندوش ثمن' });
+            if (old > 0 && old <= price) out.push({ t: 'price', m: `الثمن القديم (${old}) ماشي كبر من الثمن الجديد (${price})` });
+            if (old > 0 && !Number.isInteger(old)) out.push({ t: 'price', m: `الثمن القديم فيه فاصلة (${old})`, fix: 'round' });
+            if (!(p.images && p.images.length)) out.push({ t: 'img', m: 'ما عندوش تصويرة حقيقية' });
+            if (String(p.desc || '').trim().length < 25) out.push({ t: 'desc', m: 'الوصف ناقص ولا قصير بزاف' });
+            if (stockLeft(p) <= 0) out.push({ t: 'stock', m: 'سالي من المخزون (كيبان "نفد المخزون")' });
+            const txt = `${name} ${p.brand || ''}`;
+            const cur = HEALTH_CATS[p.category];
+            if (!CATEGORY_LABELS[p.category]) out.push({ t: 'cat', m: 'القسم ماشي معروف' });
+            else if (!(cur && cur.test(txt))) {
+                const sug = Object.keys(HEALTH_CATS).find(c => c !== p.category && HEALTH_CATS[c].test(txt));
+                if (sug) out.push({ t: 'cat', m: `يقدر يكون ف القسم الغلط: "${CATEGORY_LABELS[p.category]}" ← غالبا "${CATEGORY_LABELS[sug]}"`, fix: 'cat:' + sug });
+            }
+            return out;
+        }
+        function productHealthReport() {
+            const nameCount = {};
+            products.forEach(p => { const n = String(p.name || '').trim(); nameCount[n] = (nameCount[n] || 0) + 1; });
+            return products.map(p => ({ p, issues: productIssues(p, nameCount) })).filter(x => x.issues.length);
+        }
+        function toggleProductHealth(force) {
+            const box = document.getElementById('product-health'); if (!box) return;
+            const open = force === true || (force !== false && box.classList.contains('hidden'));
+            box.classList.toggle('hidden', !open);
+            if (open) renderProductHealth();
+        }
+        function renderProductHealth() {
+            const box = document.getElementById('product-health'); if (!box) return;
+            const rep = productHealthReport();
+            const empty = Object.keys(CATEGORY_LABELS).filter(c => !products.some(p => p.category === c));
+            const ICON = { name: '✏️', price: '💰', img: '🖼️', desc: '📝', stock: '📦', cat: '🗂️' };
+            box.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><p class="text-sm font-black text-white">🩺 فحص المنتجات: ${rep.length ? `<span class="text-amber-400">${rep.length} منتج فيهم ملاحظات</span>` : '<span class="text-emerald-400">كلشي مزيان ✅</span>'}</p><button onclick="toggleProductHealth(false)" class="text-xs text-zinc-400 font-bold">سد ✕</button></div>
+                ${empty.length ? `<p class="text-[11px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2">⚠️ أقسام خاوية (كيبانو للزبون بلا منتجات): ${empty.map(c => esc(CATEGORY_LABELS[c])).join('، ')}</p>` : ''}
+                <div class="space-y-1.5 max-h-[60vh] overflow-y-auto">${rep.map(({ p, issues }) => `
+                    <div class="bg-elvon-black border border-elvon-border rounded-xl p-2.5">
+                        <div class="flex items-center justify-between gap-2"><p class="text-xs font-black text-white truncate">${esc(p.name || '(بلا سمية)')}</p><button onclick="openProductModal(${jsa(p.id)})" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#DC0A14] text-white text-[11px] font-black">تعديل</button></div>
+                        ${issues.map(i => `<div class="flex items-center justify-between gap-2 mt-1"><p class="text-[11px] text-zinc-300">${ICON[i.t] || '•'} ${esc(i.m)}</p>${i.fix ? `<button onclick="applyHealthFix(${jsa(p.id)}, ${jsa(i.fix)})" class="shrink-0 px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-black">صلّح</button>` : ''}</div>`).join('')}
+                    </div>`).join('')}</div>`;
+        }
+        async function applyHealthFix(id, fix) {
+            const p = products.find(x => x.id === id); if (!p) return;
+            const patch = {};
+            if (fix === 'trim') patch.name = String(p.name).replace(/^\s*\([^)]*\)\s*:\s*/, '').replace(/^[\s:：(（\-–]+/, '').trim();
+            else if (fix === 'round') patch.oldPrice = Math.round(Number(p.oldPrice));
+            else if (fix.startsWith('cat:') && CATEGORY_LABELS[fix.slice(4)]) patch.category = fix.slice(4);
+            if (!Object.keys(patch).length || (patch.name === '')) return;
+            patch.updatedAt = Date.now();
+            Object.assign(p, patch);
+            saveState('elvon_acc_products_v2', products);
+            if (window.ElvonCloud?.ready) await window.ElvonCloud.saveItem('products', id, patch);
+            renderDealsRows(); renderStoreProducts(); renderAdminTables(); renderProductHealth();
+            showToast('تصلّح ✅');
+        }
+
         function renderAdminTables() {
             const pCount = document.getElementById('count-products');
             const oCount = document.getElementById('count-orders');
@@ -5271,7 +5443,10 @@
                 lowStockEl.textContent = lowItems.length
                     ? `تنبيه مخزون منخفض (≤10): ${lowItems.map(i => `${i.name} (${i.stock})`).join('، ')}`
                     : 'جميع الإكسسوارات متوفرة بمخزون آمن.';
+                const hc = productHealthReport().length;
+                if (hc) lowStockEl.textContent += ` • 🩺 ${hc} منتج فيهم ملاحظات (كليكي "فحص المنتجات")`;
             }
+            if (!document.getElementById('product-health')?.classList.contains('hidden')) renderProductHealth();
 
             const pTable = document.getElementById('admin-products-table');
             if (pTable) {
