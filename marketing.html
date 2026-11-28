@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tw.css?v=20261128e">
+<link rel="stylesheet" href="tw.css?v=20261128f">
 <style>
   body { font-family: 'Cairo', sans-serif; background: #050505; color: #fff; }
   .card { background: #131316; border: 1px solid #242429; border-radius: 1.25rem; }
@@ -121,6 +121,7 @@
         <label class="flex items-center gap-2 text-[11px] text-zinc-400 font-bold"><input id="show-tests" type="checkbox" onchange="renderConfirm()" class="w-4 h-4 accent-[#DC0A14]"> بين حتى طلبات التجربة</label>
       </div>
       <p class="text-sm font-black">🆕 كيتسناو التأكيد</p><div id="confirm-list" class="space-y-2"></div>
+      <p class="text-sm font-black mt-3">📦 تأكدو، كيتوجدو (ملي تعطيهم للموزع كليكي "خرج")</p><div id="prep-list" class="space-y-2"></div>
       <p class="text-sm font-black mt-3">🚚 خرجو مع التوصيل (صيفط تذكير)</p><div id="ship-list" class="space-y-2"></div>
     </section>
 
@@ -211,7 +212,7 @@ const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '
 const normPhone = (p) => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('212')) d = d.slice(3); return d.replace(/^0+/, '').slice(-9); };
 const okPhone = (n) => /^[5-7]\d{8}$/.test(n);
 const toast = (t) => { const e = $('toast'); e.textContent = t; e.classList.remove('hidden'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.add('hidden'), 3200); };
-const CAT = { chargers: 'شواحن وكابلات', audio: 'سماعات', protection: 'كفرات وحماية', watches: 'ساعات', powerbanks: 'باور بانك', holders: 'حوامل وستاندات' };
+const CAT = { chargers: 'شواحن وكابلات', audio: 'سماعات', protection: 'كفرات وحماية', watches: 'ساعات', powerbanks: 'باور بانك', holders: 'حوامل وستاندات', car: 'إكسسوارات السيارات' };
 let products = [], customers = [], picked = [], drafts = [], campaigns = [], allOrders = [], currentCampaign = null, meetings = [], cfg = { costs: {} }, reviewsSum = null, shop = {};
 const DAY = 864e5;
 const fmtDate = (t) => { const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1}`; };
@@ -478,7 +479,7 @@ function storeContext() {
     `من الموقع: ${last30.filter(o => o.channel === 'الموقع').length}، من واتساب: ${last30.filter(o => o.channel !== 'الموقع').length}. بكود تخفيض: ${last30.filter(o => o.promoCode).length}.`,
     `الأكثر مبيعا: ${top || 'مازال ما كاين'}.`,
     `الزبناء اللي تسلمو: ${customers.length}، وافقو على العروض: ${customers.filter(c => c.optIn && !c.optOut).length}. الحملات: ${campaigns.length}${campaigns[0] ? ' (آخرها: ' + String(campaigns[0].offer || '').slice(0, 60) + ')' : ''}.`,
-    `الخدمات: موقع + طلب ف واتساب، الدفع عند الاستلام، ثمن التوصيل للزبون: طنجة ${shop.shippingFee ?? 15} درهم والمدن الأخرى ${shop.otherCitiesFee ?? 25} درهم، مجاني فوق ${shop.freeShippingThreshold ?? 300} درهم. التوصيل طنجة نهار والمدن 2-4 أيام، استبدال 48 ساعة، عملات ELVON + عجلة الحظ، ELVON AI، ورشة الإصلاح. الإطلاق الرسمي كان 28/11/2026.`,
+    `الخدمات: موقع + طلب ف واتساب، الدفع عند الاستلام، ثمن التوصيل للزبون: طنجة ${shop.shippingFee ?? 15} درهم والمدن الأخرى ${shop.otherCitiesFee ?? 25} درهم، مجاني فوق ${shop.freeShippingThreshold ?? 300} درهم. التوصيل طنجة نهار والمدن 2-4 أيام، استبدال 48 ساعة، عملات ELVON + عجلة الحظ، ELVON AI، ورشة الإصلاح. الإطلاق الرسمي للموقع تأجل (مازال كنكملو التطوير، والتاريخ الجديد ما تحددش)؛ دابا كنوجدو الجمهور ف إنستغرام قبل الإطلاق.`,
     kpiText(),
     marginText(last30),
     reviewsSum ? `التقييمات: ${reviewsSum.count} تقييم، المعدل ${reviewsSum.avg}/5.${reviewsSum.low.length ? ' تقييمات ضعيفة: ' + reviewsSum.low.join(' | ') : ''}` : 'التقييمات: مازال ما كاين.',
@@ -643,25 +644,28 @@ window.renderConfirm = () => {
   $('confirm-kpis').innerHTML = [['نسبة التأكيد', k.confirm, 'الهدف 75%+'], ['نسبة الإلغاء', k.cancel, 'الهدف أقل من 20%'], ['نسبة التسليم', k.delivered, 'الهدف 85%+'], ['وقت التأكيد', k.confirmHours === '—' ? '—' : k.confirmHours + ' س', 'الهدف أقل من 1 ساعة']].map(([a, b, c]) => `<div class="rounded-xl bg-black p-2"><p class="text-[10px] text-zinc-400">${a}</p><p class="text-lg font-black">${b}</p><p class="text-[9px] text-zinc-500">${c}</p></div>`).join('');
   const waiting = allOrders.filter(o => o.status === 'جديد' && (tests || !isTest(o))).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   const badge = $('confirm-badge'); const nReal = allOrders.filter(o => o.status === 'جديد' && !isTest(o)).length; badge.textContent = nReal; badge.classList.toggle('hidden', !nReal);
-  const card = (o, ship) => { const age = Date.now() - (o.createdAt || 0), late = !ship && age > 36e5, okPh = okPhone(normPhone(o.phone));
+  const card = (o, ship, prep) => { const age = Date.now() - (o.createdAt || 0), late = !ship && !prep && age > 36e5, okPh = okPhone(normPhone(o.phone));
     return `<div class="card p-3 space-y-2 ${late ? 'border-[#DC0A14]' : ''}">
       <div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-sm font-black">${esc(o.customer || 'زبون')} <span class="text-[11px] font-bold ${okPh ? 'text-zinc-400' : 'text-red-300'}" dir="ltr">${esc(o.phone || '')}${okPh ? '' : ' ⚠️ رقم غالط'}</span></p>
         <p class="text-[11px] text-zinc-400">${esc(o.city || '')} • ${esc(o.address || '')}</p><p class="text-[11px] text-zinc-300 whitespace-pre-line">${esc(itemsTxt(o))}</p></div>
         <div class="text-left shrink-0"><p class="text-base font-black text-[#DC0A14]">${esc(o.total)} MAD</p><p class="text-[10px] ${late ? 'text-red-300 font-black' : 'text-zinc-500'}">${ago(o.createdAt || Date.now())}</p>${o.attempts ? `<p class="text-[10px] text-amber-300">${o.attempts} محاولة</p>` : ''}${o.remindedAt ? '<p class="text-[10px] text-emerald-400">✓ تصيفط التذكير</p>' : ''}</div></div>
       <div class="flex flex-wrap gap-1.5">
         <a href="tel:${esc(o.phone || '')}" class="btn bg-black border border-[#242429] text-[11px] py-1.5">📞 عيط</a>
-        <button onclick="waOrder('${o._id}', ${ship ? 1 : 0})" class="btn bg-[#25D366] text-black text-[11px] py-1.5">${ship ? '💬 صيفط التذكير' : '💬 تأكيد ف واتساب'}</button>
-        ${ship ? '' : `<button onclick="confirmOrder('${o._id}')" class="btn bg-emerald-600 text-[11px] py-1.5">✅ تأكد</button>
+        ${prep ? `<button onclick="shipOrder('${o._id}')" class="btn bg-sky-600 text-[11px] py-1.5">🚚 خرج مع الموزع</button>` : `<button onclick="waOrder('${o._id}', ${ship ? 1 : 0})" class="btn bg-[#25D366] text-black text-[11px] py-1.5">${ship ? '💬 صيفط التذكير' : '💬 تأكيد ف واتساب'}</button>`}
+        ${ship || prep ? '' : `<button onclick="confirmOrder('${o._id}')" class="btn bg-emerald-600 text-[11px] py-1.5">✅ تأكد</button>
         <button onclick="noAnswer('${o._id}')" class="btn bg-black border border-[#242429] text-[11px] py-1.5">🔁 ما جاوبش</button>
         <a href="${SITE}#k=" onclick="toast('للإلغاء: حل لوحة التحكم (الرابط السري) وبدل الحالة ل ملغي باش ترجع الكمية للمخزون');return false" class="btn bg-black border border-red-500/40 text-red-300 text-[11px] py-1.5">🛑 إلغاء</a>`}
       </div></div>`; };
   $('confirm-list').innerHTML = waiting.map(o => card(o, false)).join('') || '<p class="text-xs text-emerald-400 text-center py-4">✅ ما كاين حتى طلب كيتسنى التأكيد</p>';
+  const prep = allOrders.filter(o => o.status === 'قيد التجهيز' && (tests || !isTest(o))).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  $('prep-list').innerHTML = prep.map(o => card(o, false, true)).join('') || '<p class="text-xs text-zinc-500 text-center py-4">ما كاين حتى طلب كيتوجد</p>';
   const ship = allOrders.filter(o => o.status === 'تم الشحن' && (tests || !isTest(o))).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   $('ship-list').innerHTML = ship.map(o => card(o, true)).join('') || '<p class="text-xs text-zinc-500 text-center py-4">ما كاين حتى طلب ف الطريق</p>';
 };
 const findOrder = (id) => allOrders.find(o => o._id === id);
 window.waOrder = async (id, ship) => { const o = findOrder(id); const n = normPhone(o.phone); if (!okPhone(n)) return toast('الرقم ديال هاد الزبون غالط، عيط ليه ولا ألغي الطلب'); window.open(`https://wa.me/212${n}?text=${encodeURIComponent(ship ? shipMsg(o) : confirmMsg(o))}`, '_blank', 'noopener'); if (ship) { await setStatus(o, { remindedAt: Date.now() }); } else { await setStatus(o, { attempts: (o.attempts || 0) + 1, lastAttemptAt: Date.now() }); } renderConfirm(); };
 window.confirmOrder = async (id) => { const o = findOrder(id); await setStatus(o, { status: 'قيد التجهيز', confirmedAt: Date.now() }); renderConfirm(); toast('✅ تأكد الطلب، ولا "قيد التجهيز"'); };
+window.shipOrder = async (id) => { const o = findOrder(id); if (!o || !confirm(`الطلب ديال ${o.customer || 'الزبون'} خرج مع الموزع؟`)) return; await setStatus(o, { status: 'تم الشحن', shippedAt: Date.now() }); renderConfirm(); toast('🚚 ولا "تم الشحن". صيفط ليه التذكير من التحت'); };
 window.noAnswer = async (id) => { const o = findOrder(id); await setStatus(o, { attempts: (o.attempts || 0) + 1, lastAttemptAt: Date.now() }); renderConfirm(); toast(`تسجلات المحاولة ${o.attempts}. عاود من بعد ساعتين${o.attempts >= 3 ? '. من بعد 3 محاولات بلا جواب، الطلب غالبا غادي يترجع' : ''}`); };
 
 // ===== معطيات الشركة =====
