@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tw.css?v=20261128f">
+<link rel="stylesheet" href="tw.css?v=20261128g">
 <style>
   body { font-family: 'Cairo', sans-serif; background: #050505; color: #fff; }
   .card { background: #131316; border: 1px solid #242429; border-radius: 1.25rem; }
@@ -108,7 +108,11 @@
         <p id="aud-count" class="text-sm font-black text-amber-300"></p>
         <button id="gen-btn" onclick="generate()" class="btn w-full bg-gradient-to-l from-[#DC0A14] to-[#ff5a60] text-base py-3">✨ كتب الرسائل بالذكاء الاصطناعي</button>
         <p class="text-[10px] text-zinc-500">الذكاء الاصطناعي كيكتب رسالة شخصية لكل زبون بالسمية ديالو وشنو شرا. كتقدر تبدلها قبل ما تصيفطها.</p>
+        <div class="flex items-center gap-2 text-[11px] text-zinc-500 font-bold"><span class="flex-1 h-px bg-[#242429]"></span>ولا<span class="flex-1 h-px bg-[#242429]"></span></div>
+        <button id="bc-btn" onclick="broadcast()" class="btn w-full bg-[#25D366] text-black text-base py-3">📢 صيفط للكل مرة وحدة (Broadcast)</button>
+        <p class="text-[10px] text-zinc-500">رسالة وحدة كتوصل لجميع الزبناء ف ضغطة وحدة من WhatsApp Business، بلا ما تصيفط لكل واحد بوحدو.</p>
       </div>
+      <div id="bc-box" class="hidden card p-4 space-y-3"></div>
 
       <div id="msgs" class="space-y-3"></div>
     </section>
@@ -344,6 +348,68 @@ window.generate = async () => {
   btn.disabled = false; btn.textContent = '✨ كتب الرسائل بالذكاء الاصطناعي';
   toast('الرسائل واجدين ✅ راجعهم وصيفطهم واحد بواحد');
 };
+// ===== Broadcast: رسالة وحدة للكل =====
+let bcList = [];
+const BC_MAX = 256;
+const bcMsg = (offer) => `سلام 👋 معاك ELVON STORE\n${offer}\n🛒 ${SITE}\n💵 الدفع عند الاستلام • 🚚 التوصيل لجميع المدن\n(إلا ما بغيتيش توصلك العروض، صيفط STOP)`;
+window.broadcast = async () => {
+  let offer = $('offer').value.trim(); const list = audience();
+  if (!offer) return toast('كتب العرض ديالك اللول');
+  if (!list.length) return toast('ما كاين حتى زبون ف هاد الاختيار');
+  const btn = $('bc-btn'); btn.disabled = true;
+  const pct = Number($('dc-pct').value), code = $('dc-code').value.toUpperCase().replace(/[^A-Z0-9_-]/g, ''), days = Number($('dc-days').value);
+  const id = 'CMP_' + Date.now().toString(36), now = Date.now();
+  currentCampaign = { _id: id, type: 'mkt', kind: 'campaign', status: 'جديد', total: 0, offer, createdAt: now, audience: list.length, sentPhones: [], broadcast: true };
+  try {
+    if (pct > 0) {
+      if (code.length < 5) { btn.disabled = false; return toast('الكود خاصو 5 حروف ولا أكثر'); }
+      const expiresAt = now + days * DAY;
+      await setDoc(doc(db, 'promos', 'DC_' + code), { type: 'discount', percent: pct, active: true, expiresAt, campaign: id, createdAt: now });
+      Object.assign(currentCampaign, { code, percent: pct, expiresAt });
+      offer += `\n🎁 كود التخفيض: ${code} (-${pct}%) صالح حتى ${fmtDate(expiresAt)}، كتبو ف الموقع ملي كتطلب`;
+      newCode();
+    }
+    const { _id, ...rec } = currentCampaign;
+    await setDoc(doc(db, 'orders', id), rec);
+    campaigns.unshift(currentCampaign); renderHistory();
+  } catch (e) { btn.disabled = false; return toast('ما قدرناش نحفظو الحملة، عاود'); }
+  bcList = list; btn.disabled = false;
+  const groups = Math.ceil(list.length / BC_MAX);
+  $('bc-box').classList.remove('hidden');
+  $('bc-box').innerHTML = `<p class="font-black">📢 Broadcast واجد لـ ${list.length} زبون</p>
+    <textarea id="bc-text" rows="7" class="inp text-[13px] leading-relaxed">${esc(bcMsg(offer))}</textarea>
+    <div class="grid grid-cols-2 gap-2">
+      <button onclick="bcCopy()" class="btn bg-[#DC0A14]">📋 نسخ الرسالة</button>
+      ${Array.from({ length: groups }, (_, g) => `<button onclick="bcContacts(${g})" class="btn bg-black border border-[#242429]">📇 الأرقام${groups > 1 ? ' ' + (g + 1) + '/' + groups : ''}</button>`).join('')}
+    </div>
+    <div class="rounded-xl bg-black p-3 text-[12px] leading-relaxed text-zinc-300 space-y-1">
+      <p class="font-black text-white">كيفاش تصيفطها (مرة وحدة ف الأول كتسجل الأرقام):</p>
+      <p>1️⃣ كليكي <b>📇 الأرقام</b> وحل الملف ف التيليفون ← <b>Importer / Ajouter tous</b> (كيتسجلو الزبناء ف الكونطاكت مرة وحدة).</p>
+      <p>2️⃣ حل <b>WhatsApp Business</b> ← <b>⋮</b> ← <b>Nouvelle diffusion</b> (Listes de diffusion) ← ختار الزبناء (حتى ${BC_MAX} ف كل لائحة) ← ✓.</p>
+      <p>3️⃣ كليكي <b>📋 نسخ الرسالة</b> هنا، لصقها ف اللائحة وصيفط ✈️ — كتوصل لكلشي ف ضغطة وحدة.</p>
+      <p>4️⃣ رجع هنا وكليكي <b>✅ صيفطتها</b> باش نحسبو النتائج ف "الحملات".</p>
+      <p class="text-amber-300">⚠️ الـ Broadcast كيوصل غير للزبناء اللي مسجلين الرقم ديالك عندهم. داكشي علاش رسالة الشكر كتطلب منهم يسجلو الرقم. اللائحة كتبقا محفوظة ف واتساب، الحملة الجاية غير كتلصق الرسالة فيها.</p>
+    </div>
+    <button onclick="bcDone()" class="btn w-full bg-emerald-600">✅ صيفطتها</button>`;
+  $('bc-box').scrollIntoView({ behavior: 'smooth' });
+};
+window.bcCopy = async () => { const t = $('bc-text').value; try { await navigator.clipboard.writeText(t); toast('تنسخات ✅ لصقها ف واتساب'); } catch (e) { $('bc-text').select(); document.execCommand('copy'); toast('تنسخات ✅'); } };
+window.bcContacts = (g) => {
+  const part = bcList.slice(g * BC_MAX, (g + 1) * BC_MAX);
+  const clean = (t) => String(t || '').replace(/[\r\n;,]/g, ' ').trim();
+  const vcf = part.map(c => `BEGIN:VCARD\r\nVERSION:3.0\r\nFN:${clean((c.name || 'زبون') + ' ELVON')}\r\nN:${clean(c.name || 'زبون')};ELVON;;;\r\nTEL;TYPE=CELL:+212${c.phone}\r\nNOTE:ELVON STORE ${clean(c.city)}\r\nEND:VCARD`).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([vcf], { type: 'text/vcard' })); a.download = `elvon-zboun${g ? '-' + (g + 1) : ''}.vcf`; document.body.appendChild(a); a.click(); a.remove();
+  toast(`📇 ${part.length} رقم تحملو`);
+};
+window.bcDone = async () => {
+  if (!currentCampaign || !confirm(`صيفطتي الرسالة لـ ${bcList.length} زبون؟`)) return;
+  const now = Date.now();
+  currentCampaign.sentPhones = bcList.map(c => c.phone);
+  await setDoc(doc(db, 'orders', currentCampaign._id), { sentPhones: currentCampaign.sentPhones, sent: bcList.length }, { merge: true });
+  await Promise.all(bcList.map(c => saveMkt(c, { lastMsgAt: now, sentCount: (c.sent || 0) + 1 }).then(() => { c.sent = (c.sent || 0) + 1; c.lastMsg = now; }).catch(() => {})));
+  $('bc-box').classList.add('hidden'); bcList = [];
+  stats(); renderAudience(); renderHistory(); toast('✅ تسجلات الحملة. شوف النتائج ف "الحملات"');
+};
 function renderDrafts() {
   $('msgs').innerHTML = drafts.length ? `<div class="flex items-center justify-between"><p class="font-black">3) راجع وصيفط (${drafts.filter(d => d.sent).length}/${drafts.length})</p><p class="text-[10px] text-zinc-500">كل ضغطة كتحل واتساب بالرسالة واجدة</p></div>` + drafts.map((d, i) => `
     <div class="card p-3 space-y-2 ${d.sent ? 'opacity-60' : ''}">
@@ -399,7 +465,7 @@ function thanksList() {
 function thanksMsg(c) {
   const it = (c.lastOrder.items || [])[0] || {}, prod = String(it.name || 'الطلب ديالك').replace(/\s*\(.*?\)\s*$/, '');
   const link = it.id && products.some(p => p.id === it.id) ? `${SITE}#p=${it.id}&review` : SITE;
-  return `سلام ${c.name || ''} 👋\nشكرا بزاف على الثقة ف ELVON STORE ❤️\nوصلك ${prod} مزيان؟ إلا عجبك، عافاك خلي لينا تقييم صغير هنا، كيعاونا بزاف 🙏\n${link}` + (c.optIn ? '' : `\n\nوإلا بغيتي توصلك العروض والتخفيضات ديالنا قبل الناس، جاوبنا بـ "إيه" 🎁`);
+  return `سلام ${c.name || ''} 👋\nشكرا بزاف على الثقة ف ELVON STORE ❤️\nوصلك ${prod} مزيان؟ إلا عجبك، عافاك خلي لينا تقييم صغير هنا، كيعاونا بزاف 🙏\n${link}` + (c.optIn ? `\n\n📌 سجل هاد الرقم عندك باسم ELVON STORE باش توصلك العروض ديالنا` : `\n\nوإلا بغيتي توصلك العروض والتخفيضات ديالنا قبل الناس، جاوبنا بـ "إيه" 🎁 وسجل هاد الرقم عندك باسم ELVON STORE`);
 }
 window.renderThanks = () => {
   const list = thanksList();
@@ -425,7 +491,7 @@ window.renderHistory = () => {
     const revenue = all.reduce((s, o) => s + (Number(o.total) || 0), 0);
     const expired = cm.expiresAt && Date.now() > cm.expiresAt;
     return `<div class="card p-4 space-y-2">
-      <div class="flex items-start justify-between gap-2"><p class="text-sm font-black leading-relaxed">${esc(String(cm.offer || '').slice(0, 120))}</p><span class="text-[11px] text-zinc-400 shrink-0">${fmtDate(cm.createdAt)}</span></div>
+      <div class="flex items-start justify-between gap-2"><p class="text-sm font-black leading-relaxed">${cm.broadcast ? '📢 ' : ''}${esc(String(cm.offer || '').slice(0, 120))}</p><span class="text-[11px] text-zinc-400 shrink-0">${fmtDate(cm.createdAt)}</span></div>
       ${cm.code ? `<p class="text-[11px] font-bold ${cm.stopped || expired ? 'text-zinc-500' : 'text-emerald-300'}" dir="ltr">🎁 ${esc(cm.code)} • -${esc(cm.percent)}% • ${cm.stopped ? 'متوقف' : expired ? 'سالا' : 'حتى ' + fmtDate(cm.expiresAt)}</p>` : ''}
       <div class="grid grid-cols-4 gap-2 text-center">
         <div class="rounded-xl bg-black p-2"><p class="text-lg font-black">${sent.length}<span class="text-[10px] text-zinc-500">/${cm.audience || 0}</span></p><p class="text-[10px] text-zinc-400">تصيفطو</p></div>
