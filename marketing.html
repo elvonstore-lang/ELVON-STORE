@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tw.css?v=20261128g">
+<link rel="stylesheet" href="tw.css?v=20261129a">
 <style>
   body { font-family: 'Cairo', sans-serif; background: #050505; color: #fff; }
   .card { background: #131316; border: 1px solid #242429; border-radius: 1.25rem; }
@@ -56,10 +56,12 @@
       <div class="card p-3"><p class="text-[11px] text-zinc-400 font-bold">حبسو العروض (STOP)</p><p id="st-out" class="text-2xl font-black text-red-300">0</p></div>
     </section>
 
+    <button id="radar-strip" onclick="tab('team');document.getElementById('radar-box').scrollIntoView({behavior:'smooth'})" class="hidden w-full card p-3 flex items-center gap-3 text-right border-[#DC0A14]"></button>
+
     <div class="flex gap-2 overflow-x-auto pb-1">
       <button onclick="tab('campaign')" data-tab="campaign" class="tab btn border border-[#242429] on shrink-0">📣 حملة جديدة</button>
       <button onclick="tab('confirm')" data-tab="confirm" class="tab btn border border-[#242429] shrink-0">✅ التأكيد <span id="confirm-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
-      <button onclick="tab('team')" data-tab="team" class="tab btn border border-[#242429] shrink-0">🤖 فريق ELVON AI</button>
+      <button onclick="tab('team')" data-tab="team" class="tab btn border border-[#242429] shrink-0">🤖 فريق ELVON AI <span id="radar-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
       <button onclick="tab('thanks')" data-tab="thanks" class="tab btn border border-[#242429]">🙏 الشكر <span id="thanks-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
       <button onclick="tab('history')" data-tab="history" class="tab btn border border-[#242429]">📊 الحملات</button>
       <button onclick="tab('customers')" data-tab="customers" class="tab btn border border-[#242429] shrink-0">👥 الزبناء</button>
@@ -154,6 +156,14 @@
 
     <!-- شركة ELVON AI -->
     <section id="t-team" class="hidden space-y-4">
+      <div id="radar-box" class="card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div><p class="font-black">📡 الرادار: الفريق كيراقب الموقع بلا توقف</p><p id="radar-status" class="text-[11px] text-zinc-400">كيفحص الطلبات، الحماية، المنتجات، التوصيل والعملات بوحدو، والطلبات الجديدة كتبان ف اللحظة.</p></div>
+          <div class="flex gap-2"><button id="notif-btn" onclick="enableNotif()" class="btn bg-black border border-[#242429] text-[11px]">🔔 فعل التنبيهات</button><button onclick="runRadar(true)" class="btn bg-black border border-[#242429] text-[11px]">🔄 فحص دابا</button></div>
+        </div>
+        <div id="radar-sum" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <div id="radar-list" class="space-y-3"></div>
+      </div>
       <div class="card p-4 space-y-3">
         <div class="flex items-start justify-between gap-3">
           <div><p class="font-black">🏢 شركة ELVON AI</p><p class="text-[11px] text-zinc-400">20 شخص كيخدمو مع بعضياتهم ويتناقشو بوحدهم. المدير عثمان كيحل الاجتماع، كيختار المواضيع من المعطيات ديال المتجر، وكيصيفط ليك تقرير فيه القرارات اللي خاصها الموافقة ديالك.</p></div>
@@ -207,7 +217,7 @@
 const FB = 'https://www.gstatic.com/firebasejs/11.6.1/';
 const { initializeApp } = await import(FB + 'firebase-app.js');
 const { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } = await import(FB + 'firebase-auth.js');
-const { getFirestore, collection, getDocs, getDoc, doc, setDoc } = await import(FB + 'firebase-firestore.js');
+const { getFirestore, collection, getDocs, getDoc, doc, setDoc, onSnapshot } = await import(FB + 'firebase-firestore.js');
 const app = initializeApp({ apiKey: 'AIzaSyDcDjOPHkKFTQ2mc-GDWllqo7QfzjzAV64', authDomain: 'elvon-store.firebaseapp.com', projectId: 'elvon-store', storageBucket: 'elvon-store.firebasestorage.app', messagingSenderId: '78681211845', appId: '1:78681211845:web:3be30581fcd2db8d1141ac' });
 const ADMIN = 'elvonstore1@gmail.com', SITE = 'https://elvonstore-lang.github.io/ELVON-STORE/', AI = 'https://elvon-store.vercel.app/api/ai';
 const auth = getAuth(app), db = getFirestore(app);
@@ -244,13 +254,32 @@ onAuthStateChanged(auth, (u) => {
 });
 
 // ===== البيانات: الزبناء من الطلبات اللي تسلمو + اللي تزادو باليد (orders/MKT_<الرقم>) =====
+let extra = { promos: [], settings: {}, appts: [] }, ordersUnsub = null, knownNew = null;
 async function load() {
-  const [ordSnap, prodSnap] = await Promise.all([getDocs(collection(db, 'orders')), getDocs(collection(db, 'products'))]);
+  const prodSnap = await getDocs(collection(db, 'products'));
   products = []; prodSnap.forEach(d => products.push({ ...d.data(), id: d.id }));
+  try { const sm = await getDoc(doc(db, 'settings', 'main')); shop = sm.exists() ? sm.data() : {}; } catch (e) { shop = {}; }
+  await loadExtra();
+  processOrders(await getDocs(collection(db, 'orders')), false);
+  await loadReviews();
+  renderSuggest(); renderTeam(); runRadar(false);
+  // الطلبات مباشرة: أي طلب جديد ولا تبديل كيبان ف اللحظة
+  if (!ordersUnsub && typeof onSnapshot === 'function') {
+    let first = true;
+    try { ordersUnsub = onSnapshot(collection(db, 'orders'), (snap) => { if (first) { first = false; return; } processOrders(snap, true); }, () => {}); } catch (e) {}
+  }
+  setInterval(() => { loadExtra().then(() => runRadar(false)); }, 5 * 60e3);
+}
+async function loadExtra() {
+  const safe = async (f) => { try { return await f(); } catch (e) { return null; } };
+  const pr = await safe(() => getDocs(collection(db, 'promos'))); extra.promos = []; if (pr) pr.forEach(d => extra.promos.push({ ...d.data(), _id: d.id }));
+  const st = await safe(() => getDocs(collection(db, 'settings'))); extra.settings = {}; if (st) st.forEach(d => { extra.settings[d.id] = d.data(); });
+  const ap = await safe(() => getDocs(collection(db, 'appointments'))); extra.appts = []; if (ap) ap.forEach(d => extra.appts.push({ ...d.data(), _id: d.id }));
+}
+function processOrders(ordSnap, live) {
   const orders = [], mkt = {};
-  campaigns = [];
-  meetings = [];
-  ordSnap.forEach(d => { const o = { ...d.data(), _id: d.id }; if (o.type === 'mkt' && o.kind === 'config') cfg = { costs: {}, ...o }; else if (o.type === 'mkt' && o.kind === 'campaign') campaigns.push(o); else if (o.type === 'mkt' && o.kind === 'meeting') meetings.push(o); else if (o.type === 'mkt') mkt[o.phone] = o; else if (!o.type) orders.push(o); });
+  campaigns = []; meetings = [];
+  ordSnap.forEach(d => { const o = { ...d.data(), _id: d.id }; if (o.type === 'mkt' && o.kind === 'config') cfg = { costs: {}, ...o }; else if (o.type === 'mkt' && o.kind === 'campaign') campaigns.push(o); else if (o.type === 'mkt' && o.kind === 'meeting') meetings.push(o); else if (o.type === 'mkt') mkt[o.phone] = o; else if (!o.type) orders.push(o); else if (o.type === 'account') (extra.accounts = extra.accounts || {})[o._id] = o; });
   meetings.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   allOrders = orders; campaigns.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   const map = {};
@@ -268,12 +297,18 @@ async function load() {
     if (m.optIn) c.optIn = true; c.optOut = !!m.optOut; c.lastMsg = m.lastMsgAt || 0; c.sent = m.sentCount || 0; c.thanked = Array.isArray(m.thanked) ? m.thanked : [];
   }
   customers = Object.values(map).sort((a, b) => b.last - a.last);
-  $('f-cat').innerHTML = '<option value="">أي منتج شراو</option>' + Object.entries(CAT).map(([k, v]) => `<option value="${k}">شراو ${v}</option>`).join('');
-  if (!$('dc-code').value) newCode();
-  fillCfg();
-  try { const sm = await getDoc(doc(db, 'settings', 'main')); shop = sm.exists() ? sm.data() : {}; } catch (e) { shop = {}; }
-  await loadReviews();
-  stats(); renderAudience(); renderCustomers(); renderProductPicker(); renderSuggest(); renderThanks(); renderHistory(); renderConfirm(); renderCosts(); renderCalendar(); renderTeam(); renderMeetings();
+  // طلبات جديدة وصلات دابا
+  const newIds = new Set(orders.filter(o => o.status === 'جديد').map(o => o._id));
+  if (live && knownNew) { const fresh = orders.filter(o => newIds.has(o._id) && !knownNew.has(o._id) && Date.now() - (o.createdAt || 0) < 3600e3); fresh.forEach(o => { toast(`🛎️ طلب جديد: ${o.customer || 'زبون'} • ${o.total} MAD`); notify('🛎️ طلب جديد ف ELVON STORE', `${o.customer || 'زبون'} من ${o.city || ''} • ${o.total} MAD`); }); }
+  knownNew = newIds;
+  if (!live) {
+    $('f-cat').innerHTML = '<option value="">أي منتج شراو</option>' + Object.entries(CAT).map(([k, v]) => `<option value="${k}">شراو ${v}</option>`).join('');
+    if (!$('dc-code').value) newCode();
+    fillCfg(); renderProductPicker(); renderCosts(); renderCalendar();
+  }
+  stats(); renderAudience(); renderHistory(); renderConfirm(); renderMeetings();
+  if (!live || !document.activeElement || !/^(th-|c-search)/.test(document.activeElement.id || '')) { renderThanks(); renderCustomers(); }
+  if (live) { renderSuggest(); runRadar(false); }
 }
 function stats() {
   $('st-all').textContent = customers.length;
@@ -547,6 +582,7 @@ function storeContext() {
     `الزبناء اللي تسلمو: ${customers.length}، وافقو على العروض: ${customers.filter(c => c.optIn && !c.optOut).length}. الحملات: ${campaigns.length}${campaigns[0] ? ' (آخرها: ' + String(campaigns[0].offer || '').slice(0, 60) + ')' : ''}.`,
     `الخدمات: موقع + طلب ف واتساب، الدفع عند الاستلام، ثمن التوصيل للزبون: طنجة ${shop.shippingFee ?? 15} درهم والمدن الأخرى ${shop.otherCitiesFee ?? 25} درهم، مجاني فوق ${shop.freeShippingThreshold ?? 300} درهم. التوصيل طنجة نهار والمدن 2-4 أيام، استبدال 48 ساعة، عملات ELVON + عجلة الحظ، ELVON AI، ورشة الإصلاح. الإطلاق الرسمي للموقع تأجل (مازال كنكملو التطوير، والتاريخ الجديد ما تحددش)؛ دابا كنوجدو الجمهور ف إنستغرام قبل الإطلاق.`,
     kpiText(),
+    radarText(),
     marginText(last30),
     reviewsSum ? `التقييمات: ${reviewsSum.count} تقييم، المعدل ${reviewsSum.avg}/5.${reviewsSum.low.length ? ' تقييمات ضعيفة: ' + reviewsSum.low.join(' | ') : ''}` : 'التقييمات: مازال ما كاين.',
     `التقويم (الأحداث الجاية): ${upcomingEvents(75).map(e => `${e.name} ${fmtDate(e.from)}${e.approx ? ' (تقريبا)' : ''} من دابا ب ${Math.max(0, Math.round((e.from - now) / DAY))} يوم`).join(' • ') || 'حتى حاجة كبيرة ف 75 يوم الجاية'}.`,
@@ -751,6 +787,167 @@ window.saveCfg = async () => {
   try { await setDoc(doc(db, 'orders', 'MKTCFG'), { ...rest, type: 'mkt', kind: 'config', status: 'جديد', total: 0, updatedAt: Date.now() }); toast('تحفظو ✅ الفريق غادي يستعملهم ف الاجتماع الجاي'); renderCosts(); }
   catch (e) { toast('ما قدرناش نحفظو، عاود'); }
 };
+
+
+// ===== 📡 الرادار: فحص أوتوماتيكي (بلا ذكاء اصطناعي، فوري ومجاني) =====
+const DEPT_OF = Object.fromEntries(DEPTS.map(d => [d.k, d]));
+const SEV = { 3: ['عاجل', 'bg-[#DC0A14] text-white'], 2: ['مهم', 'bg-amber-500/25 text-amber-200'], 1: ['ملاحظة', 'bg-zinc-700/50 text-zinc-300'] };
+let radar = [], radarSeen = lsGet('elvon_radar_seen', {}), radarNotified = lsGet('elvon_radar_notified', {}), siteHealth = { at: 0 }, aiHealth = { at: 0 };
+const HC = {
+  powerbanks: /(باور ?بانك|power ?bank|batterie externe|[0-9]{4,5} ?mah)/i, watches: /(^|\s)(ساعة|ساعه|smart ?watch|montre)/i,
+  audio: /(سماع|ايربود|إيربود|airpod|earbud|ecouteur|casque|headphone|سبيكر|مكبر صوت|speaker|كاريوكي)/i, car: /(سيارة|سياره|طوموبيل|موطور|voiture|خوذة)/i,
+  protection: /(بوشيط|كفر|جراب|coque|واقي|حامي عدسات|زجاج|verre|lens film)/i, holders: /(حامل|ستاند|support|holder)/i, chargers: /(شاحن|كابل|cable|câble|adaptateur|otg|chargeur)/i
+};
+async function checkHealth(force) {
+  const now = Date.now();
+  if (force || now - siteHealth.at > 10 * 60e3) { siteHealth = { at: now, ok: await fetch(SITE + '?radar=' + now, { mode: 'no-cors', cache: 'no-store' }).then(() => true).catch(() => false) }; }
+  if (force || now - aiHealth.at > 30 * 60e3) {
+    aiHealth = { at: now };
+    try { const r = await fetch(AI, { cache: 'no-store' }); const j = await r.json(); aiHealth.ok = !!j.ok; aiHealth.why = j.ok ? '' : (j.problem || j.error || 'المفاتيح ما خدامينش'); } catch (e) { aiHealth.ok = false; aiHealth.why = 'السيرفر ما جاوبش'; }
+  }
+}
+function radarScan() {
+  const now = Date.now(), F = [], add = (d, who, sev, t, x, act) => F.push({ d, who, sev, t, x: x || '', act, key: d + '|' + t });
+  const real = allOrders.filter(o => !isTest(o)), d30 = real.filter(o => now - (o.createdAt || 0) < 30 * DAY), live = real.filter(o => o.status !== 'ملغي' && o.status !== 'تم التسليم');
+  const byPhone = {}; real.forEach(o => { const n = normPhone(o.phone); (byPhone[n] = byPhone[n] || []).push(o); });
+  const sold = {}; real.filter(o => o.status !== 'ملغي' && now - (o.createdAt || 0) < 30 * DAY).forEach(o => (o.items || []).forEach(i => { sold[i.id] = (sold[i.id] || 0) + (Number(i.qty) || 1); }));
+  const pName = (p) => String(p.name || '').trim().slice(0, 34);
+  // ---------- 🛡️ الحماية ----------
+  const badPh = live.filter(o => !okPhone(normPhone(o.phone)));
+  if (badPh.length) add('security', 'سارة', 3, `${badPh.length} طلب برقم غالط`, badPh.slice(0, 3).map(o => `${o.customer || '?'} (${o.phone || 'بلا رقم'})`).join('، ') + ' — ما كيتأكدوش، ألغيهم.', { l: 'شوف الطلبات', f: "tab('confirm')" });
+  const spam = Object.entries(byPhone).filter(([n, l]) => l.filter(o => now - (o.createdAt || 0) < DAY).length >= 3);
+  if (spam.length) add('security', 'سارة', 2, `${spam.length} رقم دار 3 طلبات ولا كثر ف 24 ساعة`, spam.slice(0, 3).map(([n, l]) => `0${n} (${l.length})`).join('، ') + ' — ممكن تكرار بالغلط ولا طلبات مزورة، عيط قبل ما تصيفط.');
+  const refusers = Object.entries(byPhone).filter(([n, l]) => l.filter(o => o.status === 'ملغي' && now - (o.createdAt || 0) < 60 * DAY).length >= 2);
+  const refNow = refusers.filter(([n, l]) => l.some(o => o.status === 'جديد'));
+  if (refNow.length) add('security', 'سارة', 3, `${refNow.length} زبون عندو طلب جديد وكان رفض 2 طلبات من قبل`, refNow.slice(0, 3).map(([n]) => '0' + n).join('، ') + ' — أكد بالهاتف وطلب منو يأكد العنوان قبل ما تخسر التوصيل.', { l: 'التأكيد', f: "tab('confirm')" });
+  const bigNew = live.filter(o => o.status === 'جديد' && Number(o.total) >= 700 && !(byPhone[normPhone(o.phone)] || []).some(x => x.status === 'تم التسليم'));
+  if (bigNew.length) add('security', 'سارة', 2, `${bigNew.length} طلب كبير (+700 درهم) من زبون جديد`, bigNew.slice(0, 3).map(o => `${o.customer || '?'} ${o.total} MAD`).join('، ') + ' — أكد بالهاتف ماشي غير واتساب.');
+  const tampered = d30.filter(o => o.status !== 'ملغي' && (o.items || []).some(i => { const p = products.find(x => x.id === i.id); return p && Number(i.price) > 0 && Number(i.price) < Number(p.price) * 0.7; }));
+  if (tampered.length) add('security', 'أمين', 3, `${tampered.length} طلب فيه ثمن أقل بزاف من الثمن ديال المنتج`, tampered.slice(0, 3).map(o => o.id || o._id).join('، ') + ' — يقدر يكون ثمن قديم ولا تلاعب. قارن قبل ما تأكد.');
+  const wal = Object.entries(extra.settings).filter(([k]) => k.startsWith('wal_')).map(([k, v]) => ({ uid: k.slice(4), bal: Number(v.balance) || 0 }));
+  const rich = wal.filter(w => w.bal >= 150);
+  if (rich.length) add('security', 'كريم', 2, `${rich.length} حساب عندو 150 عملة ولا كثر`, rich.slice(0, 3).map(w => (extra.accounts?.['ACCT_' + w.uid]?.name || w.uid.slice(0, 6)) + ': ' + w.bal).join('، ') + ' — العجلة كتعطي 1-3 ف النهار، تأكد من الأكواد اللي استعمل.');
+  const dcs = extra.promos.filter(x => x._id.startsWith('DC_'));
+  const bigDc = dcs.filter(x => x.active && Number(x.percent) >= 40 && (!x.expiresAt || x.expiresAt > now));
+  if (bigDc.length) add('security', 'كريم', 3, `كود تخفيض كبير مفعل: ${bigDc.map(x => x._id.slice(3) + ' -' + x.percent + '%').join('، ')}`, 'إلا تسرب ف شي مجموعة كيخسرك. وقفو من "الحملات" إلا ما بقاش لازم.', { l: 'الحملات', f: "tab('history')" });
+  const deadDc = dcs.filter(x => x.active && x.expiresAt && x.expiresAt < now);
+  if (deadDc.length) add('security', 'كريم', 1, `${deadDc.length} كود تخفيض سالا ولكن باقي "مفعل"`, 'الموقع ما كيقبلوش، ولكن نقيهم من "الحملات" باش يبقى كلشي واضح.');
+  const noOpt = customers.filter(c => (c.sent || 0) > 0 && !c.optIn && !c.optOut);
+  if (noOpt.length) add('security', 'هدى', 2, `صيفطتي عروض لـ ${noOpt.length} زبون ما وافقش`, 'القانون 09-08: العروض غير للي وافق. خلي "اللي وافقو" ف الحملات، ولا سولهم ف رسالة الشكر.', { l: 'الزبناء', f: "tab('customers')" });
+  const lastBk = lsGet('elvon_last_backup', 0);
+  if (now - lastBk > 7 * DAY) add('security', 'عمر', 1, lastBk ? `آخر نسخة احتياطية قبل ${Math.round((now - lastBk) / DAY)} يوم` : 'ما كاينش تاريخ ديال نسخة احتياطية', 'لوحة التحكم ← "نسخة احتياطية (JSON)" ← حطها ف Google Drive. من بعد كليكي "درتها".', { l: '✓ درتها', f: 'backupDone()' });
+  // ---------- 🛠️ التطوير ----------
+  if (siteHealth.at && !siteHealth.ok) add('dev', 'رضا', 3, 'الموقع ما بغاش يتحل دابا', 'جرب تحل الرابط من التيليفون. إلا بقا، GitHub Pages فيه مشكل ولا الإنترنت.');
+  if (aiHealth.at && !aiHealth.ok) add('dev', 'خديجة', 3, 'ELVON AI ما خدامش', (aiHealth.why || '') + ' — الزبناء كيلقاو جواب عادي بلا ذكاء. شوف المفاتيح ف Vercel.');
+  const names = {}; products.forEach(p => { const n = String(p.name || '').trim(); names[n] = (names[n] || 0) + 1; });
+  const dup = Object.entries(names).filter(([n, c]) => c > 1);
+  if (dup.length) add('dev', 'مريم', 2, `${dup.reduce((a, [, c]) => a + c, 0)} منتج عندهم نفس السمية`, dup.slice(0, 3).map(([n, c]) => `"${n.slice(0, 20)}" ×${c}`).join('، ') + ' — الزبون ما كيعرفش الفرق. لوحة التحكم ← المنتجات ← "🩺 فحص المنتجات".');
+  const badName = products.filter(p => /^[\s:：(（\-–]/.test(String(p.name || '')) || String(p.name || '').length > 70);
+  if (badName.length) add('dev', 'مريم', 2, `${badName.length} منتج السمية ديالو ماشي مزيانة`, badName.slice(0, 3).map(pName).join(' • ') + ' — طويلة بحال وصف ولا كتبدا بـ ":".');
+  const wrongCat = products.filter(p => { const t = `${p.name || ''} ${p.brand || ''}`; if (HC[p.category] && HC[p.category].test(t)) return false; return Object.keys(HC).some(c => c !== p.category && HC[c].test(t)); });
+  if (wrongCat.length) add('dev', 'مريم', 2, `${wrongCat.length} منتج غالبا ف القسم الغلط`, wrongCat.slice(0, 3).map(pName).join(' • ') + ' — الزبون اللي كيقلب ف القسم ما كيلقاهش. لوحة التحكم ← "🩺 فحص المنتجات" ← صلّح.');
+  const noImg = products.filter(p => !(p.images && p.images.length)), noDesc = products.filter(p => String(p.desc || '').trim().length < 25);
+  if (noImg.length) add('dev', 'مريم', 2, `${noImg.length} منتج بلا تصويرة`, noImg.slice(0, 3).map(pName).join(' • '));
+  if (noDesc.length) add('dev', 'رضا', 1, `${noDesc.length} منتج بلا وصف مزيان`, 'Google والزبون بجوج كيحتاجو وصف (المميزات، التوافق، الضمان).');
+  const emptyCats = Object.keys(CAT).filter(c => !products.some(p => p.category === c));
+  if (emptyCats.length) add('dev', 'مريم', 1, `أقسام خاوية: ${emptyCats.map(c => CAT[c]).join('، ')}`, 'كيتخباو ف الموقع، ولكن زيد فيهم منتجات ولا حول ليهم المنتجات الصحاح.');
+  const heavy = products.filter(p => String((p.images || [])[0] || '').length > 60000);
+  if (heavy.length) add('dev', 'رضا', 2, `${heavy.length} تصويرة تقيلة كتبطئ الموقع`, 'لوحة التحكم ← المنتجات ← "⚡ ضغط الصور".');
+  const kb = Math.round(JSON.stringify(products).length / 1024);
+  if (kb > 1500) add('dev', 'رضا', 2, `الكتالوج تقيل: ${kb} KB`, 'الزوار الجداد ف 3G كيتسناو. ضغط الصور كيصغرو.');
+  const smap = (extra.settings.stock || {}).map;
+  if (smap) { const diff = products.filter(p => typeof p.stock === 'number' && typeof smap[p.id] === 'number' && smap[p.id] !== Number(p.stock)); if (diff.length) add('dev', 'عمر', 2, `${diff.length} منتج المخزون ديالو مختلف بين لوحة التحكم والموقع`, diff.slice(0, 3).map(p => `${pName(p)} (${p.stock}/${smap[p.id]})`).join('، ') + ' — حل لوحة التحكم مرة وحدة باش يتحدث.'); }
+  if (/صباحن|ليلن/.test(String(shop.hours || ''))) add('dev', 'مريم', 1, 'غلطة ف أوقات الخدمة', `"${shop.hours}" ← "من 10 صباحاً إلى 12 ليلاً" (لوحة التحكم ← الإعدادات).`);
+  const appts = extra.appts.filter(a => (!a.status || a.status === 'جديد') && now - (a.createdAt || 0) > DAY);
+  if (appts.length) add('dev', 'أنس', 2, `${appts.length} موعد ف الورشة ما تجاوبش عليه من +24 ساعة`, appts.slice(0, 3).map(a => `${a.name || a.customer || '?'}: ${String(a.issue || a.problem || a.device || '').slice(0, 30)}`).join('، '));
+  // ---------- 🤝 ما بعد البيع ----------
+  const waitN = real.filter(o => o.status === 'جديد'), late1 = waitN.filter(o => now - (o.createdAt || 0) > 36e5);
+  if (late1.length) { const old = Math.max(...late1.map(o => now - (o.createdAt || 0))); add('aftersales', 'فاطمة', 3, `${late1.length} طلب كيتسنى التأكيد من +1 ساعة`, `أقدم واحد ${ago(now - old)} — كل ساعة كتنقص نسبة التأكيد.`, { l: 'أكد دابا', f: "tab('confirm')" }); }
+  else if (waitN.length) add('aftersales', 'فاطمة', 2, `${waitN.length} طلب جديد`, 'أكدهم قبل ما تفوت ساعة.', { l: 'أكد دابا', f: "tab('confirm')" });
+  const prepLate = real.filter(o => o.status === 'قيد التجهيز' && now - (o.confirmedAt || o.createdAt || 0) > 2 * DAY);
+  if (prepLate.length) add('aftersales', 'بلال', 2, `${prepLate.length} طلب تأكد وما خرجش من +48 ساعة`, prepLate.slice(0, 3).map(o => o.customer || '?').join('، ') + ' — الزبون كيبرد وكيرفض ف الباب.', { l: 'التأكيد', f: "tab('confirm')" });
+  const shipLate = real.filter(o => o.status === 'تم الشحن' && now - (o.shippedAt || o.confirmedAt || o.createdAt || 0) > 5 * DAY);
+  if (shipLate.length) add('aftersales', 'بلال', 3, `${shipLate.length} طلب ف الطريق من +5 أيام`, shipLate.slice(0, 3).map(o => `${o.customer || '?'} (${o.city || ''})`).join('، ') + ' — سول شركة التوصيل: واش تسلم ولا راجع؟ ومن بعد بدل الحالة.');
+  const d7 = real.filter(o => now - (o.createdAt || 0) < 7 * DAY && o.status !== 'جديد'), c7 = d7.filter(o => o.status === 'ملغي');
+  if (d7.length >= 5 && c7.length / d7.length > 0.3) add('aftersales', 'زينب', 3, `الإلغاء ف آخر 7 أيام: ${Math.round(c7.length / d7.length * 100)}%`, `${c7.length} من ${d7.length}. الهدف أقل من 20%: أكد بسرعة، وضح الثمن الكامل والتوصيل ف رسالة التأكيد.`);
+  const returned = d30.filter(o => o.status === 'ملغي' && o.shippedAt);
+  if (returned.length) add('aftersales', 'زينب', 2, `${returned.length} طلب ترجع من بعد ما خرج`, `كل واحد كيخسرك التوصيل والرجوع${cfg.returnCost ? ' (تقريبا ' + (Number(cfg.deliveryCost || 0) + Number(cfg.returnCost || 0)) * returned.length + ' درهم)' : ''}.`);
+  if (reviewsSum && reviewsSum.low.length) add('aftersales', 'سفيان', 3, `${reviewsSum.low.length} تقييم ضعيف (3★ ولا أقل)`, reviewsSum.low.slice(0, 2).join(' | ') + ' — عيط للزبون، اعتذر وقترح استبدال. الجواب العلني كيبني الثقة.');
+  const noCoins = real.filter(o => o.status === 'تم التسليم' && o.uid && Number(o.coinsEarn) > 0 && !o.coinsEarnedApplied);
+  if (noCoins.length) add('aftersales', 'هبة', 3, `${noCoins.length} زبون ما تزادوش ليه العملات ديال الطلب`, noCoins.slice(0, 3).map(o => o.customer || '?').join('، ') + ' — بدل الحالة ل "تم التسليم" من لوحة التحكم (ماشي من شي بلاصة أخرى) باش تتزاد العملات.');
+  const th = thanksList().length;
+  if (th) add('aftersales', 'هبة', 1, `${th} زبون توصل وما شكرتيهش`, 'رسالة الشكر كتجيب التقييمات وكتخليهم يسجلو الرقم (للـ Broadcast).', { l: 'الشكر', f: "tab('thanks')" });
+  // ---------- 📣 التسويق ----------
+  const outBest = products.filter(p => sold[p.id] && Number(p.stock) === 0);
+  if (outBest.length) add('marketing', 'حمزة', 3, `${outBest.length} منتج كيتباع ونفد`, outBest.slice(0, 3).map(p => `${pName(p)} (${sold[p.id]} ف 30 يوم)`).join('، ') + ' — كل نهار بلاه مبيعات ضايعة. عاود جيبو.');
+  const lowBest = products.filter(p => sold[p.id] >= 2 && Number(p.stock) > 0 && Number(p.stock) <= 3);
+  if (lowBest.length) add('marketing', 'حمزة', 2, `${lowBest.length} منتج كيتباع وباقي فيه 3 ولا أقل`, lowBest.slice(0, 3).map(p => `${pName(p)} (${p.stock})`).join('، '));
+  if (real.length >= 10) { const dead = products.filter(p => Number(p.stock) >= 15 && !sold[p.id]); if (dead.length >= 3) add('marketing', 'حمزة', 1, `${dead.length} منتج ما تباع حتى مرة ف 30 يوم`, dead.slice(0, 3).map(pName).join(' • ') + ' — دير ليهم عرض "تصفية" ولا "كيتشراو مع بعض".'); }
+  const fst = Number(shop.freeShippingThreshold || 300), near = d30.filter(o => o.status !== 'ملغي' && Number(o.total) >= fst * 0.66 && Number(o.total) < fst);
+  if (d30.length >= 8 && near.length / d30.length >= 0.25) add('marketing', 'حمزة', 2, `${Math.round(near.length / d30.length * 100)}% ديال الطلبات قريبة من ${fst} درهم`, 'اقترح ف صفحة السلة منتج صغير (كابل، واقي) باش يوصل للتوصيل المجاني: كيطلع المتوسط ديال الطلب.');
+  const ev = upcomingEvents(21).filter(e => e.from > now);
+  if (ev.length) { const e = ev[0], dd = Math.ceil((e.from - now) / DAY); add('marketing', 'سلمى', dd <= 10 ? 2 : 1, `${e.name} ${dd <= 1 ? 'غدا' : 'ف ' + dd + ' أيام'}`, (e.tip || '') + ' — وجد العرض، الكود والفيديو من دابا.'); }
+  const lastCmp = campaigns[0];
+  if (customers.length >= 5 && (!lastCmp || now - (lastCmp.createdAt || 0) > 14 * DAY)) add('marketing', 'سلمى', 1, lastCmp ? `ما درتي حتى حملة من ${Math.round((now - lastCmp.createdAt) / DAY)} يوم` : 'مازال ما درتي حتى حملة', `عندك ${customers.length} زبون. حملة صغيرة لـ"اللي وافقو" كترجع الزبناء.`, { l: 'حملة جديدة', f: "tab('campaign')" });
+  if (lastCmp && now - (lastCmp.createdAt || 0) > 3 * DAY && now - (lastCmp.createdAt || 0) < 15 * DAY && (lastCmp.sentPhones || []).length >= 5) {
+    const got = real.filter(o => o.status !== 'ملغي' && (o.createdAt || 0) >= lastCmp.createdAt && ((lastCmp.code && String(o.promoCode || '').toUpperCase() === lastCmp.code) || (lastCmp.sentPhones || []).includes(normPhone(o.phone))));
+    if (!got.length) add('marketing', 'ليلى', 2, 'آخر حملة ما جابت حتى طلب', `"${String(lastCmp.offer || '').slice(0, 50)}" تصيفطات لـ ${(lastCmp.sentPhones || []).length}. جرب عرض أقوى ولا منتج آخر ولا وقت آخر (العشية).`);
+  }
+  if (customers.length >= 10) { const r = customers.filter(c => c.optIn).length / customers.length; if (r < 0.3) add('marketing', 'ليلى', 1, `غير ${Math.round(r * 100)}% ديال الزبناء وافقو على العروض`, 'خلي الخانة ديال الموافقة واضحة ف الطلب، وسول ف رسالة الشكر.'); }
+  if (!cfg.igFollowers) add('marketing', 'يوسف', 1, 'الفريق ما عارفش شحال عندك ديال المتابعين', 'دخل عدد المتابعين ف إنستغرام وتيكتوك ف "معطيات الشركة" باش يتبعو النمو.', { l: 'معطيات الشركة', f: "tab('settings')" });
+  return F.sort((a, b) => b.sev - a.sev);
+}
+window.backupDone = () => { lsSet('elvon_last_backup', Date.now()); runRadar(false); toast('تسجلات ✅'); };
+window.runRadar = async (force) => {
+  if (force) $('radar-status').textContent = '🔄 كنفحصو...';
+  if (force) await loadExtra();
+  await checkHealth(!!force);
+  radar = radarScan(); window.__radar = radar;
+  renderRadar();
+  // تنبيه على الحوايج العاجلة الجداد
+  const fresh = radar.filter(f => f.sev === 3 && !radarNotified[f.key]);
+  fresh.forEach(f => { radarNotified[f.key] = Date.now(); notify('📡 ' + f.t, f.x.slice(0, 120)); });
+  if (fresh.length) lsSet('elvon_radar_notified', radarNotified);
+};
+function renderRadar() {
+  const now = Date.now(), shown = radar.filter(f => !(radarSeen[f.key] && now - radarSeen[f.key] < DAY));
+  const hi = shown.filter(f => f.sev === 3).length;
+  if ('Notification' in window && Notification.permission === 'granted') $('notif-btn').classList.add('hidden');
+  $('radar-status').textContent = `آخر فحص: ${new Date().toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' })} • الطلبات كتبان مباشرة • ${shown.length ? shown.length + ' تنبيه' : 'كلشي مزيان ✅'}`;
+  const b = $('radar-badge'); b.textContent = hi; b.classList.toggle('hidden', !hi);
+  document.title = (hi ? `(${hi}) ` : '') + 'ELVON Marketing AI';
+  const strip = $('radar-strip');
+  if (hi) { const top = shown.find(f => f.sev === 3); const a = agentOf(top.who); strip.innerHTML = `<span class="text-2xl">🚨</span><span class="flex-1 min-w-0"><span class="block text-sm font-black">${hi} تنبيه عاجل من الفريق</span><span class="block text-[11px] text-zinc-300 truncate">${esc(a.name)}: ${esc(top.t)}</span></span><span class="text-[11px] font-black text-[#ff5a60] shrink-0">شوف ←</span>`; strip.classList.remove('hidden'); }
+  else strip.classList.add('hidden');
+  $('radar-sum').innerHTML = DEPTS.map(d => { const l = shown.filter(f => f.d === d.k), h = l.filter(f => f.sev === 3).length; return `<button onclick="document.getElementById('rd-${d.k}')?.scrollIntoView({behavior:'smooth'})" class="rounded-xl bg-black border p-2 text-right" style="border-color:${h ? '#DC0A14' : '#242429'}"><p class="text-[11px] font-black" style="color:${d.color}">${d.label}</p><p class="text-sm font-black">${l.length ? (h ? `<span class="text-[#ff5a60]">${h} عاجل</span> • ` : '') + l.length + ' تنبيه' : '<span class="text-emerald-400">✅ مزيان</span>'}</p></button>`; }).join('');
+  $('radar-list').innerHTML = DEPTS.map(d => { const l = shown.filter(f => f.d === d.k); if (!l.length) return ''; return `<div id="rd-${d.k}" class="space-y-2"><div class="flex items-center justify-between gap-2"><p class="text-sm font-black" style="color:${d.color}">${d.label}</p><button onclick="askDept('${d.k}')" id="ask-${d.k}" class="btn bg-black border border-[#242429] text-[11px] py-1">🧠 خلي القسم يحلل ويعطي الحل</button></div>
+    ${l.map(f => { const a = agentOf(f.who), i = radar.indexOf(f); return `<div class="rounded-xl bg-black border border-[#242429] p-2.5 flex gap-2 items-start"><div class="shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-xs font-black text-black" style="background:${d.color}">${esc(a.name.slice(0, 1))}</div>
+      <div class="flex-1 min-w-0"><div class="flex flex-wrap items-center gap-1.5"><span class="px-1.5 py-0.5 rounded-full text-[9px] font-black ${SEV[f.sev][1]}">${SEV[f.sev][0]}</span><p class="text-[13px] font-black">${esc(f.t)}</p></div><p class="text-[11px] text-zinc-400 leading-relaxed mt-0.5">${esc(a.name)} • ${esc(f.x)}</p>
+      <div class="flex gap-1.5 mt-1.5">${f.act ? `<button onclick="${f.act.f}" class="btn bg-[#DC0A14] text-[10px] py-1">${esc(f.act.l)}</button>` : ''}<button onclick="seeRadar(${i})" class="btn bg-black border border-[#242429] text-zinc-400 text-[10px] py-1">✓ شفتو</button></div></div></div>`; }).join('')}<div id="ans-${d.k}" class="space-y-2"></div></div>`; }).join('') || '<p class="text-xs text-emerald-400 text-center py-3">✅ الفريق فحص كلشي: ما كاين حتى مشكل دابا</p>';
+}
+window.seeRadar = (i) => { const f = radar[i]; if (!f) return; radarSeen[f.key] = Date.now(); lsSet('elvon_radar_seen', radarSeen); renderRadar(); };
+function radarText() {
+  if (!radar.length) return '📡 الرادار: حتى تنبيه، كلشي مزيان.';
+  return '📡 الرادار (فحص أوتوماتيكي دابا، [القسم/المسؤول/الدرجة]):\n' + radar.slice(0, 16).map(f => `[${DEPT_OF[f.d].label}/${f.who}/${SEV[f.sev][0]}] ${f.t}: ${f.x}`).join('\n');
+}
+window.askDept = async (k) => {
+  const d = DEPT_OF[k], btn = $('ask-' + k), box = $('ans-' + k); if (!d || !box) return;
+  btn.disabled = true; btn.textContent = '🧠 كيحللو...';
+  const items = radar.filter(f => f.d === k).map(f => `${f.who}: ${f.t} (${f.x})`).join(' • ');
+  const r = await teamCall({ mode: 'team', dept: k, topic: 'تحليل سريع لتنبيهات الرادار ديال القسم ديالكم وإعطاء الحل خطوة بخطوة: ' + items, context: storeContext(), memory: memoryText() });
+  btn.disabled = false; btn.textContent = '🧠 خلي القسم يحلل ويعطي الحل';
+  box.innerHTML = r && r.messages ? r.messages.map(bubble).join('') : '<p class="text-xs text-red-300">ما قدروش يجاوبو دابا (الحد ديال الذكاء الاصطناعي المجاني)، عاود من بعد شوية.</p>';
+};
+function notify(title, body) {
+  try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body, icon: 'favicon.svg', tag: title }); } catch (e) {}
+}
+window.enableNotif = async () => {
+  if (!('Notification' in window)) return toast('هاد المتصفح ما كيدعمش التنبيهات');
+  const p = await Notification.requestPermission();
+  toast(p === 'granted' ? '🔔 التنبيهات مفعلة: غادي يوصلك تنبيه ملي يجي طلب ولا مشكل عاجل (خلي الصفحة محلولة)' : 'ما تفعلوش التنبيهات');
+  $('notif-btn').classList.toggle('hidden', p === 'granted');
+};
+setInterval(() => { if (!$('app').classList.contains('hidden')) runRadar(false); }, 3 * 60e3);
 
 // ===== الزبناء =====
 window.renderCustomers = () => {
