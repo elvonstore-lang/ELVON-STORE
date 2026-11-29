@@ -1300,9 +1300,9 @@
                 </button>
             </div>
             <form onsubmit="searchTrackedOrder(event)" class="flex items-center gap-2">
-                <input type="text" id="track-query-input" required placeholder="أدخل رقم الطلب (ELV-...) أو رقم الهاتف"
-                       class="flex-1 bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]">
-                <button type="submit" class="px-4 py-2 rounded-xl bg-[#DC0A14] hover:bg-[#B90810] text-white text-xs font-black">بحث</button>
+                <input type="text" id="track-query-input" required placeholder="رقم الطلب (ELV-...) ولا رقم الهاتف" enterkeyhint="search"
+                       class="flex-1 min-w-0 bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]">
+                <button type="submit" class="shrink-0 px-4 py-2 rounded-xl bg-[#DC0A14] hover:bg-[#B90810] text-white text-xs font-black">بحث</button>
             </form>
             <div id="track-order-result" class="space-y-2.5 text-xs"></div>
         </div>
@@ -2859,7 +2859,7 @@
             const prodId = document.getElementById('wa-modal-prod-id').value;
             const p = products.find(item => item.id === prodId);
             if (!p) return;
-            const qty = Math.max(1, parseInt(document.getElementById('wa-modal-qty').value, 10) || 1);
+            const qty = Math.min(50, Math.max(1, parseInt(document.getElementById('wa-modal-qty').value, 10) || 1));
             const city = document.getElementById('wa-modal-city').value || 'طنجة';
             const subtotal = p.price * qty;
             const disc = !waCoinMode && activePromo ? Math.round(subtotal * activePromo.percent / 100) : 0;
@@ -3345,6 +3345,16 @@
         }
 
         window.addEventListener('load', () => setTimeout(refreshCoinBadge, 2500));
+        // كل ضغطة على "تأكيد الطلب" كتقفل حتى يسالي التسجيل
+        for (const fnName of ['submitOrder', 'submitDirectWhatsappModalOrder']) {
+            const orig = window[fnName];
+            window[fnName] = async function (e) {
+                if (e && e.preventDefault) e.preventDefault();
+                if (orderBusy()) return;
+                orderInFlight = Date.now();
+                try { return await orig.call(this, e); } finally { if (!orderSaving) orderInFlight = 0; }
+            };
+        }
         { const _rsp = renderStoreProducts; renderStoreProducts = function () { const r = _rsp.apply(this, arguments); try { renderCoinStore(); } catch (e) {} return r; }; }
 
         // رقم طلب فريد (الوقت + حروف عشوائية) باش ما يتكررش حتى ملي يطلبو بزاف ديال الناس ف نفس الوقت
@@ -3354,7 +3364,14 @@
         }
 
         // حفظ الطلب ف السحابة وإظهار التأكيد (طلب من الموقع) أو فتح واتساب
+        // قفل ضد الضغط جوج مرات: الطلب الثاني ما كيتسجلش حتى يسالي الأول (الإنترنت البطيئة كانت كتخلي جوج طلبات)
+        let orderInFlight = 0, orderSaving = false;
+        function orderBusy() { if (Date.now() - orderInFlight < 30000) { showToast('كنسجلو الطلب ديالك… تسنى شوية ⏳'); return true; } return false; }
         async function finishOrder(newOrder, via, waText) {
+            orderInFlight = Date.now(); orderSaving = true;
+            try { return await finishOrderInner(newOrder, via, waText); } finally { orderSaving = false; orderInFlight = 0; }
+        }
+        async function finishOrderInner(newOrder, via, waText) {
             if (via !== 'site') {
                 window.open(getWhatsappBaseUrl(waText), '_blank', 'noopener,noreferrer');
                 if (window.ElvonCloud?.ready) window.ElvonCloud.saveItem('orders', newOrder.id, newOrder);
@@ -3399,7 +3416,7 @@
             const phone = document.getElementById('wa-modal-phone').value.trim();
             const city = document.getElementById('wa-modal-city').value.trim();
             const address = document.getElementById('wa-modal-address').value.trim();
-            const qty = Math.max(1, parseInt(document.getElementById('wa-modal-qty').value, 10) || 1);
+            const qty = Math.min(50, Math.max(1, parseInt(document.getElementById('wa-modal-qty').value, 10) || 1));
             const variant = document.getElementById('wa-modal-variant').value.trim();
             const notes = (document.getElementById('wa-modal-notes')?.value || '').trim();
 
