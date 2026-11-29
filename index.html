@@ -3613,7 +3613,7 @@
         }
         function aiFmt(text) {
             // جداول Markdown (| a | b |) كنبدلوهم بلائحة باش يبانو مزيان ف الشات
-            text = String(text || '').split('\n').filter(l => !/^\s*\|?\s*:?-{2,}/.test(l)).map(l => /^\s*\|.*\|\s*$/.test(l) ? '- ' + l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()).filter(Boolean).join(' — ') : l).join('\n');
+            text = String(text || '').replace(/<br\s*\/?>/gi, ' • ').split('\n').filter(l => !/^\s*\|?\s*:?-{2,}/.test(l)).map(l => /^\s*\|.*\|\s*$/.test(l) ? '- ' + l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()).filter(Boolean).join(' — ') : l).join('\n');
             return esc(String(text || '')
                     .replace(/^\s{0,3}#{1,6}\s+(.+)$/gm, '**$1**')
                     .replace(/^\s*[*•]\s+/gm, '- ')
