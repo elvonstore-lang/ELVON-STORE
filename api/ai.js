@@ -9,7 +9,7 @@ const MODELS = [process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-flash-late
   .filter((m, i, a) => m && a.indexOf(m) === i);
 
 // Free alternative: Groq (https://console.groq.com/keys). Used first when GROQ_API_KEY is set.
-const GROQ_MODELS = [process.env.GROQ_MODEL, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant']
+const GROQ_MODELS = [process.env.GROQ_MODEL, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.3-70b-versatile']
   .filter((m, i, a) => m && a.indexOf(m) === i);
 
 const MAX_MSG = 2000;
@@ -289,6 +289,7 @@ function teamPrompt(body) {
     '- ابداو بالتنبيهات ديال "📡 الرادار" اللي ف المعطيات وكتخص القسم ديالكم (مكتوب فيها [' + d.label + '/السمية]): كل عضو يعلق على اللي فالاختصاص ديالو، يقول السبب المحتمل، والحل خطوة بخطوة (فين يكليكي مول الشركة بالضبط: لوحة التحكم، ELVON Marketing، واتساب...) والنتيجة المتوقعة بالأرقام.',
     '- إلا ما كاين حتى تنبيه ديال القسم ديالكم، قولو بلي داك الجانب مزيان، وقترحو تحسين واحد قوي مبني على المعطيات.',
     '- كونو دقيقين: ذكرو أسماء المنتجات والأرقام والطلبات من المعطيات، ماشي كلام عام بحال "خاصنا نحسنو التسويق".',
+    '- مهم بزاف: كل حل خاصو يستعمل غير الأدوات اللي ف لائحة "الأدوات اللي كاينين بصح" (ماشي 2FA، ماشي سجل الدخول، ماشي IP، ماشي لائحة سودا، ماشي نسخ احتياطي أوتوماتيكي، ماشي توقيف الحسابات). أي حاجة أخرى كتبها هكا: "اقتراح للتطوير: ...".',
     prev ? '- هادا شنو قالو الأقسام اللي قبلكم، علقو عليه وكملو عليه:\n' + prev : '- أنتم أول قسم كيهضر.',
     '- بين 7 و 9 ديال الرسائل، كل عضو كيهضر مرة على الأقل، كل رسالة بين جملة و 3 جمل.',
     '- رجع غير JSON صحيح: {"messages":[{"agent":"السمية","text":"..."}]}',
@@ -374,24 +375,35 @@ module.exports = async (req, res) => {
     if (!tp || !String(body.topic || '').trim()) return res.status(400).json({ error: 'topic and dept required' });
     const contents = [{ role: 'user', parts: [{ text: tp.user }] }];
     let err = '';
+    const shape = (j, model) => {
+      if (body.dept === 'agenda' && j && j.opening) return { opening: String(j.opening).slice(0, 1200), topics: (Array.isArray(j.topics) ? j.topics : []).slice(0, 4).map(t => cleanStr(t, 200)), model };
+      if (body.dept === 'report' && j && j.report) return { report: String(j.report).slice(0, 1800),
+        kpis: (Array.isArray(j.kpis) ? j.kpis : []).slice(0, 6).map(k => ({ name: cleanStr(k.name, 60), value: cleanStr(k.value, 40), target: cleanStr(k.target, 40) })),
+        approvals: (Array.isArray(j.approvals) ? j.approvals : []).slice(0, 5).map(k => ({ title: cleanStr(k.title, 200), why: cleanStr(k.why, 300), cost: cleanStr(k.cost, 40) })),
+        tasks: (Array.isArray(j.tasks) ? j.tasks : []).slice(0, 10).map(a => ({ owner: fixOwner(a.owner, a.dept), dept: cleanStr(a.dept, 40), task: cleanStr(a.task, 300), priority: cleanStr(a.priority, 10), deadline: cleanStr(a.deadline, 40) })), model };
+      if (body.dept === 'summary' && j && j.summary) return { summary: String(j.summary).slice(0, 1500), actions: (Array.isArray(j.actions) ? j.actions : []).slice(0, 10).map(a => ({ owner: cleanStr(a.owner, 30), dept: cleanStr(a.dept, 40), task: cleanStr(a.task, 300), priority: cleanStr(a.priority, 10) })), model };
+      if (TEAM[body.dept] && j && Array.isArray(j.messages) && j.messages.length) {
+        const names = TEAM[body.dept].agents.map(a => a[0]);
+        return { messages: j.messages.filter(m => m && m.text).slice(0, 12).map(m => ({ agent: names.includes(String(m.agent).trim()) ? String(m.agent).trim() : names[0], text: String(m.text).slice(0, 600) })), model };
+      }
+      return null;
+    };
     for (const model of (groqKey ? GROQ_MODELS : [])) {
       try {
         let out;
         try { out = await callGroq(groqKey, model, tp.system, contents); }
         catch (e) { const wait = Number((String(e.message).match(/try again in ([\d.]+)s/i) || [])[1]); if (e.status === 429 && wait && wait <= 8) { await sleep(wait * 1000 + 300); out = await callGroq(groqKey, model, tp.system, contents); } else throw e; }
-        const j = parseJson(out);
-        if (body.dept === 'agenda' && j && j.opening) return res.status(200).json({ opening: String(j.opening).slice(0, 1200), topics: (Array.isArray(j.topics) ? j.topics : []).slice(0, 4).map(t => cleanStr(t, 200)), model });
-        if (body.dept === 'report' && j && j.report) return res.status(200).json({ report: String(j.report).slice(0, 1800),
-          kpis: (Array.isArray(j.kpis) ? j.kpis : []).slice(0, 6).map(k => ({ name: cleanStr(k.name, 60), value: cleanStr(k.value, 40), target: cleanStr(k.target, 40) })),
-          approvals: (Array.isArray(j.approvals) ? j.approvals : []).slice(0, 5).map(k => ({ title: cleanStr(k.title, 200), why: cleanStr(k.why, 300), cost: cleanStr(k.cost, 40) })),
-          tasks: (Array.isArray(j.tasks) ? j.tasks : []).slice(0, 10).map(a => ({ owner: fixOwner(a.owner, a.dept), dept: cleanStr(a.dept, 40), task: cleanStr(a.task, 300), priority: cleanStr(a.priority, 10), deadline: cleanStr(a.deadline, 40) })), model });
-        if (body.dept === 'summary' && j && j.summary) return res.status(200).json({ summary: String(j.summary).slice(0, 1500), actions: (Array.isArray(j.actions) ? j.actions : []).slice(0, 10).map(a => ({ owner: cleanStr(a.owner, 30), dept: cleanStr(a.dept, 40), task: cleanStr(a.task, 300), priority: cleanStr(a.priority, 10) })), model });
-        if (j && Array.isArray(j.messages) && j.messages.length) {
-          const names = TEAM[body.dept].agents.map(a => a[0]);
-          return res.status(200).json({ messages: j.messages.filter(m => m && m.text).slice(0, 12).map(m => ({ agent: names.includes(String(m.agent).trim()) ? String(m.agent).trim() : names[0], text: String(m.text).slice(0, 600) })), model });
-        }
+        const r = shape(parseJson(out), model); if (r) return res.status(200).json(r);
         err = 'bad format from ' + model;
       } catch (e) { err = 'groq: ' + String(e.message || e).slice(0, 200); if (isKeyError(e)) break; }
+    }
+    // احتياط: Gemini إلا Groq وصل للحد ولا ما جاوبش
+    for (const model of (geminiKey ? MODELS : [])) {
+      try {
+        const out = await callGemini(geminiKey, model, { systemInstruction: { parts: [{ text: tp.system }] }, contents, generationConfig: { responseMimeType: 'application/json', temperature: 0.7 } });
+        const r = shape(parseJson(out), model); if (r) return res.status(200).json(r);
+        err = 'bad format from ' + model;
+      } catch (e) { err = 'gemini: ' + String(e.message || e).slice(0, 200); if (isKeyError(e)) break; }
     }
     return res.status(200).json({ messages: [], error: err || 'no AI key' });
   }
