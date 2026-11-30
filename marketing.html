@@ -63,6 +63,12 @@
   @media (max-width:640px) { main { padding-left:.85rem; padding-right:.85rem; } .tabs-bar { top:56px; } .hero .title { font-size:1.15rem; } }
   textarea, input, select { font-family:inherit; }
   ::selection { background:var(--cyan); color:#001018; }
+  @keyframes tick { to { transform:translateX(-100%); } }
+  .flow { stroke-dasharray:6 10; animation:flow 1.4s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset:-32; } }
+  @keyframes hubpulse { 0%,100% { opacity:.55; } 50% { opacity:1; } }
+  #ac-map .hub { animation:hubpulse 2.6s ease-in-out infinite; transform-origin:center; }
+  @media (prefers-reduced-motion: reduce) { .flow, #ac-map .hub, #ac-ticker { animation:none !important; } }
   #c-seg button, .seg { padding:.4rem .8rem; border-radius:999px; border:1px solid var(--line); background:var(--panel); font-size:.75rem; font-weight:800; color:#b7c4d6; }
   #c-seg button.on, .seg.on { background:var(--red); border-color:transparent; color:#fff; }
   #bell-panel { border-color:rgba(59,227,255,.2); }
@@ -267,6 +273,11 @@
           </div>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-6 gap-2" id="ac-kpis"></div>
+        <div class="relative rounded-2xl border border-[#1f2432] bg-[radial-gradient(60%_80%_at_50%_50%,rgba(255,30,45,.10),transparent_70%)] bg-black/50 overflow-hidden"><div id="ac-map"></div></div>
+        <div class="rounded-lg border border-[#1f2432] bg-black/70 overflow-hidden">
+          <div class="flex items-center gap-2 px-3 py-1.5 border-b border-[#1f2432] text-[10px] font-black tracking-widest text-cyan-300" style="font-family:ui-monospace,Menlo,monospace"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400" style="box-shadow:0 0 8px #34ffb1"></span>LIVE</div>
+          <div class="overflow-hidden whitespace-nowrap py-1.5"><div id="ac-ticker" class="inline-block text-[11px] text-zinc-300" style="padding-left:100%;animation:tick 45s linear infinite"></div></div>
+        </div>
       </div>
 
       <!-- التقرير اليومي -->
@@ -1327,6 +1338,7 @@ const AG = [
   { id: 'ux', ar: 'زينب', role: 'تجربة الزبون', en: 'AI UX Expert', color: '#2dd4bf', duty: 'يكتشف الطلبات اللي تبقى ناقصة بزاف.' },
 ];
 const AG_BY = Object.fromEntries(AG.map(a => [a.id, a]));
+const codeOfAg = (a) => 'AG-' + String(AG.indexOf(a) + 1).padStart(2, '0');
 const AG_TYPES = { analysis: 'تحليل', report: 'تقرير', alert: 'تنبيه', draft: 'مسودة', campaign: 'حملة', publish_ad: 'نشر إعلان', set_price: 'تغيير ثمن', set_stock: 'تغيير مخزون', delete_data: 'حذف بيانات', edit_order: 'تعديل طلب', db_settings: 'إعدادات قاعدة البيانات' };
 const AG_STATUS = { queued: 'فالطابور', awaiting_approval: 'تنتظر موافقتك', approved: 'معتمدة', done: 'مكتملة', failed: 'فشلت', rejected: 'مرفوضة', blocked: 'محظورة' };
 let agStatus = {}, agTasks = [], agLogs = [], agCfg = {};
@@ -1356,7 +1368,7 @@ window.renderAgentCenter = () => {
   $('ac-agents').innerHTML = AG.map(a => {
     const st = agState(a.id), [lbl, cls] = AG_STATE_UI[st], s = agStatus[a.id] || {}, ot = openTasksOf(a.id).length;
     return `<div class="card p-4 space-y-3 cursor-pointer hover:border-cyan-400/40" onclick="openAgent('${a.id}')">
-      <div class="flex items-center gap-3">${avatar(a)}<div class="flex-1 min-w-0"><p class="font-black">${esc(a.ar)} <span class="text-[11px] text-zinc-400 font-bold">• ${esc(a.role)}</span></p><p class="text-[10px] text-zinc-500" dir="ltr">${esc(a.en)}</p></div><span class="text-[10px] font-black px-2 py-1 rounded-full border ${cls}">${lbl}</span></div>
+      <div class="flex items-center gap-3">${avatar(a)}<div class="flex-1 min-w-0"><p class="text-[10px] font-black" style="color:${a.color};font-family:ui-monospace,Menlo,monospace">${codeOfAg(a)}</p><p class="font-black">${esc(a.ar)} <span class="text-[11px] text-zinc-400 font-bold">• ${esc(a.role)}</span></p><p class="text-[10px] text-zinc-500" dir="ltr">${esc(a.en)}</p></div><span class="text-[10px] font-black px-2 py-1 rounded-full border ${cls}">${lbl}</span></div>
       <p class="text-[11px] text-zinc-400 leading-relaxed">${esc(a.duty)}</p>
       <div class="flex items-center justify-between text-[11px] font-bold"><span class="text-zinc-400">آخر نشاط: ${agoAg(s.lastOk || s.lastRun)}</span><span class="${ot ? 'text-amber-300' : 'text-zinc-500'}">${ot} مهمة مفتوحة</span></div>
       <button onclick="event.stopPropagation();toggleAgent('${a.id}')" class="btn bg-black border border-[#242429] text-[11px] w-full">${agPaused(a.id) ? '▶️ شغّل ' + esc(a.ar) : '⏸ أوقف ' + esc(a.ar)}</button>
@@ -1373,6 +1385,38 @@ window.renderAgentCenter = () => {
   const pr = $('ac-m-prod'); if (pr && !pr.options.length) pr.innerHTML = products.map(p => `<option value="${esc(p.id)}">${esc(String(p.name).slice(0, 50))}</option>`).join('');
   const lf = $('ac-log-filter'); if (lf && lf.options.length <= 1) lf.innerHTML = '<option value="">كل الموظفين</option>' + AG.map(a => `<option value="${a.id}">${esc(a.ar)}</option>`).join('');
   renderAcLogs();
+  renderAgentMap(); renderTicker();
+};
+window.renderTicker = () => {
+  const el = $('ac-ticker'); if (!el) return;
+  const items = agLogs.slice(0, 15).map(l => `${(AG_BY[l.agent] || { ar: l.agent }).ar}: ${l.message || l.action || ''}`);
+  el.textContent = items.length ? items.join('     •     ') : 'الفريق كيستنى أول دورة… كل النشاط غادي يبان هنا مباشرة';
+};
+window.renderAgentMap = () => {
+  const box = $('ac-map'); if (!box) return;
+  const W = 800, H = 380, cx = 400, cy = 190, ys = [45, 117, 190, 263, 335];
+  const activeCount = AG.filter(a => agState(a.id) === 'active').length;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="خريطة الفريق">
+    <defs><radialGradient id="hubg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff1e2d" stop-opacity=".55"/><stop offset="1" stop-color="#ff1e2d" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="${cx}" cy="${cy}" r="120" fill="url(#hubg)"/>
+    <circle cx="${cx}" cy="${cy}" r="58" fill="none" stroke="#ff1e2d" stroke-opacity=".25" stroke-dasharray="2 6"/>`;
+  const place = (a, i, idx, side) => {
+    const st = agState(a.id), on = st === 'active', y = ys[i], col = a.color;
+    const nodeX = side === 'L' ? 20 : 620, edgeX = side === 'L' ? 180 : 620;
+    const d = side === 'L' ? `M${cx - 44} ${cy} C ${cx - 150} ${cy}, ${edgeX + 80} ${y}, ${edgeX} ${y}` : `M${cx + 44} ${cy} C ${cx + 150} ${cy}, ${edgeX - 80} ${y}, ${edgeX} ${y}`;
+    const dead = st === 'paused' || st === 'error';
+    s += `<path d="${d}" fill="none" stroke="${dead ? '#52525b' : col}" stroke-opacity="${on ? .95 : .22}" stroke-width="${on ? 2 : 1}" class="${on ? 'flow' : ''}"/>`;
+    s += `<g transform="translate(${nodeX},${y - 20})"><rect width="160" height="40" rx="11" fill="#07080d" stroke="${dead ? '#52525b' : col}" stroke-opacity="${on ? 1 : .45}"/>
+      <circle cx="${side === 'L' ? 148 : 12}" cy="12" r="4" fill="${on ? '#34ffb1' : st === 'error' ? '#ef4444' : '#52525b'}"/>
+      <text x="80" y="15" text-anchor="middle" font-size="9" fill="${col}" font-family="ui-monospace,Menlo,monospace" font-weight="700">${codeOfAg(a)}</text>
+      <text x="80" y="31" text-anchor="middle" font-size="13" fill="#eef4ff" font-family="Cairo,sans-serif" font-weight="800">${esc(a.ar)} · ${esc(a.role)}</text></g>`;
+  };
+  AG.slice(0, 5).forEach((a, i) => place(a, i, i, 'L'));
+  AG.slice(5).forEach((a, i) => place(a, i, i + 5, 'R'));
+  s += `<g class="hub"><circle cx="${cx}" cy="${cy}" r="44" fill="#0b0f1a" stroke="#ff1e2d" stroke-width="2"/>
+      <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="12" fill="#fff" font-family="ui-monospace,Menlo,monospace" font-weight="800">ELVON AI</text>
+      <text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="10" fill="#3be3ff" font-family="Cairo,sans-serif" font-weight="800">${activeCount}/10 نشط</text></g>`;
+  box.innerHTML = s + '</svg>';
 };
 window.renderAcLogs = () => {
   if (!$('ac-logs')) return;
