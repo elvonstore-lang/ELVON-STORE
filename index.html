@@ -4758,6 +4758,8 @@
             const city = document.getElementById('customer-city').value.trim();
             const address = document.getElementById('customer-address').value.trim();
 
+            if (cart.length > 8) { showToast('ماكسيموم 8 منتجات مختلفين ف الطلب الواحد. دير طلب ثاني للباقي 🙏'); return; }
+            if (cart.some(it => Number(it.qty) > 50)) { showToast('ماكسيموم 50 قطعة من نفس المنتج ف الطلب'); return; }
             if (!validOrderPhone(document.getElementById('customer-phone').value)) { showToast('دخل رقم هاتف مغربي صحيح (06 / 07 / 05...) باش نقدرو نتاصلو بيك'); return; }
             if (duplicateOrderGuard(document.getElementById('customer-phone').value, cart.map(i => i.id))) return;
             { const bad = cart.find(it => it.qty > stockLeft(products.find(x => x.id === it.id))); if (bad) { const left = stockLeft(products.find(x => x.id === bad.id)); showToast(left <= 0 ? `"${bad.name}" نفد من المخزون، حيدو من السلة` : `"${bad.name}": باقي غير ${left} ف المخزون`); return; } }
