@@ -63,6 +63,9 @@
   @media (max-width:640px) { main { padding-left:.85rem; padding-right:.85rem; } .tabs-bar { top:56px; } .hero .title { font-size:1.15rem; } }
   textarea, input, select { font-family:inherit; }
   ::selection { background:var(--cyan); color:#001018; }
+  #c-seg button, .seg { padding:.4rem .8rem; border-radius:999px; border:1px solid var(--line); background:var(--panel); font-size:.75rem; font-weight:800; color:#b7c4d6; }
+  #c-seg button.on, .seg.on { background:var(--red); border-color:transparent; color:#fff; }
+  #bell-panel { border-color:rgba(59,227,255,.2); }
 </style>
 </head>
 <body class="min-h-screen">
@@ -73,6 +76,10 @@
     <div class="flex items-center gap-2.5">
       <svg width="34" height="34" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#DC0A14" stroke-width="7"/><path d="M64 25 H38 C32 25 28 29 28 35 V65 C28 71 32 75 38 75 H62 C70 75 76 68 77 51" fill="none" stroke="#DC0A14" stroke-width="9" stroke-linecap="round"/><path d="M56 32 L38 55 H50 L42 74 L66 49 H53 Z" fill="#DC0A14"/></svg>
       <div><p class="font-black text-sm" dir="ltr">ELVON <span class="text-[#DC0A14]">Marketing AI</span></p><p class="text-[10px] text-zinc-400 font-bold">العروض للزبناء ديالك ف واتساب</p></div>
+    </div>
+    <div class="relative flex items-center gap-2">
+      <button id="bell-btn" onclick="toggleBell()" class="relative w-9 h-9 rounded-xl bg-[#0b0f1a] border border-[#242429] grid place-items-center text-base" aria-label="الإشعارات">🔔<span id="bell-count" class="hidden absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DC0A14] text-[10px] font-black grid place-items-center">0</span></button>
+      <div id="bell-panel" class="hidden absolute left-0 top-11 w-72 card p-3 space-y-1 z-30 shadow-2xl"></div>
     </div>
     <button id="logout" onclick="logout()" class="hidden text-[11px] text-zinc-400 font-bold hover:text-white">خروج</button>
   </div>
@@ -113,7 +120,9 @@
       <button onclick="tab('customers')"><span class="ic">👥</span>الزبناء</button>
     </div>
     <nav class="tabs-bar flex gap-1.5 overflow-x-auto" aria-label="أقسام">
-      <button onclick="tab('campaign')" data-tab="campaign" class="tab btn border border-[#242429] on shrink-0">📣 حملة جديدة</button>
+      <button onclick="tab('dashboard')" data-tab="dashboard" class="tab btn border border-[#242429] on shrink-0">📈 لوحة المتجر</button>
+      <button onclick="tab('products')" data-tab="products" class="tab btn border border-[#242429] shrink-0">📦 المنتجات</button>
+      <button onclick="tab('campaign')" data-tab="campaign" class="tab btn border border-[#242429] shrink-0">📣 حملة جديدة</button>
       <button onclick="tab('confirm')" data-tab="confirm" class="tab btn border border-[#242429] shrink-0">✅ التأكيد <span id="confirm-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
       <button onclick="tab('team')" data-tab="team" class="tab btn border border-[#242429] shrink-0">🤖 فريق ELVON AI <span id="radar-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
       <button onclick="tab('thanks')" data-tab="thanks" class="tab btn border border-[#242429]">🙏 الشكر <span id="thanks-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
@@ -122,8 +131,46 @@
       <button onclick="tab('settings')" data-tab="settings" class="tab btn border border-[#242429] shrink-0">⚙️ معطيات الشركة</button>
     </nav>
 
+<!-- لوحة المتجر -->
+    <section id="t-dashboard" class="space-y-4">
+      <div class="card p-4 flex flex-wrap items-center gap-2 justify-between">
+        <div><p class="font-black">📈 لوحة المتجر</p><p id="d-period" class="text-[11px] text-zinc-400"></p></div>
+        <div class="flex flex-wrap gap-2">
+          <select id="d-range" class="inp w-auto" onchange="renderDashboard()"><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوم</option><option value="90">آخر 90 يوم</option><option value="0">كلشي</option></select>
+          <select id="d-group" class="inp w-auto" onchange="renderDashboard()"><option value="auto">تلقائي</option><option value="day">يومي</option><option value="week">أسبوعي</option><option value="month">شهري</option></select>
+          <button onclick="exportOrders()" class="btn bg-black border border-[#242429]">⬇️ تصدير CSV</button>
+        </div>
+      </div>
+      <div id="d-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      <div class="card p-4"><div class="flex justify-between items-center mb-2 gap-2"><p class="font-black text-sm">📊 المبيعات</p><p id="d-trend" class="text-[11px] font-black text-zinc-300"></p></div><div id="d-chart"></div></div>
+      <div class="grid lg:grid-cols-2 gap-4">
+        <div class="card p-4"><p class="font-black text-sm mb-3">🏆 المنتجات الأكثر مبيعاً</p><div id="d-top" class="space-y-3"></div></div>
+        <div class="card p-4"><p class="font-black text-sm mb-3">⚠️ المخزون</p><div id="d-stock" class="space-y-2"></div></div>
+      </div>
+      <div class="grid lg:grid-cols-2 gap-4">
+        <div class="card p-4"><p class="font-black text-sm mb-3">👥 الزبناء</p><div id="d-cust" class="grid grid-cols-2 gap-2"></div></div>
+        <div class="card p-4"><p class="font-black text-sm mb-2">📡 الزيارات والتحويلات</p><p class="text-xs text-zinc-400 leading-relaxed">الموقع ما كيتبعش الزيارات دابا، فما نقدروش نحسبو نسبة التحويل بصح. باش نبانوها خاصنا Google Analytics أو Meta Pixel، وأنا نقدر نركبهم ليك.</p></div>
+      </div>
+      <div class="card p-4 space-y-3">
+        <div class="flex justify-between items-center gap-2"><p class="font-black text-sm">🧠 ELVON AI يحلل المتجر</p><button id="ai-analyze" onclick="aiAnalyze()" class="btn bg-[#DC0A14]">حلل دابا</button></div>
+        <div id="ai-analysis" class="space-y-2"><p class="text-xs text-zinc-500">كليكي "حلل دابا" باش ELVON AI يقرا أرقام المتجر ويعطيك توصيات عملية.</p></div>
+      </div>
+    </section>
+
+    <!-- المنتجات والمخزون -->
+    <section id="t-products" class="hidden space-y-3">
+      <div class="card p-4 flex flex-wrap gap-2 items-center">
+        <input id="p-search" class="inp flex-1 min-w-[180px]" placeholder="قلب على منتج..." oninput="renderProducts()">
+        <select id="p-cat" class="inp w-auto" onchange="renderProducts()"><option value="">كاع الأقسام</option></select>
+        <select id="p-sort" class="inp w-auto" onchange="renderProducts()"><option value="sold">الأكثر مبيعاً</option><option value="stock">الأقل مخزون</option><option value="price">الثمن</option><option value="name">الاسم</option></select>
+        <button onclick="exportProducts()" class="btn bg-black border border-[#242429]">⬇️ CSV</button>
+      </div>
+      <p id="p-count" class="text-[11px] text-zinc-400"></p>
+      <div id="p-list" class="grid sm:grid-cols-2 gap-3"></div>
+    </section>
+
     <!-- الحملة -->
-    <section id="t-campaign" class="space-y-4">
+    <section id="t-campaign" class="hidden space-y-4">
       <div id="suggest" class="space-y-2"></div>
       <div class="card p-4 space-y-3">
         <p class="font-black">1) شنو هو العرض ديالك؟</p>
@@ -259,6 +306,14 @@
         <label class="flex items-center gap-2 text-xs text-zinc-300 font-bold"><input id="m-opt" type="checkbox" class="w-4 h-4 accent-[#DC0A14]"> الزبون وافق يوصلوه العروض</label>
         <button onclick="addManual()" class="btn bg-[#DC0A14]">زيد</button>
       </div>
+      <div class="flex flex-wrap items-center gap-2" id="c-seg">
+        <button data-seg="all" class="on" onclick="setSeg('all')">الكل</button>
+        <button data-seg="vip" onclick="setSeg('vip')">⭐ دائمين (2+ طلبات)</button>
+        <button data-seg="new" onclick="setSeg('new')">🆕 جداد (آخر 30 يوم)</button>
+        <button data-seg="inactive" onclick="setSeg('inactive')">😴 غير نشطين (+60 يوم)</button>
+        <button data-seg="optin" onclick="setSeg('optin')">✅ موافقين على العروض</button>
+        <button onclick="exportCustomers()" class="ml-auto">⬇️ CSV</button>
+      </div>
       <input id="c-search" class="inp" placeholder="قلب بالسمية ولا الرقم..." oninput="renderCustomers()">
       <div id="c-list" class="space-y-2"></div>
     </section>
@@ -361,6 +416,7 @@ function processOrders(ordSnap, live) {
     fillCfg(); renderProductPicker(); renderCosts(); renderCalendar();
   }
   stats(); renderAudience(); renderHistory(); renderConfirm(); renderMeetings();
+  renderDashboard(); renderProducts(); renderNotifs();
   if (!live || !document.activeElement || !/^(th-|c-search)/.test(document.activeElement.id || '')) { renderThanks(); renderCustomers(); }
   if (live) { renderSuggest(); runRadar(false); }
 }
@@ -1004,17 +1060,6 @@ window.enableNotif = async () => {
 setInterval(() => { if (!$('app').classList.contains('hidden')) runRadar(false); }, 3 * 60e3);
 
 // ===== الزبناء =====
-window.renderCustomers = () => {
-  const q = $('c-search').value.trim().toLowerCase();
-  const list = customers.filter(c => !q || String(c.name).toLowerCase().includes(q) || ('0' + c.phone).includes(q.replace(/\D/g, '') || '§'));
-  $('c-list').innerHTML = list.map(c => `<div class="card p-3 flex flex-wrap items-center gap-3 ${c.optOut ? 'opacity-50' : ''}">
-    <div class="flex-1 min-w-[160px]"><p class="text-sm font-black">${esc(c.name || 'زبون')} ${c.manual ? '<span class="text-[10px] text-sky-300">(باليد)</span>' : ''}</p>
-      <p class="text-[11px] text-zinc-400" dir="ltr">0${esc(c.phone)} • ${esc(c.city)}</p>
-      <p class="text-[10px] text-zinc-500">${c.orders} طلب • ${c.spent} MAD${c.sent ? ` • ${c.sent} رسالة` : ''}</p></div>
-    <span class="text-[11px] font-black ${c.optOut ? 'text-red-300' : c.optIn ? 'text-emerald-400' : 'text-amber-300'}">${c.optOut ? '⛔ STOP' : c.optIn ? '✅ وافق' : '⚠️ ما وافقش'}</span>
-    ${c.optOut ? '' : `<button onclick="toggleOpt('${c.phone}')" class="btn bg-black border border-[#242429] text-[11px]">${c.optIn ? 'حيد الموافقة' : 'وافق (قاليها ليا)'}</button>`}
-  </div>`).join('') || '<p class="text-xs text-zinc-500 text-center py-6">ما كاين حتى زبون. الزبناء كيتزادو بوحدهم ملي تبدل الطلب ل "تم التسليم".</p>';
-};
 window.toggleOpt = async (phone) => { const c = customers.find(x => x.phone === phone); await saveMkt(c, { optIn: !c.optIn }); stats(); renderCustomers(); renderAudience(); renderThanks(); };
 window.addManual = async () => {
   const n = normPhone($('m-phone').value), name = $('m-name').value.trim();
@@ -1026,7 +1071,192 @@ window.addManual = async () => {
   ['m-name', 'm-phone', 'm-city', 'm-note'].forEach(id => $(id).value = ''); $('m-opt').checked = false;
   toast('تزاد ✅'); stats(); renderCustomers(); renderAudience();
 };
-window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); };
+// ===== لوحة المتجر (بيانات حقيقية من الطلبات والمنتجات) =====
+const PAID = 'تم التسليم', CANCEL = 'ملغي';
+const realOrders = () => allOrders.filter(o => !/تجربة/.test(o.customer || ''));
+const money = (n) => Math.round(Number(n) || 0).toLocaleString('fr-MA') + ' MAD';
+const pctTxt = (a, b) => { if (!b) return a ? '▲ جديد' : ''; const v = Math.round((a - b) / b * 100); return (v >= 0 ? '▲ +' : '▼ ') + v + '%'; };
+const hasStock = (p) => p.stock !== undefined && p.stock !== null && p.stock !== '';
+let custSeg = 'all', histOpen = null, SOLD = {};
+function periodOf(range) {
+  const now = Date.now();
+  if (!range) return { from: 0, to: now + 1, prevFrom: null, prevTo: null, label: 'كلشي' };
+  return { from: now - range * DAY, to: now + 1, prevFrom: now - 2 * range * DAY, prevTo: now - range * DAY, label: `آخر ${range} يوم` };
+}
+const inP = (o, a, b) => { const t = o.createdAt || 0; return t >= a && t < b; };
+function summarize(list) {
+  const d = list.filter(o => o.status === PAID);
+  const sales = d.reduce((s, o) => s + (Number(o.total) || 0), 0);
+  let profit = 0, known = false;
+  for (const o of d) for (const it of (o.items || [])) {
+    const c = cfg.costs && cfg.costs[it.id];
+    if (c != null) { known = true; profit += (Number(it.price) - Number(c)) * (Number(it.qty) || 1); }
+  }
+  return { sales, profit: known ? profit : null, orders: list.length, delivered: d.length, pending: list.filter(o => o.status === 'جديد').length, shipped: list.filter(o => o.status === 'قيد التجهيز' || o.status === 'تم الشحن').length, cancelled: list.filter(o => o.status === CANCEL).length, avg: d.length ? sales / d.length : 0 };
+}
+function custSplit(list, from) {
+  const firstAll = {};
+  realOrders().forEach(o => { if (o.status !== PAID) return; const n = normPhone(o.phone); if (!okPhone(n)) return; const t = o.createdAt || 0; if (firstAll[n] == null || t < firstAll[n]) firstAll[n] = t; });
+  const seen = new Set(); let nw = 0, ret = 0;
+  list.forEach(o => { if (o.status !== PAID) return; const n = normPhone(o.phone); if (!okPhone(n) || seen.has(n)) return; seen.add(n); if (firstAll[n] >= from) nw++; else ret++; });
+  return { nw, ret };
+}
+function buckets(list, from, g) {
+  const now = Date.now();
+  const start = from || Math.min(now, ...realOrders().map(o => o.createdAt || now));
+  const keyOf = (t) => { const d = new Date(t); if (g === 'week') { const s = new Date(d); s.setDate(s.getDate() - ((s.getDay() + 6) % 7)); return s.toISOString().slice(0, 10); } if (g === 'month') return d.toISOString().slice(0, 7); return d.toISOString().slice(0, 10); };
+  const cur = new Date(start); if (g === 'month') cur.setDate(1);
+  const keys = []; let guard = 0;
+  while (cur.getTime() <= now && guard++ < 1000) { const k = keyOf(cur.getTime()); if (!keys.includes(k)) keys.push(k); if (g === 'day') cur.setDate(cur.getDate() + 1); else if (g === 'week') cur.setDate(cur.getDate() + 7); else cur.setMonth(cur.getMonth() + 1); }
+  const k2 = keyOf(now); if (!keys.includes(k2)) keys.push(k2);
+  const map = Object.fromEntries(keys.map(k => [k, 0]));
+  list.filter(o => o.status === PAID).forEach(o => { const k = keyOf(o.createdAt || 0); if (k in map) map[k] += Number(o.total) || 0; });
+  return { keys, vals: keys.map(k => map[k]) };
+}
+const bucketLabel = (g) => (k) => g === 'month' ? k.slice(5, 7) + '/' + k.slice(2, 4) : k.slice(8, 10) + '/' + k.slice(5, 7);
+function barsSvg(keys, vals, g) {
+  const W = 640, H = 180, pad = 14, max = Math.max(1, ...vals), n = keys.length, slot = (W - pad * 2) / n, bw = Math.max(3, slot * 0.68);
+  const lab = bucketLabel(g);
+  let s = `<svg viewBox="0 0 ${W} ${H + 24}" class="w-full h-auto" role="img" aria-label="رسم المبيعات"><defs><linearGradient id="gbar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff5b64"/><stop offset="1" stop-color="#7a0810"/></linearGradient></defs>`;
+  [0.25, 0.5, 0.75, 1].forEach(f => { const y = H - f * (H - 8); s += `<line x1="${pad}" x2="${W - pad}" y1="${y}" y2="${y}" stroke="#1f2432" stroke-dasharray="3 4"/>`; });
+  vals.forEach((v, i) => { const h = (v / max) * (H - 8), x = pad + i * slot + (slot - bw) / 2; s += `<rect x="${x.toFixed(1)}" y="${(H - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, v ? 2 : 0).toFixed(1)}" rx="3" fill="url(#gbar)"><title>${lab(keys[i])}: ${money(v)}</title></rect>`; });
+  const step = Math.ceil(n / 8);
+  keys.forEach((k, i) => { if (i % step === 0 || i === n - 1) s += `<text x="${(pad + i * slot + slot / 2).toFixed(1)}" y="${H + 17}" fill="#71717a" font-size="10" text-anchor="middle">${lab(k)}</text>`; });
+  return s + '</svg>';
+}
+const stockRow = (p, label, cls) => `<div class="flex justify-between gap-2 text-xs font-bold"><span class="truncate">${esc(String(p.name).slice(0, 44))}</span><span class="${cls} shrink-0">${label}: ${Number(p.stock)}</span></div>`;
+window.renderDashboard = () => {
+  if (!$('d-kpis')) return;
+  const range = Number($('d-range').value), p = periodOf(range), all = realOrders();
+  const cur = all.filter(o => inP(o, p.from, p.to));
+  const prev = p.prevFrom != null ? all.filter(o => inP(o, p.prevFrom, p.prevTo)) : null;
+  const S = summarize(cur), SP = prev ? summarize(prev) : null, C = custSplit(cur, p.from);
+  $('d-period').textContent = `${p.label}${p.from ? ' • من ' + new Date(p.from).toLocaleDateString('fr-MA') : ''}`;
+  const cards = [
+    ['💰 المبيعات', money(S.sales), SP ? pctTxt(S.sales, SP.sales) : '', 'text-white'],
+    ['📈 الربح', S.profit == null ? '—' : money(S.profit), S.profit == null ? 'زيد ثمن الشراء ف المنتجات' : '', 'text-emerald-300'],
+    ['🧾 الطلبات', S.orders, SP ? pctTxt(S.orders, SP.orders) : '', 'text-white'],
+    ['🧮 متوسط الطلب', money(S.avg), '', 'text-white'],
+    ['✅ مكتملة', S.delivered, '', 'text-emerald-300'],
+    ['🆕 جديدة', S.pending, '', 'text-amber-300'],
+    ['🚚 قيد التوصيل', S.shipped, '', 'text-sky-300'],
+    ['❌ ملغاة', S.cancelled, '', 'text-red-300'],
+  ];
+  $('d-kpis').innerHTML = cards.map(([l, v, d, c]) => `<div class="card p-4"><p class="text-[11px] font-bold text-zinc-400">${l}</p><p class="text-2xl font-black ${c} mt-1">${v}</p>${d ? `<p class="text-[10px] font-black mt-1 ${d.startsWith('▼') ? 'text-red-300' : 'text-emerald-300'}">${d} <span class="text-zinc-500 font-bold">مقارنة بالفترة اللي قبلها</span></p>` : ''}</div>`).join('');
+  const g = $('d-group').value === 'auto' ? (range === 0 ? 'month' : range > 45 ? 'week' : 'day') : $('d-group').value;
+  const b = buckets(cur, p.from, g);
+  $('d-chart').innerHTML = barsSvg(b.keys, b.vals, g);
+  $('d-trend').textContent = SP ? `${pctTxt(S.sales, SP.sales)} مقارنة بالفترة اللي قبلها` : `المجموع: ${money(S.sales)}`;
+  // أكثر المنتجات مبيعاً
+  const sold = {};
+  cur.filter(o => o.status === PAID).forEach(o => (o.items || []).forEach(it => { const k = it.id || it.name; const r = sold[k] || (sold[k] = { name: it.name, qty: 0, rev: 0 }); const q = Number(it.qty) || 1; r.qty += q; r.rev += (Number(it.price) || 0) * q; }));
+  const top = Object.values(sold).sort((a, b) => b.qty - a.qty).slice(0, 5), mq = Math.max(1, ...top.map(t => t.qty));
+  $('d-top').innerHTML = top.map((t, i) => `<div><div class="flex justify-between gap-2 text-xs font-bold"><span class="truncate">${i + 1}. ${esc(String(t.name).slice(0, 44))}</span><span class="text-zinc-400 shrink-0">${t.qty} قطعة • ${money(t.rev)}</span></div><div class="h-1.5 rounded-full bg-[#1b2030] mt-1.5 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-l from-[#DC0A14] to-[#ff5b64]" style="width:${Math.round(t.qty / mq * 100)}%"></div></div></div>`).join('') || '<p class="text-xs text-zinc-500">ما كاين حتى بيع ف هاد الفترة.</p>';
+  // المخزون
+  const tracked = products.filter(hasStock);
+  const out = tracked.filter(x => Number(x.stock) === 0), low = tracked.filter(x => Number(x.stock) > 0 && Number(x.stock) <= 3);
+  $('d-stock').innerHTML = [...out.map(x => stockRow(x, 'نفد', 'text-red-300')), ...low.map(x => stockRow(x, 'قرب ينفد', 'text-amber-300'))].slice(0, 8).join('')
+    || (tracked.length ? `<p class="text-xs text-emerald-300">✅ كلشي متوفر (${tracked.length} منتج متتبع).</p>` : '<p class="text-xs text-zinc-500">ما كاين حتى منتج فيه مخزون مسجل. زيد المخزون ف قسم 📦 المنتجات.</p>');
+  // الزبناء
+  const inactive = customers.filter(c => c.last && Date.now() - c.last > 60 * DAY).length;
+  $('d-cust').innerHTML = [['الزبناء الكل', customers.length], ['جداد (هاد الفترة)', C.nw], ['دائمين (هاد الفترة)', C.ret], ['غير نشطين +60 يوم', inactive]]
+    .map(([l, v]) => `<div class="rounded-xl bg-black/40 border border-[#1f2432] p-3"><p class="text-xl font-black">${v}</p><p class="text-[10px] text-zinc-400 font-bold">${l}</p></div>`).join('');
+};
+window.aiAnalyze = async () => {
+  const btn = $('ai-analyze'), box = $('ai-analysis'); btn.disabled = true; btn.textContent = '🧠 كيحللو...';
+  const range = Number($('d-range').value), p = periodOf(range), all = realOrders();
+  const S = summarize(all.filter(o => inP(o, p.from, p.to))), SP = p.prevFrom != null ? summarize(all.filter(o => inP(o, p.prevFrom, p.prevTo))) : null;
+  const topic = `حلل أداء المتجر (${p.label}): المبيعات ${Math.round(S.sales)} MAD${SP ? ' والفترة اللي قبلها ' + Math.round(SP.sales) + ' MAD' : ''}، الطلبات ${S.orders} (مكتملة ${S.delivered}، ملغاة ${S.cancelled}، جديدة ${S.pending})، متوسط الطلب ${Math.round(S.avg)} MAD. عطيني 3 توصيات عملية محددة (منتجات للإشهار، عرض، ومخزون) بالدارجة، ومتخترعش أرقام ماكاينينش.`;
+  const r = await teamCall({ mode: 'team', dept: 'marketing', topic, context: storeContext(), memory: memoryText() });
+  btn.disabled = false; btn.textContent = 'حلل دابا';
+  box.innerHTML = r && r.messages ? r.messages.map(bubble).join('') : '<p class="text-xs text-red-300">ما قدروش يجاوبو دابا، عاود من بعد شوية.</p>';
+};
+// ===== تصدير CSV =====
+function csvDownload(name, headers, rows) {
+  const q = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+  const body = [headers, ...rows].map(r => r.map(q).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + body], { type: 'text/csv;charset=utf-8' }));
+  a.download = `${name}-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+}
+window.exportOrders = () => {
+  const p = periodOf(Number($('d-range').value));
+  const rows = realOrders().filter(o => inP(o, p.from, p.to)).map(o => [o._id, new Date(o.createdAt || 0).toLocaleString('fr-MA'), o.customer, o.phone, o.city, o.status, o.total, (o.items || []).map(i => `${i.name} x${i.qty || 1}`).join(' | ')]);
+  csvDownload('elvon-orders', ['id', 'date', 'customer', 'phone', 'city', 'status', 'total', 'items'], rows); toast(`تصدرو ${rows.length} طلب ✅`);
+};
+window.exportProducts = () => csvDownload('elvon-products', ['id', 'name', 'category', 'price', 'stock', 'sold'], products.map(p => [p.id, p.name, CAT[p.category] || p.category, p.price, p.stock, SOLD[p.id] || 0]));
+window.exportCustomers = () => csvDownload('elvon-customers', ['name', 'phone', 'city', 'orders', 'spent', 'last'], customers.map(c => [c.name, '0' + c.phone, c.city, c.orders, c.spent, c.last ? new Date(c.last).toLocaleDateString('fr-MA') : '']));
+// ===== المنتجات والمخزون =====
+window.renderProducts = () => {
+  if (!$('p-list')) return;
+  SOLD = {}; realOrders().filter(o => o.status === PAID).forEach(o => (o.items || []).forEach(it => { SOLD[it.id] = (SOLD[it.id] || 0) + (Number(it.qty) || 1); }));
+  const cats = $('p-cat'); if (cats.options.length <= 1) cats.innerHTML = '<option value="">كاع الأقسام</option>' + Object.entries(CAT).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  const q = $('p-search').value.trim().toLowerCase(), cat = cats.value, sort = $('p-sort').value;
+  const sk = { sold: (a, b) => (SOLD[b.id] || 0) - (SOLD[a.id] || 0), stock: (a, b) => (hasStock(a) ? Number(a.stock) : 1e9) - (hasStock(b) ? Number(b.stock) : 1e9), price: (a, b) => Number(b.price) - Number(a.price), name: (a, b) => String(a.name).localeCompare(String(b.name), 'ar') };
+  const list = products.filter(x => (!q || String(x.name).toLowerCase().includes(q)) && (!cat || x.category === cat)).sort(sk[sort]);
+  $('p-count').textContent = `${list.length} منتج`;
+  $('p-list').innerHTML = list.map(x => {
+    const st = hasStock(x) ? Number(x.stock) : null;
+    const badge = st === null ? '' : st === 0 ? '<p class="text-[10px] font-black text-red-300">⛔ نفد</p>' : st <= 3 ? '<p class="text-[10px] font-black text-amber-300">⚠️ قرب ينفد</p>' : '<p class="text-[10px] font-black text-emerald-300">✅ متوفر</p>';
+    return `<div class="card p-3 flex gap-3 items-start"><img src="${esc((x.images && x.images[0]) || 'favicon.svg')}" class="w-16 h-16 rounded-xl object-cover bg-black shrink-0" alt="" loading="lazy"><div class="flex-1 min-w-0 space-y-2">
+      <div><p class="text-sm font-black truncate">${esc(x.name)}</p><p class="text-[10px] text-zinc-400">${esc(CAT[x.category] || x.category || '')} • بعنا ${SOLD[x.id] || 0}</p></div>
+      <div class="grid grid-cols-2 gap-2"><label class="text-[10px] font-bold text-zinc-400">الثمن (MAD)<input type="number" min="0" value="${Number(x.price) || 0}" class="inp mt-1" onchange="saveProduct('${x.id}', { price: Number(this.value) || 0 })"></label><label class="text-[10px] font-bold text-zinc-400">المخزون<input type="number" min="0" value="${st === null ? '' : st}" placeholder="ما متتبعش" class="inp mt-1" onchange="saveProduct('${x.id}', { stock: this.value === '' ? null : Math.max(0, Number(this.value)) })"></label></div>${badge}
+    </div></div>`;
+  }).join('') || '<p class="text-xs text-zinc-500 col-span-full">ما لقيت حتى منتج.</p>';
+};
+window.saveProduct = async (id, patch) => {
+  try {
+    await setDoc(doc(db, 'products', id), patch, { merge: true });
+    const x = products.find(y => y.id === id); if (x) Object.assign(x, patch);
+    toast('تسجل ✅'); renderProducts(); renderDashboard(); renderNotifs();
+  } catch (e) { toast('ما تسجلش، عاود من بعد شوية'); renderProducts(); }
+};
+// ===== مركز الإشعارات =====
+function notifItems() {
+  const items = [], now = Date.now();
+  const newO = realOrders().filter(o => o.status === 'جديد'); if (newO.length) items.push({ i: '🛎️', t: `${newO.length} طلب جديد ينتظر التأكيد`, go: 'confirm' });
+  const out = products.filter(x => hasStock(x) && Number(x.stock) === 0), low = products.filter(x => hasStock(x) && Number(x.stock) > 0 && Number(x.stock) <= 3);
+  if (out.length) items.push({ i: '⛔', t: `${out.length} منتج نفد من المخزون`, go: 'products' });
+  if (low.length) items.push({ i: '⚠️', t: `${low.length} منتج قرب ينفد`, go: 'products' });
+  const hi = (typeof radar !== 'undefined' ? radar : []).filter(f => f.sev === 3 && !(radarSeen[f.key] && now - radarSeen[f.key] < DAY));
+  if (hi.length) items.push({ i: '🤖', t: `${hi.length} تنبيه عاجل من فريق AI`, go: 'team' });
+  return items;
+}
+window.renderNotifs = () => {
+  if (!$('bell-count')) return;
+  const items = notifItems(), b = $('bell-count');
+  b.textContent = items.length; b.classList.toggle('hidden', !items.length);
+  $('bell-panel').innerHTML = '<p class="text-xs font-black px-1 pb-1">🔔 الإشعارات</p>' + (items.map(x => `<button onclick="toggleBell();tab('${x.go}')" class="w-full text-right flex gap-2 items-center p-2 rounded-lg hover:bg-white/5 text-xs font-bold"><span>${x.i}</span><span>${x.t}</span></button>`).join('') || '<p class="text-xs text-zinc-500 px-1 py-2">ما كاين والو 👌</p>');
+};
+window.toggleBell = () => { $('bell-panel').classList.toggle('hidden'); renderNotifs(); };
+// ===== الزبناء: تصنيف + سجل الطلبات =====
+window.setSeg = (s) => { custSeg = s; document.querySelectorAll('#c-seg button[data-seg]').forEach(b => b.classList.toggle('on', b.dataset.seg === s)); renderCustomers(); };
+const segOk = (c) => {
+  const now = Date.now();
+  if (custSeg === 'vip') return c.orders >= 2;
+  if (custSeg === 'new') return c.orders === 1 && now - (c.last || 0) < 30 * DAY;
+  if (custSeg === 'inactive') return !!c.last && now - c.last > 60 * DAY;
+  if (custSeg === 'optin') return c.optIn && !c.optOut;
+  return true;
+};
+window.toggleHist = (phone) => { histOpen = histOpen === phone ? null : phone; renderCustomers(); };
+window.renderCustomers = () => {
+  const q = $('c-search').value.trim().toLowerCase();
+  const list = customers.filter(c => segOk(c) && (!q || String(c.name).toLowerCase().includes(q) || ('0' + c.phone).includes(q.replace(/\D/g, '') || '§')));
+  $('c-list').innerHTML = list.map(c => {
+    const hist = histOpen === c.phone ? `<div class="mt-2 pt-2">${realOrders().filter(o => normPhone(o.phone) === c.phone).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 20).map(o => `<div class="flex justify-between text-[11px] font-bold py-1 border-t border-[#1f2432]"><span>${new Date(o.createdAt || 0).toLocaleDateString('fr-MA')} • ${esc(o.status)}</span><span>${money(o.total)}</span></div>`).join('') || '<p class="text-[11px] text-zinc-500">ما كاين حتى طلب.</p>'}</div>` : '';
+    return `<div class="card p-3 ${c.optOut ? 'opacity-50' : ''}">
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="flex-1 min-w-[160px]"><p class="text-sm font-black">${esc(c.name || 'زبون')} ${c.manual ? '<span class="text-[10px] text-sky-300">(باليد)</span>' : ''}</p>
+        <p class="text-[11px] text-zinc-400" dir="ltr">0${esc(c.phone)} • ${esc(c.city)}</p>
+        <p class="text-[10px] text-zinc-500">${c.orders} طلب • ${c.spent} MAD${c.sent ? ` • ${c.sent} رسالة` : ''}</p></div>
+      <span class="text-[11px] font-black ${c.optOut ? 'text-red-300' : c.optIn ? 'text-emerald-400' : 'text-amber-300'}">${c.optOut ? '⛔ STOP' : c.optIn ? '✅ وافق' : '⚠️ ما وافقش'}</span>
+      <button onclick="toggleHist('${c.phone}')" class="btn bg-black border border-[#242429] text-[11px]">📜 الطلبات</button>
+      ${c.optOut ? '' : `<button onclick="toggleOpt('${c.phone}')" class="btn bg-black border border-[#242429] text-[11px]">${c.optIn ? 'حيد الموافقة' : 'وافق (قاليها ليا)'}</button>`}
+    </div>${hist}</div>`;
+  }).join('') || '<p class="text-xs text-zinc-500 text-center py-6">ما كاين حتى زبون ف هاد التصنيف.</p>';
+};
+
+window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); };
 </script>
 </body>
 </html>
