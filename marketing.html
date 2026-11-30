@@ -12,19 +12,64 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tw.css?v=20261130a">
 <style>
-  body { font-family: 'Cairo', sans-serif; background: #050505; color: #fff; }
-  .card { background: #131316; border: 1px solid #242429; border-radius: 1.25rem; }
-  .inp { width: 100%; background: #050505; border: 1px solid #242429; border-radius: .75rem; padding: .55rem .75rem; font-size: .8rem; color: #fff; }
-  .inp:focus { outline: none; border-color: #DC0A14; }
-  .btn { border-radius: .75rem; font-weight: 900; font-size: .8rem; padding: .6rem 1rem; }
-  .tab.on { background: #DC0A14; color: #fff; border-color: #DC0A14; }
-  textarea.inp { resize: vertical; }
+  :root { --red:#DC0A14; --red2:#ff3b44; --gold:#f8cf4a; --ink:#07070a; --line:rgba(255,255,255,.08); --mut:#a1a1aa; }
+  html { scroll-behavior: smooth; }
+  body { font-family:'Cairo',sans-serif; color:#f4f4f5; background:
+    radial-gradient(900px 420px at 85% -10%, rgba(220,10,20,.16), transparent 60%),
+    radial-gradient(700px 380px at -10% 10%, rgba(248,207,74,.07), transparent 60%),
+    var(--ink); -webkit-font-smoothing:antialiased; }
+  /* header */
+  header.sticky { background:rgba(7,7,10,.72) !important; backdrop-filter:saturate(140%) blur(14px); -webkit-backdrop-filter:saturate(140%) blur(14px); border-bottom:1px solid var(--line) !important; }
+  header .brand-badge { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; background:linear-gradient(135deg,#1a0304,#2a0508); box-shadow:0 0 0 1px rgba(220,10,20,.4), 0 8px 22px rgba(220,10,20,.25); }
+  /* cards */
+  .card { background:linear-gradient(180deg, rgba(26,26,32,.92), rgba(15,15,20,.92)); border:1px solid var(--line); border-radius:1.1rem; box-shadow:0 14px 40px -18px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.03); transition:border-color .2s, transform .2s; }
+  .card:hover { border-color:rgba(255,255,255,.12); }
+  .card p.font-black:first-child, section > .card > p.font-black { letter-spacing:-.01em; }
+  /* KPI tiles */
+  .kpi { position:relative; overflow:hidden; }
+  .kpi::after { content:''; position:absolute; inset:auto -20% -60% auto; width:110px; height:110px; border-radius:50%; background:radial-gradient(circle, rgba(220,10,20,.25), transparent 70%); pointer-events:none; }
+  .kpi p:last-child { font-size:1.75rem; line-height:1.1; background:linear-gradient(180deg,#fff,#c4c4cc); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .kpi p.text-emerald-400 { background:linear-gradient(180deg,#6ee7b7,#10b981); -webkit-background-clip:text; background-clip:text; }
+  .kpi p.text-amber-300 { background:linear-gradient(180deg,#fde68a,#f59e0b); -webkit-background-clip:text; background-clip:text; }
+  .kpi p.text-red-300 { background:linear-gradient(180deg,#fecaca,#ef4444); -webkit-background-clip:text; background-clip:text; }
+  /* inputs */
+  .inp { width:100%; background:rgba(5,5,7,.9); border:1px solid rgba(255,255,255,.08); border-radius:.8rem; padding:.62rem .8rem; font-size:.84rem; color:#fff; transition:border-color .2s, box-shadow .2s; }
+  .inp::placeholder { color:#52525b; }
+  .inp:focus { outline:none; border-color:var(--red); box-shadow:0 0 0 4px rgba(220,10,20,.15); }
+  textarea.inp { resize:vertical; line-height:1.7; }
+  /* buttons */
+  .btn { border-radius:.8rem; font-weight:900; font-size:.82rem; padding:.62rem 1.05rem; transition:transform .15s, box-shadow .2s, filter .2s; }
+  .btn:hover { transform:translateY(-1px); filter:brightness(1.08); }
+  .btn:active { transform:translateY(0) scale(.99); }
+  .btn.bg-\[\#DC0A14\] { background:linear-gradient(135deg,var(--red),#ff3b44) !important; box-shadow:0 10px 26px -10px rgba(220,10,20,.8); }
+  /* tab bar: segmented pills */
+  .tabs-bar { position:sticky; top:62px; z-index:15; padding:6px; border-radius:1rem; background:rgba(12,12,16,.8); border:1px solid var(--line); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .tab { background:transparent; border-color:transparent !important; color:#d4d4d8; white-space:nowrap; }
+  .tab:hover { background:rgba(255,255,255,.05); }
+  .tab.on { background:linear-gradient(135deg,var(--red),#ff3b44) !important; color:#fff !important; border-color:transparent !important; box-shadow:0 8px 20px -8px rgba(220,10,20,.9); }
+  /* quick actions */
+  .qa { display:flex; gap:.6rem; overflow-x:auto; scrollbar-width:none; padding:.1rem .1rem .2rem; }
+  .qa::-webkit-scrollbar { display:none; }
+  .qa button { flex:1 0 auto; display:flex; align-items:center; gap:.5rem; padding:.7rem .9rem; border-radius:.9rem; background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015)); border:1px solid var(--line); font-weight:800; font-size:.78rem; color:#f4f4f5; transition:border-color .2s, transform .15s; }
+  .qa button:hover { border-color:rgba(248,207,74,.4); transform:translateY(-1px); }
+  .qa button .ic { width:30px; height:30px; border-radius:9px; display:grid; place-items:center; background:rgba(220,10,20,.14); color:var(--red2); font-size:.9rem; }
+  /* section entrance */
+  main > #app > section { animation:fadein .35s ease both; }
+  @keyframes fadein { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+  /* mobile */
+  @media (max-width:640px) {
+    main { padding-left:.85rem; padding-right:.85rem; }
+    .card { border-radius:1rem; }
+    .tabs-bar { top:56px; }
+  }
+  textarea, input, select { font-family:inherit; }
 </style>
 </head>
 <body class="min-h-screen">
 <!-- ELVON Marketing AI: صفحة منفاصلة على الموقع وعلى لوحة التحكم.
      كتجمع الزبناء اللي تسلمو الطلب ديالهم، والذكاء الاصطناعي كيكتب ليهم رسائل شخصية، والمدير كيصيفطهم بيدو ف واتساب. -->
-<header class="sticky top-0 z-20 bg-black/90 backdrop-blur border-b border-[#242429]">
+<header class="sticky top-0 z-20 bg-black/90 border-b border-[#242429]">
   <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
     <div class="flex items-center gap-2.5">
       <svg width="34" height="34" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#DC0A14" stroke-width="7"/><path d="M64 25 H38 C32 25 28 29 28 35 V65 C28 71 32 75 38 75 H62 C70 75 76 68 77 51" fill="none" stroke="#DC0A14" stroke-width="9" stroke-linecap="round"/><path d="M56 32 L38 55 H50 L42 74 L66 49 H53 Z" fill="#DC0A14"/></svg>
@@ -58,7 +103,13 @@
 
     <button id="radar-strip" onclick="tab('team');document.getElementById('radar-box').scrollIntoView({behavior:'smooth'})" class="hidden w-full card p-3 flex items-center gap-3 text-right border-[#DC0A14]"></button>
 
-    <div class="flex gap-2 overflow-x-auto pb-1">
+    <div class="qa" aria-label="إجراءات سريعة">
+      <button onclick="tab('confirm')"><span class="ic">✅</span>كأكد الطلبات</button>
+      <button onclick="tab('campaign')"><span class="ic">✨</span>حملة جديدة</button>
+      <button onclick="tab('team')"><span class="ic">🤖</span>شوف فريق AI</button>
+      <button onclick="tab('customers')"><span class="ic">👥</span>الزبناء</button>
+    </div>
+    <nav class="tabs-bar flex gap-1.5 overflow-x-auto" aria-label="أقسام">
       <button onclick="tab('campaign')" data-tab="campaign" class="tab btn border border-[#242429] on shrink-0">📣 حملة جديدة</button>
       <button onclick="tab('confirm')" data-tab="confirm" class="tab btn border border-[#242429] shrink-0">✅ التأكيد <span id="confirm-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
       <button onclick="tab('team')" data-tab="team" class="tab btn border border-[#242429] shrink-0">🤖 فريق ELVON AI <span id="radar-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
@@ -66,7 +117,7 @@
       <button onclick="tab('history')" data-tab="history" class="tab btn border border-[#242429]">📊 الحملات</button>
       <button onclick="tab('customers')" data-tab="customers" class="tab btn border border-[#242429] shrink-0">👥 الزبناء</button>
       <button onclick="tab('settings')" data-tab="settings" class="tab btn border border-[#242429] shrink-0">⚙️ معطيات الشركة</button>
-    </div>
+    </nav>
 
     <!-- الحملة -->
     <section id="t-campaign" class="space-y-4">
