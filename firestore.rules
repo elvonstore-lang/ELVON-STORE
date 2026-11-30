@@ -8,6 +8,57 @@ service cloud.firestore {
     // حجم معقول باش حتى واحد ما يعمر القاعدة بالزبل
     function smallDoc() { return request.resource.data.size() <= 40; }
 
+    // ===== حماية الطلبات: الثمن، التخفيض والمجموع كيتحققو هنا (ماشي غير ف التيليفون ديال الزبون) =====
+    // كل منتج: الكمية من 1 حتى 50، والثمن هو الثمن الحقيقي ف products (ولا 0 إلا كان كيتخلص بالعملات)
+    function itemOk(d, i) {
+      return d.items.size() <= i || (
+        lineOk(d, d.items[i]));
+    }
+    function lineOk(d, it) {
+      return it.id is string && it.id.size() < 100 && it.qty is int && it.qty >= 1 && it.qty <= 50
+        && it.price is number && priceOk(d, it);
+    }
+    function priceOk(d, it) {
+      let p = get(/databases/$(database)/documents/products/$(it.id)).data;
+      return it.price == p.price
+        || (d.get('paidWithCoins', false) == true && it.price == 0 && p.get('coins', 0) > 0
+            && d.get('coinsUsed', 0) >= p.coins * it.qty);
+    }
+    function lineTotal(d, i) { return d.items.size() > i ? d.items[i].price * d.items[i].qty : 0; }
+    function itemsTotal(d) {
+      return lineTotal(d, 0) + lineTotal(d, 1) + lineTotal(d, 2) + lineTotal(d, 3)
+           + lineTotal(d, 4) + lineTotal(d, 5) + lineTotal(d, 6) + lineTotal(d, 7);
+    }
+    // التخفيض: غير بكود DC_ مفعل وما سالاش، وما يفوتش النسبة ديال الكود
+    function discountOk(d, sum) { return d.get('discount', 0) == 0 || (d.discount is number && d.discount > 0 && d.get('promoCode', null) is string && promoOk(d, sum)); }
+    function promoOk(d, sum) {
+      let pr = get(/databases/$(database)/documents/promos/$('DC_' + d.promoCode)).data;
+      return pr.get('type', '') == 'discount' && pr.get('active', false) == true
+        && (pr.get('expiresAt', 0) == 0 || pr.expiresAt > request.time.toMillis())
+        && d.discount <= sum * pr.percent / 100 + 1;
+    }
+    // المجموع = المنتجات - التخفيض - العملات + التوصيل (بفرق درهم وحد على التقريب)
+    function totalOk(d, sum) {
+      let coins = d.get('paidWithCoins', false) == true ? 0 : d.get('coinsUsed', 0);
+      return d.shipping is number && d.shipping >= 0 && d.shipping <= 200
+        && d.get('coinsUsed', 0) is number && d.get('coinsUsed', 0) >= 0
+        && math.abs(d.total - (sum - d.get('discount', 0) - coins + d.shipping)) <= 1;
+    }
+    // الطلب المرتبط بحساب (العملات): غير مول الحساب يقدر يصيفطو
+    function ownerOk(d) {
+      return (!('uid' in d) || (signedIn() && d.uid == request.auth.uid))
+        && (d.get('coinsUsed', 0) == 0 || ('uid' in d))
+        && (d.get('coinsEarn', 0) == 0 || ('uid' in d));
+    }
+    function orderOk(d) {
+      return d.items is list && d.items.size() >= 1 && d.items.size() <= 8 && ownerOk(d) && itemsOk(d) && sumsOk(d, itemsTotal(d));
+    }
+    function itemsOk(d) {
+      return itemOk(d, 0) && itemOk(d, 1) && itemOk(d, 2) && itemOk(d, 3)
+        && itemOk(d, 4) && itemOk(d, 5) && itemOk(d, 6) && itemOk(d, 7);
+    }
+    function sumsOk(d, sum) { return discountOk(d, sum) && totalOk(d, sum); }
+
     // المنتجات والإعدادات: الكل يقرا، المدير وحده يكتب
     match /products/{id} { allow read: if true; allow write: if isAdmin(); }
     // promos: أكواد العملات (CH_<البصمة>) — الزبون كيقرا غير الكود لي عارف، ما يقدرش يشوف اللائحة
@@ -20,8 +71,10 @@ service cloud.firestore {
       allow create: if isAdmin() || smallDoc() && (
         // طلب عادي
         (request.resource.data.status == 'جديد' && request.resource.data.total is number && request.resource.data.total >= 0
+          && !('type' in request.resource.data)
           && (!('coinsSpentApplied' in request.resource.data) || request.resource.data.coinsSpentApplied == false)
-          && (!('coinsEarnedApplied' in request.resource.data) || request.resource.data.coinsEarnedApplied == false))
+          && (!('coinsEarnedApplied' in request.resource.data) || request.resource.data.coinsEarnedApplied == false)
+          && orderOk(request.resource.data))
         // سجل حساب العملات: غير مول الحساب
         || (signedIn() && request.resource.data.type == 'account' && id == 'ACCT_' + request.auth.uid && request.resource.data.uid == request.auth.uid)
       );
@@ -41,7 +94,11 @@ service cloud.firestore {
         // حساب العملات: غير مول الحساب كيكتب ف w_ ديالو
         && (!key.matches('w_.*') || (signedIn() && key == 'w_' + request.auth.uid
               && (!('coinsSpentApplied' in request.resource.data) || request.resource.data.coinsSpentApplied == false)
-              && (!('coinsEarnedApplied' in request.resource.data) || request.resource.data.coinsEarnedApplied == false)))
+              && (!('coinsEarnedApplied' in request.resource.data) || request.resource.data.coinsEarnedApplied == false)
+              // دورة العجلة: بالتاريخ ديال دابا (ماشي دورات قديمة)، والربح ف حدود العجلة
+              && (!docId.matches('S_.*') || (request.resource.data.at is int && docId == 'S_' + string(request.resource.data.at)
+                    && request.resource.data.at > request.time.toMillis() - 600000 && request.resource.data.at < request.time.toMillis() + 600000
+                    && request.resource.data.coins is int && request.resource.data.coins >= 0 && request.resource.data.coins <= 50))))
         // استعمال الكود: غير بسمية الحساب ديالو
         && (!key.matches('c_.*') || (signedIn() && docId == request.auth.uid))
         // التقييم: نجوم من 1 حتى 5 وكلام قصير
