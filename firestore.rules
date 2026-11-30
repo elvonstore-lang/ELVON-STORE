@@ -61,6 +61,20 @@ service cloud.firestore {
 
     // المنتجات والإعدادات: الكل يقرا، المدير وحده يكتب
     match /products/{id} { allow read: if true; allow write: if isAdmin(); }
+    // ===== فريق ELVON AI: المدير وحده يشوف ويتحكم. السيرفر (حساب الخدمة) كيكتب السجلات والحالات =====
+    match /agent_config/{id} { allow read, write: if isAdmin(); }
+    match /agent_status/{id} { allow read: if isAdmin(); allow write: if false; }
+    match /agent_logs/{id} { allow read: if isAdmin(); allow write: if false; }
+    match /agent_tasks/{id} {
+      allow read: if isAdmin();
+      // المدير كيزيد مهام يدوية فقط من الأنواع المسموحة (بموافقة قبل التنفيذ)، والمهام المحظورة ما كتتزادش أبدا
+      allow create: if isAdmin() && request.resource.data.source == 'manual' && request.resource.data.status == 'awaiting_approval'
+        && request.resource.data.type in ['set_price', 'set_stock', 'campaign', 'publish_ad', 'analysis'];
+      // الموافقة أو الرفض فقط، وما يمكنش يتبدل نوع المهمة ولا تتحول مهمة محظورة
+      allow update: if isAdmin() && resource.data.tier != 'blocked' && request.resource.data.tier == resource.data.tier
+        && request.resource.data.type == resource.data.type && request.resource.data.status in ['approved', 'rejected', 'awaiting_approval'];
+      allow delete: if false;
+    }
     // promos: أكواد العملات (CH_<البصمة>) — الزبون كيقرا غير الكود لي عارف، ما يقدرش يشوف اللائحة
     match /promos/{id}   { allow get: if true; allow list: if isAdmin(); allow write: if isAdmin(); }
     // settings: الإعدادات (main)، الرصيد (wal_...) ونسخة الرقم (phone_...) — اللائحة والكتابة غير للمدير
