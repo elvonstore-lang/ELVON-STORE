@@ -1,0 +1,24 @@
+# ELVON AI Company: تشغيل الفريق كل 30 دقيقة (حتى والمتصفح مسدود)
+# المطلوب ف GitHub: Settings → Secrets and variables → Actions → New repository secret
+#   الاسم: AGENTS_CRON_SECRET  (نفس القيمة اللي ف Vercel)
+name: ELVON AI agents
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch: {}
+concurrency:
+  group: elvon-agents
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: تشغيل وكلاء ELVON
+        env:
+          SECRET: ${{ secrets.AGENTS_CRON_SECRET }}
+        run: |
+          if [ -z "$SECRET" ]; then echo "AGENTS_CRON_SECRET ناقص"; exit 1; fi
+          curl -fsS -m 240 -X POST "https://elvon-store.vercel.app/api/agents" -H "Authorization: Bearer $SECRET" -o out.json -w "HTTP %{http_code}\n"
+          cat out.json; echo
+          grep -q '"ok":true' out.json || { echo "فشل التشغيل"; exit 1; }

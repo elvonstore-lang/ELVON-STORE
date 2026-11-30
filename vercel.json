@@ -3,6 +3,9 @@
   "functions": {
     "api/ai.js": {
       "maxDuration": 30
+    },
+    "api/agents.js": {
+      "maxDuration": 120
     }
   },
   "headers": [

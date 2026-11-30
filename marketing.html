@@ -257,6 +257,53 @@
 
     <!-- شركة ELVON AI -->
     <section id="t-team" class="hidden space-y-4">
+      <!-- ===== مركز قيادة ELVON AI ===== -->
+      <div class="card p-5 space-y-4" id="ac-hero">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><p class="text-[10px] tracking-[.22em] font-black text-cyan-300" style="font-family:ui-monospace,Menlo,monospace">ELVON AI COMPANY</p><p class="text-xl font-black">🤖 مركز قيادة الفريق</p><p id="ac-last" class="text-[11px] text-zinc-400 mt-1">كنتسناو أول تشغيل...</p></div>
+          <div class="flex flex-wrap gap-2">
+            <span id="ac-state" class="status"><i></i>...</span>
+            <button id="ac-team-btn" onclick="toggleTeam()" class="btn bg-black border border-[#242429] text-[12px]">⏸ إيقاف الفريق</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-2" id="ac-kpis"></div>
+      </div>
+
+      <!-- التقرير اليومي -->
+      <div class="card p-4 space-y-2"><div class="flex justify-between items-center"><p class="font-black text-sm">📰 تقرير المدير التنفيذي</p><span id="ac-report-at" class="text-[10px] text-zinc-500"></span></div><div id="ac-report" class="text-sm leading-relaxed text-zinc-200"><p class="text-xs text-zinc-500">أول تقرير كيجي مع أول تشغيل ديال الفريق.</p></div></div>
+
+      <!-- الموظفين -->
+      <div class="space-y-2"><p class="font-black text-sm">👥 الموظفين (10)</p><div id="ac-agents" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-3"></div></div>
+
+      <!-- قائمة الموافقة -->
+      <div class="card p-4 space-y-3"><div class="flex justify-between items-center"><p class="font-black text-sm">✅ تنتظر موافقتك</p><span id="ac-queue-count" class="text-[11px] font-black text-amber-300"></span></div><div id="ac-queue" class="space-y-2"></div></div>
+
+      <!-- مهمة يدوية -->
+      <div class="card p-4 space-y-3"><p class="font-black text-sm">➕ أعطي مهمة لأي موظف</p>
+        <div class="grid sm:grid-cols-3 gap-2">
+          <select id="ac-m-agent" class="inp"></select>
+          <select id="ac-m-type" class="inp" onchange="acTypeChanged()"><option value="analysis">تحليل (آمن)</option><option value="campaign">حملة (تحتاج موافقة)</option><option value="publish_ad">نشر إعلان (تحتاج موافقة)</option><option value="set_price">تغيير ثمن (تحتاج موافقة)</option><option value="set_stock">تغيير مخزون (تحتاج موافقة)</option></select>
+          <input id="ac-m-title" class="inp" placeholder="شنو خاص يدير؟ (مثال: حلل منتجات الكابلات)">
+        </div>
+        <div id="ac-m-price" class="grid sm:grid-cols-2 gap-2 hidden"><select id="ac-m-prod" class="inp"></select><input id="ac-m-val" type="number" min="0" class="inp" placeholder="القيمة الجديدة"></div>
+        <button onclick="acManualTask()" class="btn bg-[#DC0A14] w-full">أرسل المهمة للموافقة</button>
+        <p class="text-[10px] text-zinc-500">أي مهمة يدوية كتبقى "تنتظر موافقة" حتى توافق عليها. الموظف كينفذها ف الدورة الجاية (كل 30 دقيقة).</p>
+      </div>
+
+      <!-- السجل -->
+      <div class="card p-4 space-y-3"><div class="flex flex-wrap justify-between items-center gap-2"><p class="font-black text-sm">🧾 سجل العمليات</p><select id="ac-log-filter" class="inp w-auto" onchange="renderAcLogs()"><option value="">كل الموظفين</option></select></div><div id="ac-logs" class="space-y-1 max-h-[360px] overflow-y-auto"></div></div>
+
+      <!-- القواعد -->
+      <div class="card p-4 space-y-2"><p class="font-black text-sm">🛡️ قواعد الصلاحيات</p>
+        <div class="grid md:grid-cols-3 gap-2 text-[12px]">
+          <div class="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3"><p class="font-black text-emerald-300 mb-1">✅ تلقائي (آمن)</p><p class="text-zinc-300 leading-relaxed">تحليل، تقارير، تنبيهات، مسودات نصوص.</p></div>
+          <div class="rounded-xl border border-amber-500/25 bg-amber-500/5 p-3"><p class="font-black text-amber-300 mb-1">⏳ بموافقتك</p><p class="text-zinc-300 leading-relaxed">تغيير الأثمنة والمخزون، إطلاق الحملات، نشر الإعلانات.</p></div>
+          <div class="rounded-xl border border-red-500/25 bg-red-500/5 p-3"><p class="font-black text-red-300 mb-1">⛔ ممنوع</p><p class="text-zinc-300 leading-relaxed">حذف البيانات، تعديل الطلبات، تغيير إعدادات قاعدة البيانات.</p></div>
+        </div>
+      </div>
+
+      <div id="legacy-team" class="hidden space-y-4">
+
       <div id="radar-box" class="card p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div><p class="font-black">📡 الرادار: الفريق كيراقب الموقع بلا توقف</p><p id="radar-status" class="text-[11px] text-zinc-400">كيفحص الطلبات، الحماية، المنتجات، التوصيل والعملات بوحدو، والطلبات الجديدة كتبان ف اللحظة.</p></div>
@@ -280,6 +327,8 @@
       <div id="team-report"></div>
       <details id="team-live-box" class="card p-3"><summary class="cursor-pointer text-sm font-black">📝 المحضر الكامل ديال الاجتماع</summary><div id="team-chat" class="space-y-2 mt-3"></div></details>
       <div id="team-history" class="space-y-2"></div>
+    
+      </div>
     </section>
 
     <!-- الشكر -->
@@ -326,7 +375,7 @@
 const FB = 'https://www.gstatic.com/firebasejs/11.6.1/';
 const { initializeApp } = await import(FB + 'firebase-app.js');
 const { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } = await import(FB + 'firebase-auth.js');
-const { getFirestore, collection, getDocs, getDoc, doc, setDoc, onSnapshot } = await import(FB + 'firebase-firestore.js');
+const { getFirestore, collection, getDocs, getDoc, doc, setDoc, addDoc, onSnapshot, query, orderBy, limit } = await import(FB + 'firebase-firestore.js');
 const app = initializeApp({ apiKey: 'AIzaSyDcDjOPHkKFTQ2mc-GDWllqo7QfzjzAV64', authDomain: 'elvon-store.firebaseapp.com', projectId: 'elvon-store', storageBucket: 'elvon-store.firebasestorage.app', messagingSenderId: '78681211845', appId: '1:78681211845:web:3be30581fcd2db8d1141ac' });
 const ADMIN = 'elvonstore1@gmail.com', SITE = 'https://elvonstore-lang.github.io/ELVON-STORE/', AI = 'https://elvon-store.vercel.app/api/ai';
 const auth = getAuth(app), db = getFirestore(app);
@@ -378,6 +427,14 @@ async function load() {
     try { ordersUnsub = onSnapshot(collection(db, 'orders'), (snap) => { if (first) { first = false; return; } processOrders(snap, true); }, () => {}); } catch (e) {}
   }
   setInterval(() => { loadExtra().then(() => runRadar(false)); }, 5 * 60e3);
+  startAgentListeners();
+}
+function startAgentListeners() {
+  if (typeof onSnapshot !== 'function' || window.__agL) return; window.__agL = true;
+  onSnapshot(doc(db, 'agent_config', 'main'), (d) => { agCfg = d.exists() ? d.data() : {}; renderAgentCenter(); }, () => {});
+  onSnapshot(collection(db, 'agent_status'), (snap) => { agStatus = {}; snap.forEach(d => { agStatus[d.id] = d.data(); }); renderAgentCenter(); }, () => {});
+  onSnapshot(collection(db, 'agent_tasks'), (snap) => { agTasks = []; snap.forEach(d => agTasks.push({ ...d.data(), _id: d.id })); renderAgentCenter(); }, () => {});
+  onSnapshot(query(collection(db, 'agent_logs'), orderBy('createdAt', 'desc'), limit(120)), (snap) => { agLogs = []; snap.forEach(d => agLogs.push({ ...d.data(), _id: d.id })); renderAgentCenter(); }, () => {});
 }
 async function loadExtra() {
   const safe = async (f) => { try { return await f(); } catch (e) { return null; } };
@@ -1254,6 +1311,110 @@ window.renderCustomers = () => {
       ${c.optOut ? '' : `<button onclick="toggleOpt('${c.phone}')" class="btn bg-black border border-[#242429] text-[11px]">${c.optIn ? 'حيد الموافقة' : 'وافق (قاليها ليا)'}</button>`}
     </div>${hist}</div>`;
   }).join('') || '<p class="text-xs text-zinc-500 text-center py-6">ما كاين حتى زبون ف هاد التصنيف.</p>';
+};
+
+// ===== فريق ELVON AI: مركز القيادة (بيانات حقيقية من agent_* collections) =====
+const AG = [
+  { id: 'ceo', ar: 'نور', role: 'المدير التنفيذي', en: 'AI CEO', color: '#DC0A14', duty: 'يدير الفريق، يوزع المهام، ويكتب التقرير اليومي.' },
+  { id: 'marketing', ar: 'سلمى', role: 'مدير التسويق', en: 'AI Marketing Manager', color: '#f59e0b', duty: 'يحلل المنتجات ويقترح الحملات الإعلانية.' },
+  { id: 'sales', ar: 'ياسين', role: 'خبير المبيعات', en: 'AI Sales Expert', color: '#34d399', duty: 'يحلل الطلبات والمبيعات ويكتشف المنتجات الناجحة.' },
+  { id: 'product', ar: 'هدى', role: 'مسؤول المنتجات', en: 'AI Product Manager', color: '#a78bfa', duty: 'يراقب المنتجات والأسعار والمخزون.' },
+  { id: 'data', ar: 'آدم', role: 'محلل البيانات', en: 'AI Data Analyst', color: '#38bdf8', duty: 'يحلل بيانات المتجر ويقدم إحصائيات ومقارنات.' },
+  { id: 'support', ar: 'ليلى', role: 'خدمة الزبناء', en: 'AI Customer Support', color: '#f472b6', duty: 'يتابع الطلبات الجديدة اللي خاصها تأكيد.' },
+  { id: 'ads', ar: 'رضا', role: 'خبير الإعلانات', en: 'AI Ads Specialist', color: '#fb923c', duty: 'يجهز نصوص الإعلانات (مسودات فقط).' },
+  { id: 'security', ar: 'أمين', role: 'حماية الموقع', en: 'AI Security Agent', color: '#ef4444', duty: 'يراقب الطلبات المشبوهة وتطابق المجاميع.' },
+  { id: 'developer', ar: 'ماهر', role: 'التطوير', en: 'AI Developer', color: '#60a5fa', duty: 'يفحص صحة الموقع وسرعته وخدمة الذكاء الاصطناعي.' },
+  { id: 'ux', ar: 'زينب', role: 'تجربة الزبون', en: 'AI UX Expert', color: '#2dd4bf', duty: 'يكتشف الطلبات اللي تبقى ناقصة بزاف.' },
+];
+const AG_BY = Object.fromEntries(AG.map(a => [a.id, a]));
+const AG_TYPES = { analysis: 'تحليل', report: 'تقرير', alert: 'تنبيه', draft: 'مسودة', campaign: 'حملة', publish_ad: 'نشر إعلان', set_price: 'تغيير ثمن', set_stock: 'تغيير مخزون', delete_data: 'حذف بيانات', edit_order: 'تعديل طلب', db_settings: 'إعدادات قاعدة البيانات' };
+const AG_STATUS = { queued: 'فالطابور', awaiting_approval: 'تنتظر موافقتك', approved: 'معتمدة', done: 'مكتملة', failed: 'فشلت', rejected: 'مرفوضة', blocked: 'محظورة' };
+let agStatus = {}, agTasks = [], agLogs = [], agCfg = {};
+const agoAg = (t) => { if (!t) return "ما كاين"; const m = Math.round((Date.now() - t) / 60000); if (m < 1) return "دابا"; if (m < 60) return `قبل ${m} د`; if (m < 1440) return `قبل ${Math.round(m / 60)} س`; return `قبل ${Math.round(m / 1440)} يوم`; };
+const avatar = (a) => `<svg viewBox="0 0 64 64" class="w-12 h-12 shrink-0"><defs><radialGradient id="ag-${a.id}" cx="30%" cy="25%" r="80%"><stop offset="0" stop-color="${a.color}"/><stop offset="1" stop-color="#07080d"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="url(#ag-${a.id})" stroke="${a.color}" stroke-opacity=".6" stroke-width="1.5"/><text x="32" y="41" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" font-family="Cairo,sans-serif">${esc(a.ar[0])}</text></svg>`;
+const agPaused = (id) => !!(agCfg.teamPaused || (agCfg.paused && agCfg.paused[id]));
+const agState = (id) => { if (agPaused(id)) return 'paused'; const s = agStatus[id] || {}; if (s.state === 'error') return 'error'; if (!s.lastRun) return 'idle'; return Date.now() - s.lastRun < 75 * 60e3 ? 'active' : 'stale'; };
+const AG_STATE_UI = { active: ['نشط', 'text-emerald-300 border-emerald-400/30'], paused: ['موقوف', 'text-zinc-300 border-zinc-500/40'], error: ['خطأ', 'text-red-300 border-red-500/40'], idle: ['ما بداش', 'text-zinc-400 border-zinc-600/40'], stale: ['متأخر', 'text-amber-300 border-amber-400/30'] };
+const openTasksOf = (id) => agTasks.filter(t => t.agent === id && ['queued', 'awaiting_approval', 'approved'].includes(t.status));
+window.renderAgentCenter = () => {
+  if (!$('ac-kpis')) return;
+  const active = AG.filter(a => agState(a.id) === 'active').length;
+  const teamPaused = !!agCfg.teamPaused;
+  const awaiting = agTasks.filter(t => t.status === 'awaiting_approval'), queued = agTasks.filter(t => t.status === 'queued' || t.status === 'approved');
+  const done = agTasks.filter(t => t.status === 'done').length, failed = agTasks.filter(t => t.status === 'failed').length;
+  const rate = done + failed ? Math.round(done / (done + failed) * 100) : 100;
+  const lastRun = Math.max(0, ...Object.values(agStatus).map(s => s.lastRun || 0));
+  $('ac-state').innerHTML = teamPaused ? '<i style="background:#a1a1aa;box-shadow:none"></i>الفريق موقوف' : lastRun && Date.now() - lastRun < 75 * 60e3 ? '<i></i>الفريق يشتغل' : '<i style="background:#fbbf24;box-shadow:0 0 10px #fbbf24"></i>ما كاينش تشغيل حديث';
+  $('ac-team-btn').textContent = teamPaused ? '▶️ إعادة تشغيل الفريق' : '⏸ إيقاف الفريق';
+  $('ac-team-btn').onclick = toggleTeam;
+  $('ac-last').textContent = lastRun ? `آخر دورة: ${agoAg(lastRun)} • كتشتغل كل 30 دقيقة` : 'الفريق ما بداش بعد. خاص إعداد الجدولة (شوف الملاحظة تحت).';
+  const kpi = [['الموظفين النشطين', `${active}/10`, 'text-emerald-300'], ['يخدمو دابا', queued.length, 'text-sky-300'], ['تنتظر موافقتك', awaiting.length, 'text-amber-300'], ['مكتملة', done, 'text-white'], ['فاشلة', failed, failed ? 'text-red-300' : 'text-white'], ['نسبة النجاح', rate + '%', 'text-emerald-300']];
+  $('ac-kpis').innerHTML = kpi.map(([l, v, c]) => `<div class="rounded-xl bg-black/40 border border-[#1f2432] p-3"><p class="text-[10px] text-zinc-400 font-bold">${l}</p><p class="text-xl font-black ${c}">${v}</p></div>`).join('');
+  const rep = agTasks.filter(t => t.agent === 'ceo' && t.type === 'report').sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0))[0];
+  $('ac-report').innerHTML = rep ? `<p class="font-black mb-1">${esc(rep.title || '')}</p><p class="whitespace-pre-line text-[13px]">${esc((rep.detail && rep.detail.summary) || 'تقرير بالأرقام: ' + JSON.stringify(rep.detail || {}))}</p>` : '<p class="text-xs text-zinc-500">أول تقرير كيجي مع أول دورة ديال الفريق.</p>';
+  $('ac-report-at').textContent = rep ? agoAg(rep.createdAt) : '';
+  $('ac-agents').innerHTML = AG.map(a => {
+    const st = agState(a.id), [lbl, cls] = AG_STATE_UI[st], s = agStatus[a.id] || {}, ot = openTasksOf(a.id).length;
+    return `<div class="card p-4 space-y-3 cursor-pointer hover:border-cyan-400/40" onclick="openAgent('${a.id}')">
+      <div class="flex items-center gap-3">${avatar(a)}<div class="flex-1 min-w-0"><p class="font-black">${esc(a.ar)} <span class="text-[11px] text-zinc-400 font-bold">• ${esc(a.role)}</span></p><p class="text-[10px] text-zinc-500" dir="ltr">${esc(a.en)}</p></div><span class="text-[10px] font-black px-2 py-1 rounded-full border ${cls}">${lbl}</span></div>
+      <p class="text-[11px] text-zinc-400 leading-relaxed">${esc(a.duty)}</p>
+      <div class="flex items-center justify-between text-[11px] font-bold"><span class="text-zinc-400">آخر نشاط: ${agoAg(s.lastOk || s.lastRun)}</span><span class="${ot ? 'text-amber-300' : 'text-zinc-500'}">${ot} مهمة مفتوحة</span></div>
+      <button onclick="event.stopPropagation();toggleAgent('${a.id}')" class="btn bg-black border border-[#242429] text-[11px] w-full">${agPaused(a.id) ? '▶️ شغّل ' + esc(a.ar) : '⏸ أوقف ' + esc(a.ar)}</button>
+    </div>`;
+  }).join('');
+  // قائمة الموافقة
+  $('ac-queue-count').textContent = awaiting.length ? `${awaiting.length} مهمة` : '';
+  $('ac-queue').innerHTML = awaiting.slice(0, 30).map(t => `<div class="rounded-xl border border-amber-400/25 bg-amber-400/5 p-3 space-y-2">
+      <div class="flex flex-wrap justify-between gap-2"><p class="text-sm font-black">${esc(AG_BY[t.agent] ? AG_BY[t.agent].ar : t.agent)} • ${esc(t.title || '')}</p><span class="text-[10px] text-zinc-400">${AG_TYPES[t.type] || esc(t.type)} • ${agoAg(t.createdAt)}</span></div>
+      <div class="flex flex-wrap gap-2"><button onclick="approveTask('${t._id}')" class="btn bg-emerald-600 text-[11px]">✅ وافق</button><button onclick="rejectTask('${t._id}')" class="btn bg-black border border-[#242429] text-[11px]">❌ رفض</button><button onclick="showTask('${t._id}')" class="btn bg-black border border-[#242429] text-[11px]">🔍 التفاصيل</button></div>
+    </div>`).join('') || '<p class="text-xs text-zinc-500">ما كاين والو ينتظر موافقتك 👌</p>';
+  // مهام اليدوية: الموظفين
+  const sel = $('ac-m-agent'); if (sel && !sel.options.length) sel.innerHTML = AG.map(a => `<option value="${a.id}">${esc(a.ar)} — ${esc(a.role)}</option>`).join('');
+  const pr = $('ac-m-prod'); if (pr && !pr.options.length) pr.innerHTML = products.map(p => `<option value="${esc(p.id)}">${esc(String(p.name).slice(0, 50))}</option>`).join('');
+  const lf = $('ac-log-filter'); if (lf && lf.options.length <= 1) lf.innerHTML = '<option value="">كل الموظفين</option>' + AG.map(a => `<option value="${a.id}">${esc(a.ar)}</option>`).join('');
+  renderAcLogs();
+};
+window.renderAcLogs = () => {
+  if (!$('ac-logs')) return;
+  const f = $('ac-log-filter') ? $('ac-log-filter').value : '';
+  const LC = { ok: 'text-emerald-300', error: 'text-red-300', skipped: 'text-zinc-500' };
+  $('ac-logs').innerHTML = agLogs.filter(l => !f || l.agent === f).slice(0, 80).map(l => `<div class="flex gap-2 text-[11px] py-1 border-b border-[#1a1f2b]"><span class="text-zinc-500 shrink-0 w-16">${new Date(l.createdAt || 0).toLocaleTimeString('fr-MA', { hour: '2-digit', minute: '2-digit' })}</span><span class="font-black shrink-0 w-14">${esc(AG_BY[l.agent] ? AG_BY[l.agent].ar : l.agent)}</span><span class="${LC[l.status] || 'text-zinc-300'} shrink-0 w-14">${esc(l.status)}</span><span class="text-zinc-300 break-words min-w-0">${esc(l.message || l.action || '')}</span></div>`).join('') || '<p class="text-xs text-zinc-500">ما كاين حتى سجل بعد.</p>';
+};
+window.openAgent = (id) => {
+  const a = AG_BY[id], s = agStatus[id] || {}, list = agTasks.filter(t => t.agent === id).sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0)).slice(0, 12);
+  const html = `<div class="space-y-3">
+    <div class="flex items-center gap-3">${avatar(a)}<div><p class="text-lg font-black">${esc(a.ar)} — ${esc(a.role)}</p><p class="text-[11px] text-zinc-400">${esc(a.duty)}</p></div></div>
+    <div class="grid grid-cols-3 gap-2 text-center"><div class="rounded-lg bg-black/40 p-2"><p class="text-[10px] text-zinc-400">آخر تشغيل</p><p class="text-xs font-black">${agoAg(s.lastRun)}</p></div><div class="rounded-lg bg-black/40 p-2"><p class="text-[10px] text-zinc-400">نقط مفحوصة</p><p class="text-xs font-black">${s.lastFindings ?? '—'}</p></div><div class="rounded-lg bg-black/40 p-2"><p class="text-[10px] text-zinc-400">مهام جديدة</p><p class="text-xs font-black">${s.lastCreated ?? '—'}</p></div></div>
+    ${s.lastError ? `<p class="text-[11px] text-red-300">⚠️ آخر خطأ: ${esc(s.lastError)}</p>` : ''}
+    <p class="text-[11px] font-black text-zinc-300">آخر المهام</p>
+    <div class="space-y-1">${list.map(t => `<div class="flex justify-between gap-2 text-[11px] border-b border-[#1a1f2b] py-1"><span class="truncate">${esc(t.title || '')}</span><span class="shrink-0 text-zinc-400">${esc(AG_STATUS[t.status] || t.status)}</span></div>`).join('') || '<p class="text-[11px] text-zinc-500">ما عندو حتى مهمة.</p>'}</div>
+  </div>`;
+  showModal(html);
+};
+window.showTask = (id) => {
+  const t = agTasks.find(x => x._id === id); if (!t) return;
+  showModal(`<p class="font-black mb-2">${esc(t.title || '')}</p><p class="text-[11px] text-zinc-400 mb-2">${esc(AG_BY[t.agent] ? AG_BY[t.agent].ar : t.agent)} • ${esc(AG_TYPES[t.type] || t.type)} • ${esc(AG_STATUS[t.status] || t.status)}</p><pre class="text-[11px] whitespace-pre-wrap break-words bg-black/50 rounded-lg p-3 border border-[#1f2432]" dir="ltr">${esc(JSON.stringify(t.detail || {}, null, 2))}</pre>`);
+};
+function showModal(inner) {
+  let m = $('ac-modal');
+  if (!m) { m = document.createElement('div'); m.id = 'ac-modal'; m.className = 'fixed inset-0 z-[80] bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3'; m.onclick = (e) => { if (e.target === m) m.remove(); }; document.body.appendChild(m); }
+  m.innerHTML = `<div class="card w-full max-w-lg max-h-[85vh] overflow-y-auto p-5 relative"><button onclick="document.getElementById('ac-modal').remove()" class="absolute left-3 top-3 text-zinc-400 hover:text-white text-lg" aria-label="إغلاق">✕</button>${inner}</div>`;
+}
+window.toggleTeam = async () => { try { await setDoc(doc(db, 'agent_config', 'main'), { teamPaused: !agCfg.teamPaused }, { merge: true }); toast(agCfg.teamPaused ? 'الفريق رجع خدام ✅' : 'الفريق تقاف ⏸'); } catch (e) { toast('ما تسجلش، عاود'); } };
+window.toggleAgent = async (id) => { try { const paused = { ...(agCfg.paused || {}), [id]: !agPaused(id) }; await setDoc(doc(db, 'agent_config', 'main'), { paused }, { merge: true }); toast(`${AG_BY[id].ar}: ${paused[id] ? 'تقاف ⏸' : 'رجع يخدم ▶️'}`); } catch (e) { toast('ما تسجلش، عاود'); } };
+window.approveTask = async (id) => { try { await setDoc(doc(db, 'agent_tasks', id), { status: 'approved', decidedAt: Date.now() }, { merge: true }); toast('تمت الموافقة ✅ — كتتنفذ ف الدورة الجاية'); } catch (e) { toast('ما تسجلش، عاود'); } };
+window.rejectTask = async (id) => { try { await setDoc(doc(db, 'agent_tasks', id), { status: 'rejected', decidedAt: Date.now() }, { merge: true }); toast('تم الرفض'); } catch (e) { toast('ما تسجلش، عاود'); } };
+window.acTypeChanged = () => { const t = $('ac-m-type').value; $('ac-m-price').classList.toggle('hidden', !(t === 'set_price' || t === 'set_stock')); };
+window.acManualTask = async () => {
+  const agent = $('ac-m-agent').value, type = $('ac-m-type').value, title = $('ac-m-title').value.trim();
+  if (!title) return toast('كتب شنو خاص يدير الموظف');
+  const data = { agent, type, title, tier: (type === 'analysis') ? 'auto' : 'approval', status: type === 'analysis' ? 'queued' : 'awaiting_approval', source: 'manual', key: 'manual-' + Date.now(), detail: { by: 'admin' }, createdAt: Date.now() };
+  if (type === 'set_price' || type === 'set_stock') {
+    const v = Number($('ac-m-val').value); if (!Number.isFinite(v) || v < 0) return toast('دخل قيمة صحيحة');
+    data.productId = $('ac-m-prod').value; data.value = v;
+  }
+  try { await addDoc(collection(db, 'agent_tasks'), data); $('ac-m-title').value = ''; toast('المهمة تسجلات ✅'); }
+  catch (e) { toast('ما تسجلاتش (الصلاحيات ولا الاتصال)'); }
 };
 
 window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); };
