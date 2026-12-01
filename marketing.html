@@ -313,6 +313,7 @@
           <div class="rounded-xl border border-amber-500/25 bg-amber-500/5 p-3"><p class="font-black text-amber-300 mb-1">⏳ بموافقتك</p><p class="text-zinc-300 leading-relaxed">تغيير الأثمنة والمخزون، إطلاق الحملات، نشر الإعلانات.</p></div>
           <div class="rounded-xl border border-red-500/25 bg-red-500/5 p-3"><p class="font-black text-red-300 mb-1">⛔ ممنوع</p><p class="text-zinc-300 leading-relaxed">حذف البيانات، تعديل الطلبات، تغيير إعدادات قاعدة البيانات.</p></div>
         </div>
+        <div class="rounded-xl border border-cyan-400/25 bg-cyan-400/5 p-3 text-[12px]"><p class="font-black text-cyan-300 mb-1">🔧 كيصلحو بوحدهم (بلا ما يسولوك)</p><p class="text-zinc-300 leading-relaxed">كودات التخفيض اللي سالات كيتوقفو • ثمن ولا مخزون مسجل غالط (نص ولا سالب) كيتصلح • الموقع إلا طاح كيتعاود ينشر. كل إصلاح كيتسجل ف السجل. ✍️ الوصف ونصوص الإعلانات كيكتبهم الذكاء الاصطناعي ويتسناو موافقتك، ومن بعد كيتطبقو بوحدهم.</p></div>
       </div>
 
       <div id="legacy-team" class="hidden space-y-4">
@@ -1344,7 +1345,7 @@ const AG = [
 ];
 const AG_BY = Object.fromEntries(AG.map(a => [a.id, a]));
 const codeOfAg = (a) => 'AG-' + String(AG.indexOf(a) + 1).padStart(2, '0');
-const AG_TYPES = { analysis: 'تحليل', report: 'تقرير', alert: 'تنبيه', draft: 'مسودة', campaign: 'حملة', publish_ad: 'نشر إعلان', set_price: 'تغيير ثمن', set_stock: 'تغيير مخزون', delete_data: 'حذف بيانات', edit_order: 'تعديل طلب', db_settings: 'إعدادات قاعدة البيانات' };
+const AG_TYPES = { auto_fix: 'إصلاح تلقائي', set_desc: 'وصف منتج', analysis: 'تحليل', report: 'تقرير', alert: 'تنبيه', draft: 'مسودة', campaign: 'حملة', publish_ad: 'نشر إعلان', set_price: 'تغيير ثمن', set_stock: 'تغيير مخزون', delete_data: 'حذف بيانات', edit_order: 'تعديل طلب', db_settings: 'إعدادات قاعدة البيانات' };
 const AG_STATUS = { queued: 'فالطابور', awaiting_approval: 'تنتظر موافقتك', approved: 'معتمدة', done: 'مكتملة', failed: 'فشلت', rejected: 'مرفوضة', blocked: 'محظورة' };
 let agStatus = {}, agTasks = [], agLogs = [], agCfg = {}, agErr = '';
 const agoAg = (t) => { if (!t) return "ما كاين"; const m = Math.round((Date.now() - t) / 60000); if (m < 1) return "دابا"; if (m < 60) return `قبل ${m} د`; if (m < 1440) return `قبل ${Math.round(m / 60)} س`; return `قبل ${Math.round(m / 1440)} يوم`; };
@@ -1362,7 +1363,8 @@ window.renderAgentCenter = () => {
   const done = agTasks.filter(t => t.status === 'done').length, failed = agTasks.filter(t => t.status === 'failed').length;
   const rate = done + failed ? Math.round(done / (done + failed) * 100) : 100;
   const lastRun = Math.max(0, ...Object.values(agStatus).map(s => s.lastRun || 0));
-  if (!agErr) $('ac-last').textContent = lastRun ? `آخر دورة: ${agoAg(lastRun)} • كتشتغل كل 30 دقيقة` : 'الفريق ما بداش بعد. خاص إعداد الجدولة (شوف الملاحظة تحت).';
+  const fixedToday = agTasks.filter(t => t.type === 'auto_fix' && Date.now() - (t.createdAt || 0) < DAY).length;
+  if (!agErr) $('ac-last').textContent = lastRun ? `آخر دورة: ${agoAg(lastRun)} • كتشتغل كل 30 دقيقة • 🔧 ${fixedToday} إصلاح تلقائي اليوم` : 'الفريق ما بداش بعد. خاص إعداد الجدولة (شوف الملاحظة تحت).';
   $('ac-state').innerHTML = teamPaused ? '<i style="background:#a1a1aa;box-shadow:none"></i>الفريق موقوف' : lastRun && Date.now() - lastRun < 75 * 60e3 ? '<i></i>الفريق يشتغل' : '<i style="background:#fbbf24;box-shadow:0 0 10px #fbbf24"></i>ما كاينش تشغيل حديث';
   $('ac-team-btn').textContent = teamPaused ? '▶️ إعادة تشغيل الفريق' : '⏸ إيقاف الفريق';
   $('ac-team-btn').onclick = toggleTeam;
@@ -1384,6 +1386,7 @@ window.renderAgentCenter = () => {
   $('ac-queue-count').textContent = awaiting.length ? `${awaiting.length} مهمة` : '';
   $('ac-queue').innerHTML = awaiting.slice(0, 30).map(t => `<div class="rounded-xl border border-amber-400/25 bg-amber-400/5 p-3 space-y-2">
       <div class="flex flex-wrap justify-between gap-2"><p class="text-sm font-black">${esc(AG_BY[t.agent] ? AG_BY[t.agent].ar : t.agent)} • ${esc(t.title || '')}</p><span class="text-[10px] text-zinc-400">${AG_TYPES[t.type] || esc(t.type)} • ${agoAg(t.createdAt)}</span></div>
+      ${t.detail && t.detail.text ? `<p class="text-[12px] leading-relaxed text-zinc-200 whitespace-pre-line bg-black/40 border border-[#1f2432] rounded-lg p-2">${esc(t.detail.text)}</p>` : ''}
       <div class="flex flex-wrap gap-2"><button onclick="approveTask('${t._id}')" class="btn bg-emerald-600 text-[11px]">✅ وافق</button><button onclick="rejectTask('${t._id}')" class="btn bg-black border border-[#242429] text-[11px]">❌ رفض</button><button onclick="showTask('${t._id}')" class="btn bg-black border border-[#242429] text-[11px]">🔍 التفاصيل</button></div>
     </div>`).join('') || '<p class="text-xs text-zinc-500">ما كاين والو ينتظر موافقتك 👌</p>';
   // مهام اليدوية: الموظفين

@@ -9,6 +9,9 @@ on:
 concurrency:
   group: elvon-agents
   cancel-in-progress: false
+permissions:
+  contents: read
+  pages: write
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -17,9 +20,16 @@ jobs:
       - name: تشغيل وكلاء ELVON
         env:
           SECRET: ${{ secrets.AGENTS_CRON_SECRET }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           if [ -z "$SECRET" ]; then echo "AGENTS_CRON_SECRET ماكاينش بعد: الجدولة متوقفة مؤقتا (ماكاينش خطأ)"; exit 0; fi
           CODE=$(curl -sS -m 240 -X POST "https://elvon-store.vercel.app/api/agents" -H "Authorization: Bearer $SECRET" -o out.json -w "%{http_code}")
           echo "HTTP $CODE"; cat out.json; echo
           if [ "$CODE" = "401" ]; then echo "السر ف GitHub ماشي بحال اللي ف Vercel، ولا Vercel ما دارش Redeploy"; fi
+          # 🔧 ماهر: إلا الموقع طايح، كنعاودو ننشروه (GitHub Pages) أوتوماتيكيا
+          if grep -q '"siteDown":true' out.json; then
+            echo "الموقع طايح: كنعاودو ننشروه"
+            curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/pages/builds" || true
+          fi
           grep -q '"ok":true' out.json || { echo "فشل التشغيل"; exit 1; }

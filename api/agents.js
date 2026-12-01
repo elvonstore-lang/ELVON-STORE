@@ -28,13 +28,13 @@ const AGENTS = [
 
 // ===== مستويات الصلاحيات =====
 // آمنة: كتتنفذ/تتسجل تلقائيا (تحليل، تقارير، تنبيهات، مسودات)
-const SAFE_TYPES = ['report', 'analysis', 'alert', 'draft'];
+const SAFE_TYPES = ['report', 'analysis', 'alert', 'draft', 'auto_fix'];
 // بموافقة: كتبقى awaiting_approval حتى توافق عليها (تغيير أسعار/مخزون، حملات، نشر إعلانات)
-const APPROVAL_TYPES = ['set_price', 'set_stock', 'campaign', 'publish_ad'];
+const APPROVAL_TYPES = ['set_price', 'set_stock', 'set_desc', 'campaign', 'publish_ad'];
 // محظورة: ما كتتنفذ أبدا، كتتسجل كمحاولة مرفوضة
 const FORBIDDEN_TYPES = ['delete_data', 'edit_order', 'db_settings'];
 // التنفيذ التلقائي بعد الموافقة (فقط تغييرات بسيطة ومحددة على المنتجات)
-const AUTO_EXEC = ['set_price', 'set_stock'];
+const AUTO_EXEC = ['set_price', 'set_stock', 'set_desc'];
 
 // ===== Firestore REST (حساب الخدمة) =====
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -190,22 +190,36 @@ function analyze(ctx) {
 async function runOnce(deps) {
   const { now, fs, sa, aiKey, fetchHealth } = deps;
   const started = Date.now();
-  const [products, orders, cfgRows, statusRows, tasks] = await Promise.all([fs.list('products'), fs.list('orders'), fs.list('agent_config'), fs.list('agent_status'), fs.list('agent_tasks')]);
+  const [products, orders, cfgRows, statusRows, tasks, promos] = await Promise.all([fs.list('products'), fs.list('orders'), fs.list('agent_config'), fs.list('agent_status'), fs.list('agent_tasks'), fs.list('promos').catch(() => [])]);
   const cfg = cfgRows.find(x => x._id === 'main') || {};
   const status = Object.fromEntries(statusRows.map(s => [s._id, s]));
   const report = { at: now, agents: {}, executed: [], created: 0 };
   const log = async (agent, action, st, message, ms) => { try { await fs.add('agent_logs', { agent, action, status: st, message: String(message || '').slice(0, 400), ms: ms || 0, createdAt: Date.now() }); } catch (e) { /* السجل ما يوقفش الفريق */ } };
   const open = new Set(tasks.filter(t => ['queued', 'awaiting_approval', 'approved'].includes(t.status)).map(t => t._id));
   const seenKeys = new Map(tasks.filter(t => t.key).map(t => [t.key, t.createdAt || 0]));
+  const openKeys = new Set(tasks.filter(t => t.key && ['queued', 'awaiting_approval', 'approved'].includes(t.status)).map(t => t.key));
+  const rejectedKeys = new Map(tasks.filter(t => t.key && t.status === 'rejected').map(t => [t.key, t.decidedAt || t.createdAt || 0]));
+  const alreadyKey = (k) => { if (openKeys.has(k)) return true; const r = rejectedKeys.get(k); if (r !== undefined && now - r < 7 * DAY) return true; const t = seenKeys.get(k); return t !== undefined && now - t < DAY; };
 
   // 1) تنفيذ المهام المعتمدة (فقط الأنواع الآمنة المحددة)
   for (const t of tasks.filter(x => x.status === 'approved' && AUTO_EXEC.includes(x.type))) {
     const v = Number(t.value);
     try {
-      if (!Number.isFinite(v) || v < 0 || (t.type === 'set_price' && v > 100000) || (t.type === 'set_stock' && v > 100000)) throw new Error('قيمة غير مقبولة');
-      const field = t.type === 'set_price' ? 'price' : 'stock';
-      await fs.set('products', t.productId, { [field]: v });
-      await fs.set('agent_tasks', t._id, { status: 'done', result: `تحدد ${field} = ${v}`, finishedAt: Date.now() });
+      const pid = t.productId || (t.detail && t.detail.productId);
+      if (!pid || !products.some(p => p.id === pid || p._id === pid)) throw new Error('المنتج ما كاينش');
+      let result;
+      if (t.type === 'set_desc') {
+        const txt = String((t.detail && t.detail.text) || '').trim();
+        if (txt.length < 20 || txt.length > 1500) throw new Error('وصف غير مقبول');
+        await fs.set('products', pid, { desc: txt });
+        result = 'تبدل الوصف ديال المنتج';
+      } else {
+        if (!Number.isFinite(v) || v < 0 || (t.type === 'set_price' && v > 100000) || (t.type === 'set_stock' && v > 100000)) throw new Error('قيمة غير مقبولة');
+        const field = t.type === 'set_price' ? 'price' : 'stock';
+        await fs.set('products', pid, { [field]: v });
+        result = `تحدد ${field} = ${v}`;
+      }
+      await fs.set('agent_tasks', t._id, { status: 'done', result, finishedAt: Date.now() });
       report.executed.push({ id: t._id, ok: true });
       await log('ceo', 'execute', 'ok', `نفذنا: ${t.title}`);
     } catch (e) {
@@ -218,9 +232,46 @@ async function runOnce(deps) {
   // 2) فحص صحة الموقع (تطوير)
   const health = await fetchHealth();
 
+  report.siteDown = health.some(h => h.name === 'الموقع' && !h.ok);
+  const isPaused = (id) => !!(cfg.teamPaused || (cfg.paused && cfg.paused[id]));
+  const pname = (p) => String(p.name || p.id).slice(0, 50);
+
+  // 2.5) إصلاحات تلقائية آمنة (كترجع، ما كتمسش الطلبات ولا الزبناء)
+  const fixes = [];
+  for (const p of promos) {
+    if (String(p._id).startsWith('DC_') && p.active === true && Number(p.expiresAt) > 0 && Number(p.expiresAt) < now)
+      fixes.push({ agent: 'security', key: 'fix-promo-' + p._id, title: `وقفنا كود تخفيض سالا: ${String(p._id).slice(3)}`, detail: { promo: p._id, before: { active: true } }, run: () => fs.set('promos', p._id, { active: false, autoDisabledAt: now }) });
+  }
+  for (const p of products) {
+    const id = p.id || p._id;
+    if (typeof p.price === 'string' && /^\s*\d+(\.\d+)?\s*$/.test(p.price))
+      fixes.push({ agent: 'product', key: 'fix-price-type-' + id, title: `صلحنا ثمن مسجل كنص: ${pname(p)}`, detail: { productId: id, before: { price: p.price } }, run: () => fs.set('products', id, { price: Number(p.price) }) });
+    if (typeof p.stock === 'string' && /^\s*\d+\s*$/.test(p.stock))
+      fixes.push({ agent: 'product', key: 'fix-stock-type-' + id, title: `صلحنا مخزون مسجل كنص: ${pname(p)}`, detail: { productId: id, before: { stock: p.stock } }, run: () => fs.set('products', id, { stock: Number(p.stock) }) });
+    else if (hasStock(p) && Number(p.stock) < 0)
+      fixes.push({ agent: 'product', key: 'fix-stock-neg-' + id, title: `صلحنا مخزون سالب: ${pname(p)}`, detail: { productId: id, before: { stock: p.stock } }, run: () => fs.set('products', id, { stock: 0 }) });
+  }
+  report.fixed = 0;
+  for (const f of fixes.slice(0, 20)) {
+    if (isPaused(f.agent) || alreadyKey(f.key)) continue;
+    try {
+      await f.run();
+      await fs.add('agent_tasks', { agent: f.agent, type: 'auto_fix', key: f.key, title: f.title, detail: f.detail, tier: 'auto', status: 'done', createdAt: Date.now(), source: 'agent' });
+      await log(f.agent, 'auto_fix', 'ok', f.title); report.fixed++;
+    } catch (e) { await log(f.agent, 'auto_fix', 'error', `${f.title} — ${e.message || e}`); }
+  }
+
   // 3) الوكلاء يشتغلو
   const found = analyze({ now, products, orders, health });
-  const alreadyKey = (k) => { const t = seenKeys.get(k); return t !== undefined && now - t < DAY; };
+  // ✍️ هدى: وصف منتج مكتوب بالذكاء الاصطناعي (كيتسنى موافقتك، ومن بعد كيتطبق بوحدو)
+  if (aiKey && !isPaused('product')) {
+    const weak = products.filter(p => p.name && String(p.desc || '').trim().length < 25 && !alreadyKey('desc-' + (p.id || p._id))).slice(0, 2);
+    for (const p of weak) {
+      const id = p.id || p._id;
+      const txt = await askAI(`اكتب وصف قصير لمنتج ف متجر إكسسوارات الهاتف ف المغرب. 4 حتى 6 سطور، كل سطر كيبدا بـ "* " وإيموجي مناسب، بالعربية البسيطة. اعتمد غير على اسم المنتج والقسم، وما تخترعش مواصفات تقنية (أرقام، قوة، سعة، ضمان) إلا كانو مكتوبين ف الاسم. رجع الوصف فقط.\nاسم المنتج: ${p.name}\nالقسم: ${p.category || ''}`, aiKey);
+      if (txt && txt.length >= 20) (found.product = found.product || []).push({ type: 'set_desc', key: 'desc-' + id, productId: id, title: `وصف جديد مقترح: ${pname(p)}`, detail: { productId: id, before: p.desc || '', text: txt.slice(0, 1200) } });
+    }
+  }
   const CEO_KEY_SLOT = (new Date(now + HOUR).getUTCHours() < 12 ? 'am' : 'pm') + '-' + new Date(now + HOUR).toISOString().slice(0, 10);
   for (const a of AGENTS) {
     const t0 = Date.now();
@@ -238,13 +289,21 @@ async function runOnce(deps) {
           r.detail = { ...r.detail, summary: txt || 'تقرير بالأرقام (بلا ذكاء اصطناعي حاليا)' };
         }
       }
+      if (a.id === 'ads' && aiKey) {
+        for (const it of items) {
+          if (alreadyKey(it.key) || !it.detail || !it.detail.productId) continue;
+          const p = products.find(x => (x.id || x._id) === it.detail.productId); if (!p) continue;
+          const ad = await askAI(`اكتب نص إعلان إنستغرام قصير (4 سطور) بالدارجة المغربية لمنتج: ${p.name} بثمن ${p.price} درهم. زيد: التوصيل لجميع المدن، الدفع عند الاستلام، الرابط فالبيو. استعمل إيموجي. ما تخترعش مواصفات ولا تخفيضات.`, aiKey);
+          if (ad) it.detail = { ...it.detail, text: ad.slice(0, 800) };
+        }
+      }
       let created = 0;
       for (const it of items) {
         if (alreadyKey(it.key)) continue;
         const kind = it.type;
         const tier = FORBIDDEN_TYPES.includes(kind) ? 'blocked' : APPROVAL_TYPES.includes(kind) ? 'approval' : 'auto';
         const status = tier === 'blocked' ? 'blocked' : tier === 'approval' ? 'awaiting_approval' : 'done';
-        await fs.add('agent_tasks', { agent: a.id, type: kind, key: it.key, title: it.title, detail: it.detail, tier, status, createdAt: Date.now(), source: 'agent' });
+        await fs.add('agent_tasks', { agent: a.id, type: kind, key: it.key, title: it.title, detail: it.detail, tier, status, createdAt: Date.now(), source: 'agent', ...(it.productId ? { productId: it.productId } : {}) });
         created++; report.created++;
       }
       await fs.set('agent_status', a.id, { state: 'active', lastRun: now, lastOk: now, lastDurationMs: Date.now() - t0, lastFindings: items.length, lastCreated: created, lastError: '', updatedAt: now });
