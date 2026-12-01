@@ -2,7 +2,8 @@
 // - الصفحة (HTML): من الإنترنت ديما (باش التحديثات يبانو دغيا)، وإلا ما كانش الإنترنت كنستعملو النسخة المحفوظة
 // - الملفات الثابتة (tw.css?v=..، الإيقونات، Firebase، الخطوط): محفوظين ف التيليفون، كيتحدثو ف الخلفية
 // - Firestore وELVON AI: ما كيتحفظوش أبدا (ديما مباشرة)
-const CACHE = 'elvon-static-v1';
+const CACHE = 'elvon-static-v2';
+// صفحة التسويق ديما من الإنترنت (ماشي من الكاش) باش التحديثات تبان فوراً
 const HTML_TIMEOUT = 4000;
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -24,6 +25,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.pathname.endsWith('/marketing.html')) return;
   if (req.mode === 'navigate' && url.origin === self.location.origin) {
     e.respondWith(networkFirst(req));
     return;
