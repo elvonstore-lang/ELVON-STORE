@@ -64,6 +64,8 @@
   textarea, input, select { font-family:inherit; }
   ::selection { background:var(--cyan); color:#001018; }
   @keyframes tick { to { transform:translateX(-100%); } }
+  #ac-map .ac-svg { display:block; width:100%; height:auto; }
+  @media (max-width:767px) { #ac-map { display:none; } }
   .flow { stroke-dasharray:6 10; animation:flow 1.4s linear infinite; }
   @keyframes flow { to { stroke-dashoffset:-32; } }
   @keyframes hubpulse { 0%,100% { opacity:.55; } 50% { opacity:1; } }
@@ -1392,32 +1394,51 @@ window.renderTicker = () => {
   const items = agLogs.slice(0, 15).map(l => `${(AG_BY[l.agent] || { ar: l.agent }).ar}: ${l.message || l.action || ''}`);
   el.textContent = items.length ? items.join('     •     ') : 'الفريق كيستنى أول دورة… كل النشاط غادي يبان هنا مباشرة';
 };
+const MAP_DEPTS = [
+  { k: 'GRW', ar: 'النمو', c: '#34ffb1', agents: ['marketing', 'ads'] },
+  { k: 'SLS', ar: 'المبيعات', c: '#fbbf24', agents: ['sales'] },
+  { k: 'OPS', ar: 'التشغيل', c: '#3be3ff', agents: ['product', 'developer'] },
+  { k: 'ANL', ar: 'التحليل', c: '#60a5fa', agents: ['data'] },
+  { k: 'CUS', ar: 'العملاء', c: '#a78bfa', agents: ['support', 'ux'] },
+  { k: 'SEC', ar: 'الأمن', c: '#ff3b44', agents: ['security'] },
+];
 window.renderAgentMap = () => {
   const box = $('ac-map'); if (!box) return;
-  const W = 800, H = 380, cx = 400, cy = 190, ys = [45, 117, 190, 263, 335];
-  const activeCount = AG.filter(a => agState(a.id) === 'active').length;
-  let s = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="خريطة الفريق">
-    <defs><radialGradient id="hubg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff1e2d" stop-opacity=".55"/><stop offset="1" stop-color="#ff1e2d" stop-opacity="0"/></radialGradient></defs>
-    <circle cx="${cx}" cy="${cy}" r="120" fill="url(#hubg)"/>
-    <circle cx="${cx}" cy="${cy}" r="58" fill="none" stroke="#ff1e2d" stroke-opacity=".25" stroke-dasharray="2 6"/>`;
-  const place = (a, i, idx, side) => {
-    const st = agState(a.id), on = st === 'active', y = ys[i], col = a.color;
-    const nodeX = side === 'L' ? 20 : 620, edgeX = side === 'L' ? 180 : 620;
-    const d = side === 'L' ? `M${cx - 44} ${cy} C ${cx - 150} ${cy}, ${edgeX + 80} ${y}, ${edgeX} ${y}` : `M${cx + 44} ${cy} C ${cx + 150} ${cy}, ${edgeX - 80} ${y}, ${edgeX} ${y}`;
-    const dead = st === 'paused' || st === 'error';
-    s += `<path d="${d}" fill="none" stroke="${dead ? '#52525b' : col}" stroke-opacity="${on ? .95 : .22}" stroke-width="${on ? 2 : 1}" class="${on ? 'flow' : ''}"/>`;
-    s += `<g transform="translate(${nodeX},${y - 20})"><rect width="160" height="40" rx="11" fill="#07080d" stroke="${dead ? '#52525b' : col}" stroke-opacity="${on ? 1 : .45}"/>
-      <circle cx="${side === 'L' ? 148 : 12}" cy="12" r="4" fill="${on ? '#34ffb1' : st === 'error' ? '#ef4444' : '#52525b'}"/>
-      <text x="80" y="15" text-anchor="middle" font-size="9" fill="${col}" font-family="ui-monospace,Menlo,monospace" font-weight="700">${codeOfAg(a)}</text>
-      <text x="80" y="31" text-anchor="middle" font-size="13" fill="#eef4ff" font-family="Cairo,sans-serif" font-weight="800">${esc(a.ar)} · ${esc(a.role)}</text></g>`;
-  };
-  AG.slice(0, 5).forEach((a, i) => place(a, i, i, 'L'));
-  AG.slice(5).forEach((a, i) => place(a, i, i + 5, 'R'));
-  s += `<g class="hub"><circle cx="${cx}" cy="${cy}" r="44" fill="#0b0f1a" stroke="#ff1e2d" stroke-width="2"/>
-      <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="12" fill="#fff" font-family="ui-monospace,Menlo,monospace" font-weight="800">ELVON AI</text>
-      <text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="10" fill="#3be3ff" font-family="Cairo,sans-serif" font-weight="800">${activeCount}/10 نشط</text></g>`;
-  box.innerHTML = s + '</svg>';
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const W = 1000, H = 660, cx = 120, cy = H / 2, x0 = 430, dw = 180, dh = 50, ax = 770, aw = 210, ah = 50;
+  const active = AG.filter(a => agState(a.id) === 'active').length;
+  let defs = '', body = '', dots = '', n = 0;
+  MAP_DEPTS.forEach((d, di) => {
+    const dy = 60 + di * 108, kids = d.agents.map(id => AG_BY[id]);
+    const anyOn = kids.some(a => agState(a.id) === 'active');
+    body += `<path d="M${cx + 62} ${cy} C ${cx + 190} ${cy}, ${x0 - 90} ${dy}, ${x0} ${dy}" fill="none" stroke="${d.c}" stroke-opacity="${anyOn ? 0.75 : 0.18}" stroke-width="${anyOn ? 2 : 1}" ${anyOn ? 'class="flow"' : ''}/>`;
+    body += `<g transform="translate(${x0},${dy - dh / 2})"><rect width="${dw}" height="${dh}" rx="12" fill="#07080d" stroke="${d.c}" stroke-opacity="0.85"/><text x="${dw / 2}" y="19" text-anchor="middle" font-size="10" fill="${d.c}" font-family="ui-monospace,Menlo,monospace" font-weight="700">${d.k}</text><text x="${dw / 2}" y="39" text-anchor="middle" font-size="15" fill="#fff" font-family="Cairo,sans-serif" font-weight="900">${d.ar}</text></g>`;
+    kids.forEach((a, j) => {
+      const ay = dy + (kids.length === 1 ? 0 : (j === 0 ? -27 : 27));
+      const st = agState(a.id), on = st === 'active', dead = st === 'paused' || st === 'error';
+      const col = dead ? '#52525b' : a.color, pid = 'ap-' + a.id;
+      const path = `M${x0 + dw} ${dy} C ${x0 + dw + 90} ${dy}, ${ax - 60} ${ay}, ${ax} ${ay}`;
+      defs += `<path id="${pid}" d="${path}"/>`;
+      body += `<path d="${path}" fill="none" stroke="${col}" stroke-opacity="${on ? 0.95 : 0.25}" stroke-width="${on ? 2 : 1}" ${on ? 'class="flow"' : ''}/>`;
+      if (on && !reduce) dots += `<circle r="4.5" fill="${col}"><animateMotion dur="${(2 + (n % 4) * 0.35).toFixed(2)}s" repeatCount="indefinite"><mpath href="#${pid}"/></animateMotion></circle>`;
+      const last = agLogs.find(l => l.agent === a.id);
+      const act = last ? String(last.message || last.action || '').slice(0, 34) : 'ما بداش بعد';
+      body += `<g transform="translate(${ax},${ay - ah / 2})"><rect width="${aw}" height="${ah}" rx="11" fill="#07080d" stroke="${col}" stroke-opacity="${on ? 1 : 0.45}"/><circle cx="${aw - 12}" cy="12" r="4" fill="${on ? '#34ffb1' : st === 'error' ? '#ef4444' : '#52525b'}"/><text x="12" y="15" font-size="9" fill="${col}" font-family="ui-monospace,Menlo,monospace" font-weight="700">${codeOfAg(a)}</text><text x="${aw / 2}" y="31" text-anchor="middle" font-size="13" fill="#fff" font-family="Cairo,sans-serif" font-weight="900">${esc(a.ar)} · ${esc(a.role)}</text><text x="${aw / 2}" y="44" text-anchor="middle" font-size="10" fill="#8fa1ba" font-family="Cairo,sans-serif">${esc(act)}</text></g>`;
+      n++;
+    });
+  });
+  const hub = `<circle cx="${cx}" cy="${cy}" r="120" fill="url(#hubG)"/>
+    <circle cx="${cx}" cy="${cy}" r="84" fill="none" stroke="#ff1e2d" stroke-opacity=".35" stroke-dasharray="3 7"/>
+    <circle cx="${cx}" cy="${cy}" r="70" fill="#0b0f1a" stroke="#ffd24a" stroke-width="2"/>
+    <text x="${cx}" y="${cy - 20}" text-anchor="middle" font-size="12" fill="#ffd24a" font-family="ui-monospace,Menlo,monospace" font-weight="800">ELVON AI</text>
+    <text x="${cx}" y="${cy + 1}" text-anchor="middle" font-size="15" fill="#fff" font-family="Cairo,sans-serif" font-weight="900">نور · CEO</text>
+    <text x="${cx}" y="${cy + 19}" text-anchor="middle" font-size="11" fill="#3be3ff" font-family="Cairo,sans-serif" font-weight="800">${active}/10 نشط</text>
+    <text id="ac-clock" x="${cx}" y="${cy + 38}" text-anchor="middle" font-size="10" fill="#8fa1ba" font-family="ui-monospace,Menlo,monospace"></text>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="ac-svg" role="img" aria-label="خريطة الفريق"><defs><radialGradient id="hubG" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd24a" stop-opacity=".45"/><stop offset=".5" stop-color="#ff1e2d" stop-opacity=".18"/><stop offset="1" stop-color="#ff1e2d" stop-opacity="0"/></radialGradient>${defs}</defs>${body}${dots}${hub}</svg>`;
+  renderClock();
 };
+window.renderClock = () => { const el = document.getElementById('ac-clock'); if (el) el.textContent = new Date().toLocaleTimeString('fr-MA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); };
+setInterval(() => { try { renderClock(); } catch (e) {} }, 1000);
 window.renderAcLogs = () => {
   if (!$('ac-logs')) return;
   const f = $('ac-log-filter') ? $('ac-log-filter').value : '';
