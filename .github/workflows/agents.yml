@@ -19,6 +19,7 @@ jobs:
           SECRET: ${{ secrets.AGENTS_CRON_SECRET }}
         run: |
           if [ -z "$SECRET" ]; then echo "AGENTS_CRON_SECRET ماكاينش بعد: الجدولة متوقفة مؤقتا (ماكاينش خطأ)"; exit 0; fi
-          curl -fsS -m 240 -X POST "https://elvon-store.vercel.app/api/agents" -H "Authorization: Bearer $SECRET" -o out.json -w "HTTP %{http_code}\n"
-          cat out.json; echo
+          CODE=$(curl -sS -m 240 -X POST "https://elvon-store.vercel.app/api/agents" -H "Authorization: Bearer $SECRET" -o out.json -w "%{http_code}")
+          echo "HTTP $CODE"; cat out.json; echo
+          if [ "$CODE" = "401" ]; then echo "السر ف GitHub ماشي بحال اللي ف Vercel، ولا Vercel ما دارش Redeploy"; fi
           grep -q '"ok":true' out.json || { echo "فشل التشغيل"; exit 1; }
