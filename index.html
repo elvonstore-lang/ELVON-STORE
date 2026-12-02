@@ -2205,7 +2205,7 @@
         }
         // ===== قاعدة البيانات: الزيارة اللولة كتجيب غير المعلومات الخفيفة (بلا تصاور) ف طلب واحد صغير،
         // المنتجات كيبانو دغيا، ومن بعد التصاور كتوصل بالترتيب ديال الشاشة (اللي باينين اللولين) =====
-        const PRODUCT_FIELDS = ['id', 'name', 'brand', 'category', 'deal', 'price', 'oldPrice', 'stock', 'desc', 'coins', 'coinsEarn', 'hasGallery', 'imagesCount', 'updatedAt'];
+        const PRODUCT_FIELDS = ['id', 'name', 'brand', 'category', 'deal', 'price', 'oldPrice', 'stock', 'desc', 'coins', 'coinsEarn', 'hasGallery', 'imagesCount', 'updatedAt', 'freeShip'];
         let fastCatalogP = null;
         const restBase = () => `https://firestore.googleapis.com/v1/projects/${ELVON_REST.project}/databases/(default)/documents`;
         const restDoc = (doc) => { const o = fsVal({ mapValue: { fields: doc.fields || {} } }); o._docId = doc.name.split('/').pop(); if (!o.id) o.id = o._docId; return o; };
@@ -2935,6 +2935,7 @@
                                 <div class="flex items-baseline gap-1.5 pt-1">
                                     <span class="text-sm sm:text-base font-black text-[#DC0A14]">${p.price} MAD</span>
                                     ${p.oldPrice ? `<span class="text-[11px] text-zinc-500 line-through">${p.oldPrice} MAD</span>` : ''}
+                                    ${p.freeShip ? `<span class="text-[10px] font-black text-emerald-400">🚚 توصيل فابور</span>` : ''}
                                 </div>
                                 ${stockLineHtml(p) ? `<p class="text-[10px] font-black">${stockLineHtml(p)}</p>` : ''}
                                 ${Number(p.coins) > 0 ? `<div class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-[10px] font-black text-amber-300" title="عملات ELVON"><svg class="w-3.5 h-3.5" viewBox="0 0 100 100" aria-hidden="true"><use href="#ECOIN"/></svg><span>ولا بـ ${Math.floor(p.coins)} عملة</span></div>` : ''}
@@ -3041,7 +3042,7 @@
             const city = document.getElementById('wa-modal-city').value || 'طنجة';
             const subtotal = p.price * qty;
             const disc = !waCoinMode && activePromo ? Math.round(subtotal * activePromo.percent / 100) : 0;
-            const shipping = subtotal - disc >= settings.freeShippingThreshold ? 0 : (shippingFeeFor(city));
+            const shipping = p.freeShip || subtotal - disc >= settings.freeShippingThreshold ? 0 : (shippingFeeFor(city));
             const coins = coinsToUse('wa', subtotal);
             const total = subtotal - disc - coins + shipping;
             const previewEl = document.getElementById('wa-modal-prod-total-preview');
@@ -3609,7 +3610,7 @@
             const subtotal = p.price * qty;
             const coinMode = waCoinMode && Number(p.coins) > 0;
             const discount = !coinMode && activePromo ? Math.round(subtotal * activePromo.percent / 100) : 0;
-            const shipping = subtotal - discount >= settings.freeShippingThreshold ? 0 : (shippingFeeFor(city));
+            const shipping = p.freeShip || subtotal - discount >= settings.freeShippingThreshold ? 0 : (shippingFeeFor(city));
             if (coinMode) {
                 if (!currentAccount()) { showToast('دخل لحسابك باش تشري بالعملات'); openWalletModal(); return; }
                 const need = Math.floor(p.coins) * qty;
@@ -4584,7 +4585,7 @@
             const cAddr = (document.getElementById('customer-address')?.value || '').trim();
 
             const subtotal = p.price * currentDetailQty;
-            const shipping = subtotal >= settings.freeShippingThreshold ? 0 : (shippingFeeFor(cCity));
+            const shipping = p.freeShip || subtotal >= settings.freeShippingThreshold ? 0 : (shippingFeeFor(cCity));
             const total = subtotal + shipping;
 
             const msg = [
@@ -4665,7 +4666,8 @@
             const afterDiscount = Math.max(0, subtotal - discount);
             const city = document.getElementById('customer-city')?.value || 'طنجة';
             const baseCityFee = shippingFeeFor(city);
-            const shipping = subtotal === 0 || afterDiscount >= settings.freeShippingThreshold ? 0 : baseCityFee;
+            const allFree = cart.length > 0 && cart.every(it => { const pr = products.find(x => x.id === it.id); return !!(pr && pr.freeShip); });
+            const shipping = subtotal === 0 || allFree || afterDiscount >= settings.freeShippingThreshold ? 0 : baseCityFee;
             const coins = coinsToUse('cart', afterDiscount);
             const total = afterDiscount - coins + shipping;
             return { subtotal, discount, shipping, total, city, coins };
@@ -6003,7 +6005,7 @@
             if (sel && src && !sel.options.length) sel.innerHTML = src.innerHTML;
             const c = etaCity(); if (sel) sel.value = c;
             const p = products.find(x => x.id === currentDetailId);
-            const fee = p && p.price * Math.max(1, currentDetailQty) >= settings.freeShippingThreshold ? 'التوصيل مجاني' : `التوصيل ${shippingFeeFor(c)} MAD`;
+            const fee = p && (p.freeShip || p.price * Math.max(1, currentDetailQty) >= settings.freeShippingThreshold) ? 'التوصيل مجاني 🚚' : `التوصيل ${shippingFeeFor(c)} MAD`;
             out.textContent = `${deliveryEta(c)} • ${fee}`;
         }
         // 2) التوصيل المجاني: شريط كيبين شحال باقي
