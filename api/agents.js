@@ -2,7 +2,7 @@
 // كيتشغل كل 30 دقيقة من GitHub Actions (ملف .github/workflows/agents.yml) بطلب مؤمّن بسر.
 // كل وكيل كيقرا بيانات المتجر الحقيقية من Firestore، كيكتشف مشاكل وفرص، وكيحفظ المهام والسجلات ف قاعدة البيانات.
 // القواعد: عمليات آمنة تلقائيا • عمليات بموافقة المدير • عمليات محظورة (ما كتتنفذ أبدا).
-// المتغيرات المطلوبة ف Vercel: AGENTS_CRON_SECRET, FIREBASE_SERVICE_ACCOUNT_JSON (اختياري: GROQ_API_KEY للتقارير المكتوبة بالذكاء الاصطناعي)
+// المتغيرات المطلوبة ف Vercel: AGENTS_CRON_SECRET, FIREBASE_SERVICE_ACCOUNT_JSON (اختياري: GROQ_API_KEY للتقارير المكتوبة بالذكاء الاصطناعي، META_ADS_TOKEN + META_AD_ACCOUNT_ID لقراءة أرقام الإعلانات)
 const crypto = require('crypto');
 
 const PROJECT = 'elvon-store';
@@ -186,9 +186,52 @@ function analyze(ctx) {
   return findings;
 }
 
+// ===== Meta Ads (قراءة فقط): أرقام الإعلانات الحقيقية من Graph API =====
+// المتغيرات (ف Vercel فقط): META_ADS_TOKEN, META_AD_ACCOUNT_ID — بلا توكن الوكيل كيتجاوز هاد الخطوة بلا ما يكسر شي.
+// هاد الجزء ما كيكتب والو ف حساب الإعلانات (GET فقط) وما كيصرف حتى درهم.
+const META_V = 'v21.0';
+const num = (x) => { const n = Number(x); return Number.isFinite(n) ? n : 0; };
+async function fetchMetaInsights(env = process.env) {
+  const token = env.META_ADS_TOKEN || '', acc = String(env.META_AD_ACCOUNT_ID || '').replace(/^act_/, '');
+  if (!token || !/^\d+$/.test(acc)) return { configured: false };
+  const fields = 'campaign_id,campaign_name,spend,impressions,clicks,ctr,cpc,account_currency,actions';
+  const url = `https://graph.facebook.com/${META_V}/act_${acc}/insights?level=campaign&date_preset=last_7d&limit=50&fields=${fields}`;
+  try {
+    const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15000) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.error) return { configured: true, ok: false, error: String((d.error && d.error.message) || ('HTTP ' + r.status)).replace(token, '***').slice(0, 200) };
+    const campaigns = (d.data || []).map(c => {
+      const act = Array.isArray(c.actions) ? c.actions : [];
+      const pick = (t) => num((act.find(a => a.action_type === t) || {}).value);
+      return { id: String(c.campaign_id), name: String(c.campaign_name || '').slice(0, 60), spend: num(c.spend), impressions: num(c.impressions), clicks: num(c.clicks), ctr: num(c.ctr), cpc: num(c.cpc), results: pick('link_click') || pick('landing_page_view'), messages: pick('onsite_conversion.messaging_conversation_started_7d'), currency: c.account_currency || '' };
+    });
+    return { configured: true, ok: true, campaigns };
+  } catch (e) { return { configured: true, ok: false, error: String(e.message || e).replace(token, '***').slice(0, 200) }; }
+}
+
+// كيحول أرقام Meta لمهام آمنة فقط (report/alert) — بلا أي تغيير ف الحملات
+function analyzeAds(meta, ctx) {
+  const { now, orders } = ctx;
+  if (!meta || !meta.configured) return [];
+  const day = new Date(now + HOUR).toISOString().slice(0, 10);
+  if (!meta.ok) return [{ type: 'alert', key: 'ads-meta-error-' + day, title: 'ما قدرتش نقرا أرقام Meta Ads', detail: { error: meta.error } }];
+  const cs = meta.campaigns || [];
+  const out = [];
+  const spend = cs.reduce((a, c) => a + c.spend, 0), clicks = cs.reduce((a, c) => a + c.clicks, 0), imp = cs.reduce((a, c) => a + c.impressions, 0);
+  const cur = (cs[0] && cs[0].currency) || '';
+  const orders7 = (orders || []).filter(o => o.createdAt && now - Number(o.createdAt) < 7 * DAY && o.status !== CANCEL).length;
+  const costPerOrder = orders7 > 0 && spend > 0 ? +(spend / orders7).toFixed(2) : null;
+  out.push({ type: 'report', key: 'ads-meta-' + day, title: `تقرير الإعلانات (7 أيام): صرفنا ${spend.toFixed(2)} ${cur} • ${clicks} كليك`, detail: { spend: +spend.toFixed(2), currency: cur, clicks, impressions: imp, cpc: clicks ? +(spend / clicks).toFixed(3) : 0, orders7d: orders7, costPerOrder, note: 'الطلبات كلها (مش غير ديال الإعلان)، المؤشر تقريبي', campaigns: cs.slice(0, 10) } });
+  for (const c of cs) {
+    if (c.spend >= 3 && c.clicks < 5) out.push({ type: 'alert', key: `ads-weak-${c.id}-${day}`, title: `إعلان ضعيف: "${c.name}" صرف ${c.spend} ${c.currency} وغير ${c.clicks} كليك`, detail: { campaign: c, advice: 'ممكن تبدل الفيديو/الجمهور أو توقفو (القرار ديالك)' } });
+    else if (c.clicks >= 20 && c.ctr >= 1.5) out.push({ type: 'analysis', key: `ads-win-${c.id}-${day}`, title: `إعلان ناجح: "${c.name}" CTR ${c.ctr.toFixed(2)}% بـ ${c.clicks} كليك`, detail: { campaign: c, advice: 'نفس المحتوى يستاهل ميزانية شوية أكثر' } });
+  }
+  return out;
+}
+
 // ===== الدورة الكاملة (قابلة للاختبار: deps كتعطي الاتصال بالداتا) =====
 async function runOnce(deps) {
-  const { now, fs, sa, aiKey, fetchHealth } = deps;
+  const { now, fs, sa, aiKey, fetchHealth, fetchMeta } = deps;
   const started = Date.now();
   const [products, orders, cfgRows, statusRows, tasks, promos] = await Promise.all([fs.list('products'), fs.list('orders'), fs.list('agent_config'), fs.list('agent_status'), fs.list('agent_tasks'), fs.list('promos').catch(() => [])]);
   const cfg = cfgRows.find(x => x._id === 'main') || {};
@@ -263,6 +306,12 @@ async function runOnce(deps) {
 
   // 3) الوكلاء يشتغلو
   const found = analyze({ now, products, orders, health });
+  // 📣 رضا: أرقام Meta Ads الحقيقية (قراءة فقط، كتتجاوز إلا ما كاين توكن)
+  let meta = null;
+  if (fetchMeta && !isPaused('ads')) { try { meta = await fetchMeta(); } catch (e) { meta = { configured: true, ok: false, error: String(e.message || e).slice(0, 200) }; } }
+  const adsItems = analyzeAds(meta, { now, orders });
+  if (adsItems.length) found.ads = [...(found.ads || []), ...adsItems];
+  report.meta = !meta || !meta.configured ? 'not_configured' : meta.ok ? 'ok' : 'error';
   // ✍️ هدى: وصف منتج مكتوب بالذكاء الاصطناعي (كيتسنى موافقتك، ومن بعد كيتطبق بوحدو)
   if (aiKey && !isPaused('product')) {
     const weak = products.filter(p => p.name && String(p.desc || '').trim().length < 25 && !alreadyKey('desc-' + (p.id || p._id))).slice(0, 2);
@@ -336,7 +385,7 @@ module.exports = async (req, res) => {
   try { sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON || ''); } catch (e) { sa = null; }
   if (!sa || !sa.private_key) return res.status(503).json({ ok: false, error: 'FIREBASE_SERVICE_ACCOUNT_JSON غير مضبوط ف Vercel' });
   try {
-    const report = await runOnce({ now: Date.now(), fs: makeFs(sa), sa, aiKey: process.env.GROQ_API_KEY || '', fetchHealth });
+    const report = await runOnce({ now: Date.now(), fs: makeFs(sa), sa, aiKey: process.env.GROQ_API_KEY || '', fetchHealth, fetchMeta: () => fetchMetaInsights(process.env) });
     return res.status(200).json({ ok: true, ...report });
   } catch (e) {
     return res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 300) });
@@ -344,4 +393,6 @@ module.exports = async (req, res) => {
 };
 module.exports.runOnce = runOnce;
 module.exports.analyze = analyze;
+module.exports.analyzeAds = analyzeAds;
+module.exports.fetchMetaInsights = fetchMetaInsights;
 module.exports.AGENTS = AGENTS;
