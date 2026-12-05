@@ -70,6 +70,36 @@
   @keyframes flow { to { stroke-dashoffset:-32; } }
   @keyframes hubpulse { 0%,100% { opacity:.55; } 50% { opacity:1; } }
   #ac-map .hub { animation:hubpulse 2.6s ease-in-out infinite; transform-origin:center; }
+
+  /* لوحة الفريق: بطاقات الموظفين مجموعة بالأقسام */
+  .dept{border:1px solid color-mix(in srgb,var(--c) 35%,#1f2432);border-radius:1rem;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 7%,transparent),transparent 60%),#0b0d14;padding:.85rem}
+  .dept-h{display:flex;align-items:center;gap:.55rem;margin-bottom:.7rem}
+  .dept-h b{font-size:.95rem;font-weight:900}
+  .dept-h small{font-family:ui-monospace,Menlo,monospace;font-size:.62rem;font-weight:800;letter-spacing:.18em;color:var(--c)}
+  .dept-h span.cnt{margin-inline-start:auto;font-size:.68rem;font-weight:800;color:#8fa1ba}
+  .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.7rem}
+  .agc{position:relative;border:1px solid #1f2432;border-top:3px solid var(--c);border-radius:.9rem;background:#07080d;padding:.85rem;cursor:pointer;display:flex;flex-direction:column;gap:.6rem;transition:transform .15s,border-color .15s}
+  .agc:hover{transform:translateY(-2px);border-color:var(--c)}
+  .agc .pill{font-size:.64rem;font-weight:900;padding:.2rem .55rem;border-radius:999px;border:1px solid;display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
+  .agc .pill i{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .agc .pill.on i{animation:pulse 2s ease-in-out infinite}
+  .agc .last{font-size:.72rem;line-height:1.5;color:#c9d3e3;background:#0d1019;border:1px solid #1a1f2b;border-radius:.6rem;padding:.45rem .55rem;min-height:2.6rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .agc .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;text-align:center}
+  .agc .stats div{background:#0d1019;border-radius:.55rem;padding:.35rem 0}
+  .agc .stats b{display:block;font-size:1rem;font-weight:900}
+  .agc .stats span{font-size:.58rem;color:#8fa1ba;font-weight:700}
+  .agc .bar{height:5px;border-radius:9px;background:#161a25;overflow:hidden}
+  .agc .bar i{display:block;height:100%;background:var(--c);border-radius:9px}
+  .agc .acts{display:flex;gap:.4rem}
+  .agc .acts button{flex:1;font-size:.7rem;font-weight:800;padding:.4rem .3rem;border-radius:.55rem;border:1px solid #242429;background:#000;color:#e4e4e7}
+  .agc .acts button:hover{border-color:var(--c)}
+  .ceo-card{--c:#DC0A14;border:1px solid rgba(220,10,20,.45);border-radius:1rem;background:radial-gradient(80% 120% at 100% 0%,rgba(255,210,74,.10),transparent 60%),#0b0d14;padding:1rem;display:flex;flex-direction:column;gap:.7rem}
+  .ads-card{border:1px solid rgba(251,146,60,.35);border-radius:1rem;background:linear-gradient(180deg,rgba(251,146,60,.07),transparent),#0b0d14;padding:.9rem}
+  .ads-card .m{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.5rem}
+  .ads-card .m div{background:#07080d;border:1px solid #1a1f2b;border-radius:.65rem;padding:.5rem;text-align:center}
+  .ads-card .m b{display:block;font-size:1.05rem;font-weight:900}
+  .ads-card .m span{font-size:.6rem;color:#8fa1ba;font-weight:700}
+  @media (max-width:767px){ #ac-mapwrap{display:none} }
   @media (prefers-reduced-motion: reduce) { .flow, #ac-map .hub, #ac-ticker { animation:none !important; } }
   #c-seg button, .seg { padding:.4rem .8rem; border-radius:999px; border:1px solid var(--line); background:var(--panel); font-size:.75rem; font-weight:800; color:#b7c4d6; }
   #c-seg button.on, .seg.on { background:var(--red); border-color:transparent; color:#fff; }
@@ -275,7 +305,7 @@
           </div>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-6 gap-2" id="ac-kpis"></div>
-        <div class="relative rounded-2xl border border-[#1f2432] bg-[radial-gradient(60%_80%_at_50%_50%,rgba(255,30,45,.10),transparent_70%)] bg-black/50 overflow-hidden"><div id="ac-map"></div></div>
+        <div id="ac-mapwrap" class="relative rounded-2xl border border-[#1f2432] bg-[radial-gradient(60%_80%_at_50%_50%,rgba(255,30,45,.10),transparent_70%)] bg-black/50 overflow-hidden"><div id="ac-map"></div></div>
         <div class="rounded-lg border border-[#1f2432] bg-black/70 overflow-hidden">
           <div class="flex items-center gap-2 px-3 py-1.5 border-b border-[#1f2432] text-[10px] font-black tracking-widest text-cyan-300" style="font-family:ui-monospace,Menlo,monospace"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400" style="box-shadow:0 0 8px #34ffb1"></span>LIVE</div>
           <div class="overflow-hidden whitespace-nowrap py-1.5"><div id="ac-ticker" class="inline-block text-[11px] text-zinc-300" style="padding-left:100%;animation:tick 45s linear infinite"></div></div>
@@ -286,7 +316,7 @@
       <div class="card p-4 space-y-2"><div class="flex justify-between items-center"><p class="font-black text-sm">📰 تقرير المدير التنفيذي</p><span id="ac-report-at" class="text-[10px] text-zinc-500"></span></div><div id="ac-report" class="text-sm leading-relaxed text-zinc-200"><p class="text-xs text-zinc-500">أول تقرير كيجي مع أول تشغيل ديال الفريق.</p></div></div>
 
       <!-- الموظفين -->
-      <div class="space-y-2"><p class="font-black text-sm">👥 الموظفين (10)</p><div id="ac-agents" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-3"></div></div>
+      <div class="space-y-3"><p class="font-black text-sm">👥 الموظفين (10) حسب الأقسام</p><div id="ac-ads"></div><div id="ac-agents" class="space-y-3"></div></div>
 
       <!-- قائمة الموافقة -->
       <div class="card p-4 space-y-3"><div class="flex justify-between items-center"><p class="font-black text-sm">✅ تنتظر موافقتك</p><span id="ac-queue-count" class="text-[11px] font-black text-amber-300"></span></div><div id="ac-queue" class="space-y-2"></div></div>
@@ -1374,15 +1404,7 @@ window.renderAgentCenter = () => {
   const rep = agTasks.filter(t => t.agent === 'ceo' && t.type === 'report').sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0))[0];
   $('ac-report').innerHTML = rep ? `<p class="font-black mb-1">${esc(rep.title || '')}</p><p class="whitespace-pre-line text-[13px]">${esc((rep.detail && rep.detail.summary) || 'تقرير بالأرقام: ' + JSON.stringify(rep.detail || {}))}</p>` : '<p class="text-xs text-zinc-500">أول تقرير كيجي مع أول دورة ديال الفريق.</p>';
   $('ac-report-at').textContent = rep ? agoAg(rep.createdAt) : '';
-  $('ac-agents').innerHTML = AG.map(a => {
-    const st = agState(a.id), [lbl, cls] = AG_STATE_UI[st], s = agStatus[a.id] || {}, ot = openTasksOf(a.id).length;
-    return `<div class="card p-4 space-y-3 cursor-pointer hover:border-cyan-400/40" onclick="openAgent('${a.id}')">
-      <div class="flex items-center gap-3">${avatar(a)}<div class="flex-1 min-w-0"><p class="text-[10px] font-black" style="color:${a.color};font-family:ui-monospace,Menlo,monospace">${codeOfAg(a)}</p><p class="font-black">${esc(a.ar)} <span class="text-[11px] text-zinc-400 font-bold">• ${esc(a.role)}</span></p><p class="text-[10px] text-zinc-500" dir="ltr">${esc(a.en)}</p></div><span class="text-[10px] font-black px-2 py-1 rounded-full border ${cls}">${lbl}</span></div>
-      <p class="text-[11px] text-zinc-400 leading-relaxed">${esc(a.duty)}</p>
-      <div class="flex items-center justify-between text-[11px] font-bold"><span class="text-zinc-400">آخر نشاط: ${agoAg(s.lastOk || s.lastRun)}</span><span class="${ot ? 'text-amber-300' : 'text-zinc-500'}">${ot} مهمة مفتوحة</span></div>
-      <button onclick="event.stopPropagation();toggleAgent('${a.id}')" class="btn bg-black border border-[#242429] text-[11px] w-full">${agPaused(a.id) ? '▶️ شغّل ' + esc(a.ar) : '⏸ أوقف ' + esc(a.ar)}</button>
-    </div>`;
-  }).join('');
+  renderTeamBoard(); renderAdsCard();
   // قائمة الموافقة
   $('ac-queue-count').textContent = awaiting.length ? `${awaiting.length} مهمة` : '';
   $('ac-queue').innerHTML = awaiting.slice(0, 30).map(t => `<div class="rounded-xl border border-amber-400/25 bg-amber-400/5 p-3 space-y-2">
@@ -1396,6 +1418,49 @@ window.renderAgentCenter = () => {
   const lf = $('ac-log-filter'); if (lf && lf.options.length <= 1) lf.innerHTML = '<option value="">كل الموظفين</option>' + AG.map(a => `<option value="${a.id}">${esc(a.ar)}</option>`).join('');
   renderAcLogs();
   renderAgentMap(); renderTicker();
+};
+const agDone = (id) => agTasks.filter(t => t.agent === id && t.status === 'done').length;
+const agFailed = (id) => agTasks.filter(t => t.agent === id && t.status === 'failed').length;
+const agLast = (id) => { const l = agLogs.find(x => x.agent === id); return l ? String(l.message || l.action || '') : ''; };
+function agentCardHtml(a) {
+  const st = agState(a.id), [lbl, cls] = AG_STATE_UI[st], s = agStatus[a.id] || {}, ot = openTasksOf(a.id).length;
+  const d = agDone(a.id), f = agFailed(a.id), rate = d + f ? Math.round(d / (d + f) * 100) : 100;
+  const last = agLast(a.id);
+  return `<div class="agc" style="--c:${a.color}" onclick="openAgent('${a.id}')">
+    <div class="flex items-center gap-3">${avatar(a)}<div class="flex-1 min-w-0"><p class="text-[10px] font-black" style="color:${a.color};font-family:ui-monospace,Menlo,monospace">${codeOfAg(a)}</p><p class="font-black leading-tight">${esc(a.ar)}</p><p class="text-[11px] text-zinc-400 font-bold">${esc(a.role)}</p></div><span class="pill ${st === 'active' ? 'on ' : ''}${cls}"><i></i>${lbl}</span></div>
+    <p class="text-[11px] text-zinc-400 leading-relaxed">${esc(a.duty)}</p>
+    <div class="last"><span class="text-zinc-500">آخر عمل • ${agoAg(s.lastOk || s.lastRun)}:</span> ${last ? esc(last) : 'ما بدا حتى عمل بعد'}</div>
+    <div class="stats"><div><b class="${ot ? 'text-amber-300' : ''}">${ot}</b><span>مفتوحة</span></div><div><b class="text-emerald-300">${d}</b><span>مكتملة</span></div><div><b>${s.lastFindings ?? '—'}</b><span>نقط مفحوصة</span></div></div>
+    <div class="bar" title="نسبة النجاح ${rate}%"><i style="width:${rate}%"></i></div>
+    <div class="acts"><button onclick="event.stopPropagation();openAgent('${a.id}')">🔍 تفاصيل</button><button onclick="event.stopPropagation();giveTask('${a.id}')">➕ مهمة</button><button onclick="event.stopPropagation();toggleAgent('${a.id}')">${agPaused(a.id) ? '▶️ شغّل' : '⏸ أوقف'}</button></div>
+  </div>`;
+}
+window.renderTeamBoard = () => {
+  const box = $('ac-agents'); if (!box) return;
+  const ceo = AG_BY.ceo, rep = agTasks.filter(t => t.agent === 'ceo' && t.type === 'report').sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0))[0];
+  const sum = rep && rep.detail && rep.detail.summary ? String(rep.detail.summary).split('\n').filter(Boolean).slice(0, 3).join(' • ') : '';
+  const awaiting = agTasks.filter(t => t.status === 'awaiting_approval').length;
+  let h = `<div class="ceo-card"><div class="flex items-center gap-3">${avatar(ceo)}<div class="flex-1 min-w-0"><p class="text-[10px] font-black" style="color:#ffd24a;font-family:ui-monospace,Menlo,monospace">${codeOfAg(ceo)} • ELVON AI</p><p class="text-lg font-black">${esc(ceo.ar)} • ${esc(ceo.role)}</p><p class="text-[11px] text-zinc-400">${esc(ceo.duty)}</p></div><span class="pill ${agState('ceo') === 'active' ? 'on ' : ''}${AG_STATE_UI[agState('ceo')][1]}" style="font-size:.64rem;font-weight:900;padding:.2rem .55rem;border-radius:999px;border:1px solid"><i style="display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-inline-end:.3rem"></i>${AG_STATE_UI[agState('ceo')][0]}</span></div>
+    ${sum ? `<p class="text-[12px] leading-relaxed text-zinc-200 bg-black/40 border border-[#1f2432] rounded-lg p-2.5">📰 ${esc(sum.slice(0, 320))}</p>` : ''}
+    <div class="flex flex-wrap gap-2 text-[11px] font-bold"><span class="px-2 py-1 rounded-full border border-amber-400/30 text-amber-300">⏳ ${awaiting} تنتظر موافقتك</span><button class="px-2 py-1 rounded-full border border-[#242429] bg-black" onclick="openAgent('ceo')">🔍 تفاصيل نور</button></div></div>`;
+  h += '<div class="grid gap-3 lg:grid-cols-2">' + MAP_DEPTS.map(d => {
+    const kids = d.agents.map(id => AG_BY[id]), on = kids.filter(a => agState(a.id) === 'active').length;
+    return `<div class="dept" style="--c:${d.c}"><div class="dept-h"><small>${d.k}</small><b>${d.ar}</b><span class="cnt">${on}/${kids.length} نشط</span></div><div class="agrid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${kids.map(agentCardHtml).join('')}</div></div>`;
+  }).join('') + '</div>';
+  box.innerHTML = h;
+};
+window.giveTask = (id) => {
+  const sel = $('ac-m-agent'); if (sel) sel.value = id;
+  const t = $('ac-m-title'); if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => t.focus(), 350); }
+  toast('عطي المهمة لـ ' + AG_BY[id].ar + ' 👇');
+};
+window.renderAdsCard = () => {
+  const box = $('ac-ads'); if (!box) return;
+  const rep = agTasks.filter(t => t.agent === 'ads' && t.type === 'report' && String(t.key || '').startsWith('ads-meta-')).sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0))[0];
+  const cur = rep && rep.detail ? rep.detail : null;
+  if (!cur) { box.innerHTML = `<div class="ads-card"><p class="font-black text-sm">📣 رضا • أرقام الإعلانات (Meta)</p><p class="text-[11px] text-zinc-400 mt-1 leading-relaxed">مازال الربط ديال Meta Ads ما مفعّلش ف الوكيل. دابا كنقراو أرقام الحملة يدويا، والأرقام الحقيقية كتبان هنا غير ملي يتفعل الربط.</p></div>`; return; }
+  const m = (l, v, c) => `<div><b class="${c || ''}">${v}</b><span>${l}</span></div>`;
+  box.innerHTML = `<div class="ads-card space-y-2"><div class="flex justify-between"><p class="font-black text-sm">📣 رضا • أرقام الإعلانات (آخر 7 أيام)</p><span class="text-[10px] text-zinc-500">${agoAg(rep.createdAt)}</span></div><div class="m">${m('الصرف', cur.spend + ' ' + esc(cur.currency || ''), 'text-orange-300')}${m('النقرات', cur.clicks)}${m('الظهور', cur.impressions)}${m('سعر النقرة', cur.cpc)}${m('الطلبات (7 أيام)', cur.orders7d, 'text-emerald-300')}${m('تكلفة الطلب', cur.costPerOrder == null ? '—' : cur.costPerOrder)}</div><p class="text-[10px] text-zinc-500">${esc(cur.note || '')}</p></div>`;
 };
 window.renderTicker = () => {
   const el = $('ac-ticker'); if (!el) return;
@@ -1413,16 +1478,16 @@ const MAP_DEPTS = [
 window.renderAgentMap = () => {
   const box = $('ac-map'); if (!box) return;
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const W = 1000, H = 660, cx = 120, cy = H / 2, x0 = 430, dw = 180, dh = 50, ax = 770, aw = 210, ah = 50;
+  const W = 1000, H = 760, cx = 120, cy = H / 2, x0 = 400, dw = 180, dh = 54, ax = 720, aw = 270, ah = 58;
   const active = AG.filter(a => agState(a.id) === 'active').length;
   let defs = '', body = '', dots = '', n = 0;
   MAP_DEPTS.forEach((d, di) => {
-    const dy = 60 + di * 108, kids = d.agents.map(id => AG_BY[id]);
+    const dy = 62 + di * 127, kids = d.agents.map(id => AG_BY[id]);
     const anyOn = kids.some(a => agState(a.id) === 'active');
     body += `<path d="M${cx + 62} ${cy} C ${cx + 190} ${cy}, ${x0 - 90} ${dy}, ${x0} ${dy}" fill="none" stroke="${d.c}" stroke-opacity="${anyOn ? 0.75 : 0.18}" stroke-width="${anyOn ? 2 : 1}" ${anyOn ? 'class="flow"' : ''}/>`;
     body += `<g transform="translate(${x0},${dy - dh / 2})"><rect width="${dw}" height="${dh}" rx="12" fill="#07080d" stroke="${d.c}" stroke-opacity="0.85"/><text x="${dw / 2}" y="19" text-anchor="middle" font-size="10" fill="${d.c}" font-family="ui-monospace,Menlo,monospace" font-weight="700">${d.k}</text><text x="${dw / 2}" y="39" text-anchor="middle" font-size="15" fill="#fff" font-family="Cairo,sans-serif" font-weight="900">${d.ar}</text></g>`;
     kids.forEach((a, j) => {
-      const ay = dy + (kids.length === 1 ? 0 : (j === 0 ? -27 : 27));
+      const ay = dy + (kids.length === 1 ? 0 : (j === 0 ? -32 : 32));
       const st = agState(a.id), on = st === 'active', dead = st === 'paused' || st === 'error';
       const col = dead ? '#52525b' : a.color, pid = 'ap-' + a.id;
       const path = `M${x0 + dw} ${dy} C ${x0 + dw + 90} ${dy}, ${ax - 60} ${ay}, ${ax} ${ay}`;
@@ -1430,8 +1495,8 @@ window.renderAgentMap = () => {
       body += `<path d="${path}" fill="none" stroke="${col}" stroke-opacity="${on ? 0.95 : 0.25}" stroke-width="${on ? 2 : 1}" ${on ? 'class="flow"' : ''}/>`;
       if (on && !reduce) dots += `<circle r="4.5" fill="${col}"><animateMotion dur="${(2 + (n % 4) * 0.35).toFixed(2)}s" repeatCount="indefinite"><mpath href="#${pid}"/></animateMotion></circle>`;
       const last = agLogs.find(l => l.agent === a.id);
-      const act = last ? String(last.message || last.action || '').slice(0, 34) : 'ما بداش بعد';
-      body += `<g transform="translate(${ax},${ay - ah / 2})"><rect width="${aw}" height="${ah}" rx="11" fill="#07080d" stroke="${col}" stroke-opacity="${on ? 1 : 0.45}"/><circle cx="${aw - 12}" cy="12" r="4" fill="${on ? '#34ffb1' : st === 'error' ? '#ef4444' : '#52525b'}"/><text x="12" y="15" font-size="9" fill="${col}" font-family="ui-monospace,Menlo,monospace" font-weight="700">${codeOfAg(a)}</text><text x="${aw / 2}" y="31" text-anchor="middle" font-size="13" fill="#fff" font-family="Cairo,sans-serif" font-weight="900">${esc(a.ar)} · ${esc(a.role)}</text><text x="${aw / 2}" y="44" text-anchor="middle" font-size="10" fill="#8fa1ba" font-family="Cairo,sans-serif">${esc(act)}</text></g>`;
+      const act = last ? String(last.message || last.action || '').slice(0, 38) : 'ما بداش بعد';
+      body += `<g transform="translate(${ax},${ay - ah / 2})"><rect width="${aw}" height="${ah}" rx="11" fill="#07080d" stroke="${col}" stroke-opacity="${on ? 1 : 0.45}"/><circle cx="${aw - 12}" cy="12" r="4" fill="${on ? '#34ffb1' : st === 'error' ? '#ef4444' : '#52525b'}"/><text x="12" y="15" font-size="9" fill="${col}" font-family="ui-monospace,Menlo,monospace" font-weight="700">${codeOfAg(a)}</text><text x="${aw / 2}" y="35" text-anchor="middle" font-size="15" fill="#fff" font-family="Cairo,sans-serif" font-weight="900">${esc(a.ar)} · ${esc(a.role)}</text><text x="${aw / 2}" y="51" text-anchor="middle" font-size="11" fill="#9fb0c8" font-family="Cairo,sans-serif">${esc(act)}</text></g>`;
       n++;
     });
   });
