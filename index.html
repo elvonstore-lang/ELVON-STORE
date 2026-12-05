@@ -341,6 +341,11 @@
         #detail-buy-btns.stock-out button { opacity: .4; pointer-events: none; }
         @media (max-width: 639px) { body.sticky-on #floating-btns { display: none; } }
         .compat-chip.on { background: #DC0A14; color: #fff; border-color: #DC0A14; }
+        /* فورم الطلب: حقول كبيرة 16px (بلا زوم ف iOS) */
+        #wa-order-modal-form input:not([type=checkbox]), #wa-order-modal-form select, #checkout-form input:not([type=checkbox]), #checkout-form select { font-size:16px !important; min-height:48px; }
+        #wa-modal-summary .row { display:flex; justify-content:space-between; gap:.5rem; align-items:center; }
+        #wa-modal-summary .tot { font-size:1.05rem; white-space:nowrap; font-weight:900; color:#fff; border-top:1px dashed rgba(220,10,20,.5); padding-top:.5rem; margin-top:.25rem; }
+        #wa-modal-summary .tot b { color:#ff4a52; }
         /* موبايل: شريط تنقل سفلي، أزرار أكبر (40px+)، إضافة سريعة للسلة */
         #bottom-nav { display:none; }
         .qadd { width:100%; min-height:40px; border-radius:.75rem; background:#DC0A14; color:#fff; font-size:.8rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:.35rem; transition:transform .12s,background .15s; }
@@ -1157,13 +1162,13 @@
                 <div class="flex-1 min-w-0">
                     <p id="wa-modal-prod-name" class="text-xs sm:text-sm font-black text-white truncate"></p>
                     <p id="wa-modal-prod-unit-price" class="text-xs font-bold text-[#DC0A14] mt-0.5"></p>
-                    <p id="wa-modal-prod-total-preview" class="text-[11px] text-emerald-400 font-bold mt-0.5"></p>
+                    <p id="wa-modal-prod-total-preview" class="hidden text-[11px] text-emerald-400 font-bold mt-0.5"></p>
                 </div>
             </div>
 
             <form id="wa-order-modal-form" onsubmit="submitDirectWhatsappModalOrder(event)" class="space-y-3">
                 <input type="hidden" id="wa-modal-prod-id">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="grid grid-cols-1 gap-2.5">
                     <div>
                         <label class="block text-[11px] font-bold text-zinc-300 mb-1">الاسم الكامل *</label>
                         <input type="text" id="wa-modal-name" required autocomplete="name" placeholder="أدخل اسمك الكامل"
@@ -1176,7 +1181,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="grid grid-cols-2 gap-2.5">
                     <div>
                         <label class="block text-[11px] font-bold text-zinc-300 mb-1">المدينة *</label>
                         <select id="wa-modal-city" onchange="refreshWaModalSummary()" class="w-full bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]"><option value="طنجة">طنجة</option><option value="تطوان">تطوان</option><option value="الدار البيضاء">الدار البيضاء</option><option value="الرباط">الرباط</option><option value="فاس">فاس</option><option value="مراكش">مراكش</option><option value="أكادير">أكادير</option><option value="مكناس">مكناس</option><option value="وجدة">وجدة</option><option value="القنيطرة">القنيطرة</option><option value="سلا">سلا</option><option value="تمارة">تمارة</option><option value="المحمدية">المحمدية</option><option value="الجديدة">الجديدة</option><option value="آسفي">آسفي</option><option value="بني ملال">بني ملال</option><option value="خريبكة">خريبكة</option><option value="الناظور">الناظور</option><option value="تازة">تازة</option><option value="العرائش">العرائش</option><option value="القصر الكبير">القصر الكبير</option><option value="الحسيمة">الحسيمة</option><option value="شفشاون">شفشاون</option><option value="وزان">وزان</option><option value="أصيلة">أصيلة</option><option value="المضيق">المضيق</option><option value="الفنيدق">الفنيدق</option><option value="مرتيل">مرتيل</option><option value="سطات">سطات</option><option value="برشيد">برشيد</option><option value="بن سليمان">بن سليمان</option><option value="الخميسات">الخميسات</option><option value="تيفلت">تيفلت</option><option value="الصويرة">الصويرة</option><option value="ورزازات">ورزازات</option><option value="الرشيدية">الرشيدية</option><option value="ميدلت">ميدلت</option><option value="إفران">إفران</option><option value="خنيفرة">خنيفرة</option><option value="أزرو">أزرو</option><option value="صفرو">صفرو</option><option value="تيزنيت">تيزنيت</option><option value="إنزكان">إنزكان</option><option value="آيت ملول">آيت ملول</option><option value="تارودانت">تارودانت</option><option value="طانطان">طانطان</option><option value="كلميم">كلميم</option><option value="العيون">العيون</option><option value="الداخلة">الداخلة</option><option value="بوجدور">بوجدور</option><option value="السمارة">السمارة</option><option value="الفقيه بن صالح">الفقيه بن صالح</option><option value="قلعة السراغنة">قلعة السراغنة</option><option value="سيدي سليمان">سيدي سليمان</option><option value="سيدي قاسم">سيدي قاسم</option><option value="سيدي بنور">سيدي بنور</option><option value="الوالدية">الوالدية</option><option value="أزيلال">أزيلال</option><option value="بركان">بركان</option><option value="تاوريرت">تاوريرت</option><option value="جرادة">جرادة</option><option value="فجيج">فجيج</option><option value="بوعرفة">بوعرفة</option><option value="زاكورة">زاكورة</option><option value="تنغير">تنغير</option><option value="الدريوش">الدريوش</option><option value="العروي">العروي</option><option value="تاونات">تاونات</option><option value="كلميمة">كلميمة</option><option value="سيدي إفني">سيدي إفني</option><option value="اليوسفية">اليوسفية</option><option value="الحاجب">الحاجب</option><option value="مدينة أخرى">مدينة أخرى</option></select>
@@ -1194,7 +1199,7 @@
                     <input type="text" id="wa-modal-address" required autocomplete="street-address" placeholder="الحي، الشارع، رقم المنزل..."
                            class="w-full bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]">
                 </div>
-                <div class="flex gap-2"><input type="text" id="wa-promo" maxlength="20" autocomplete="off" dir="ltr" placeholder="عندك كود تخفيض؟" class="flex-1 min-w-0 bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-[#DC0A14]"><button type="button" onclick="applyDiscountCode('wa')" class="shrink-0 px-3 rounded-xl bg-elvon-black border border-zinc-600 text-white text-xs font-black">طبق</button></div><p id="wa-promo-msg" class="hidden text-[11px] font-bold"></p>
+                <details class="rounded-xl border border-elvon-border bg-elvon-black/60 px-3 py-2"><summary class="cursor-pointer text-[12px] font-bold text-zinc-300 select-none">➕ خيارات إضافية (كود تخفيض، اللون/النسخة)</summary><div class="space-y-3 pt-3"><div class="flex gap-2"><input type="text" id="wa-promo" maxlength="20" autocomplete="off" dir="ltr" placeholder="عندك كود تخفيض؟" class="flex-1 min-w-0 bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-[#DC0A14]"><button type="button" onclick="applyDiscountCode('wa')" class="shrink-0 px-3 rounded-xl bg-elvon-black border border-zinc-600 text-white text-xs font-black">طبق</button></div><p id="wa-promo-msg" class="hidden text-[11px] font-bold"></p>
                 <label class="flex items-start gap-2 text-[11px] text-zinc-300 font-bold cursor-pointer leading-relaxed"><input type="checkbox" id="wa-modal-optin" class="mt-0.5 w-4 h-4 shrink-0 accent-[#DC0A14]"><span>بغيت توصلني العروض والتخفيضات ديال ELVON ف واتساب (تقدر توقفها ف أي وقت)</span></label>
 
                 <div>
@@ -1202,6 +1207,9 @@
                     <input type="text" id="wa-modal-variant" placeholder="مثال: أسود / 256GB / Type-C"
                            class="w-full bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]">
                 </div>
+
+                </div></details>
+                <div id="wa-modal-summary" class="rounded-2xl border border-[#DC0A14]/40 bg-[#DC0A14]/5 p-3 space-y-1.5 text-[13px] font-bold"></div>
 
                 <button type="submit" data-via="site" id="wa-modal-sitebtn" class="w-full py-3 rounded-xl bg-[#DC0A14] hover:bg-[#B90810] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span id="wa-modal-sitetxt">تأكيد الطلب من الموقع</span>
@@ -2975,6 +2983,29 @@
                 `;
 
         }
+
+        // لوحة المفاتيح: نوع الكيبورد المناسب + زر Enter كينقل للحقل الموالي
+        (function setupFormKeyboards() {
+            const cfg = {
+                'wa-modal-name': { enterkeyhint: 'next', autocapitalize: 'words', autocomplete: 'name' },
+                'wa-modal-phone': { enterkeyhint: 'next', inputmode: 'tel', autocomplete: 'tel', autocapitalize: 'off' },
+                'wa-modal-qty': { enterkeyhint: 'next', inputmode: 'numeric' },
+                'wa-modal-address': { enterkeyhint: 'done', autocapitalize: 'sentences', autocomplete: 'street-address' },
+                'customer-name': { enterkeyhint: 'next', autocapitalize: 'words', autocomplete: 'name' },
+                'customer-phone': { enterkeyhint: 'next', inputmode: 'tel', autocomplete: 'tel', autocapitalize: 'off' },
+                'customer-address': { enterkeyhint: 'done', autocapitalize: 'sentences', autocomplete: 'street-address' }
+            };
+            Object.keys(cfg).forEach(id => { const el = document.getElementById(id); if (el) Object.entries(cfg[id]).forEach(([k, v]) => el.setAttribute(k, v)); });
+            ['wa-order-modal-form', 'checkout-form'].forEach(fid => {
+                const form = document.getElementById(fid); if (!form) return;
+                form.addEventListener('keydown', (e) => {
+                    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.target.type === 'checkbox') return;
+                    const fields = [...form.querySelectorAll('input:not([type=hidden]):not([type=checkbox]), select')].filter(x => x.offsetParent !== null && !x.disabled);
+                    const i = fields.indexOf(e.target);
+                    if (i > -1 && i < fields.length - 1 && e.target.getAttribute('enterkeyhint') === 'next') { e.preventDefault(); fields[i + 1].focus(); }
+                });
+            });
+        })();
         function quickAdd(btn, id) {
             const before = (cart.find(x => x.id === id) || { qty: 0 }).qty;
             addToCart(id, 1, true);
@@ -3085,6 +3116,18 @@
             const shipping = p.freeShip || subtotal - disc >= settings.freeShippingThreshold ? 0 : (shippingFeeFor(city));
             const coins = coinsToUse('wa', subtotal);
             const total = subtotal - disc - coins + shipping;
+            const sumEl = document.getElementById('wa-modal-summary');
+            if (sumEl) {
+                const row = (l, v, c) => `<div class="row"><span class="text-zinc-300">${l}</span><span class="${c || 'text-white'}">${v}</span></div>`;
+                const freeWhy = p.freeShip ? 'على حسابنا 🎁 (مجاني)' : (subtotal - disc >= settings.freeShippingThreshold ? 'على حسابنا 🎁 (طلب فوق ' + settings.freeShippingThreshold + ' MAD)' : 'على حسابنا 🎁 (مجاني)');
+                const shipRow = shipping === 0 ? row('🚚 التوصيل', freeWhy, 'text-emerald-400') : row('🚚 التوصيل (على حساب الزبون)', shipping + ' MAD', 'text-amber-300');
+                if (waCoinMode) {
+                    const need = Math.floor(p.coins) * qty;
+                    sumEl.innerHTML = row('📦 ' + esc(String(p.name).slice(0, 28)) + ' × ' + qty, need + ' عملة') + shipRow + `<div class="row tot"><span>المجموع</span><span><b>${need} عملة</b>${shipping ? ' + ' + shipping + ' MAD عند الاستلام' : ''}</span></div>`;
+                } else {
+                    sumEl.innerHTML = row('📦 ' + esc(String(p.name).slice(0, 28)) + ' × ' + qty, subtotal + ' MAD') + (disc ? row('🎁 تخفيض ' + esc(activePromo.code), '-' + disc + ' MAD', 'text-emerald-400') : '') + (coins ? row('العملات', '-' + coins + ' MAD', 'text-amber-300') : '') + shipRow + `<div class="row tot"><span>المجموع <small class="text-[10px] text-zinc-400 font-bold">(عند الاستلام)</small></span><span><b>${total} MAD</b></span></div>`;
+                }
+            }
             const previewEl = document.getElementById('wa-modal-prod-total-preview');
             if (previewEl && waCoinMode) {
                 const need = Math.floor(p.coins) * qty, have = walletCache ? walletCache.available : 0;
