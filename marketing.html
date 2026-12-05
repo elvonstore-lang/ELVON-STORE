@@ -1682,27 +1682,55 @@ window.genIdeas = async () => {
       <ol class="text-[12px] text-zinc-300 list-decimal pr-5">${i.scenes.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
       <p class="text-[12px] whitespace-pre-line bg-black rounded-lg p-2">${esc(i.caption)}\n${esc(i.hashtags.join(' '))}</p><p class="text-[11px] text-emerald-300">📣 ${esc(i.cta)}</p><p class="text-[10px] text-zinc-500">💡 ${esc(i.why)}</p>
       <button onclick="copyIdea(${k})" class="btn bg-black border border-[#242429] text-[11px]">📋 نسخ الكابشن</button></div>`).join('') +
-    d.stories.map((st, si) => `<div class="card p-3 space-y-2"><p class="font-black text-sm">📲 ستوري: ${esc(st.product)} <span class="text-[11px] text-zinc-400">• ${esc(st.goal)}</span></p>
+    d.stories.map((st, si) => `<div class="card p-3 space-y-2"><div class="flex items-center justify-between gap-2"><p class="font-black text-sm">📲 ستوري: ${esc(st.product)} <span class="text-[11px] text-zinc-400">• ${esc(st.goal)}</span></p><button id="sv-${si}" onclick="storyVideo(${si})" class="btn bg-[#DC0A14] text-[11px] py-1.5 shrink-0">🎞️ فيديو الستوري</button></div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${st.frames.map((f, fi) => `<div class="rounded-xl bg-black p-2 space-y-1 text-[11px]"><p class="font-black text-[12px]">${esc(f.headline)}</p><p class="text-zinc-400">${esc(f.sub)}</p>${f.sticker ? `<p class="text-amber-300">🔖 ${esc(f.sticker)}</p>` : ''}<p class="text-zinc-500">${esc(f.visual)}</p><button onclick="storyPng(${si},${fi})" class="btn bg-[#DC0A14] w-full text-[10px] py-1">🖼️ PNG</button></div>`).join('')}</div></div>`).join('');
 };
 window.copyIdea = (k) => { const i = lastGen.ideas[k]; navigator.clipboard.writeText(i.caption + '\n' + i.hashtags.join(' ')).then(() => toast('تنسخ ✅'), () => toast('ما تنسخش')); };
 const wrapText = (c, t, x, y, w, lh) => { const words = String(t).split(/\s+/); let line = '', yy = y; for (const wd of words) { const tst = line ? line + ' ' + wd : wd; if (c.measureText(tst).width > w && line) { c.fillText(line, x, yy); line = wd; yy += lh; } else line = tst; } c.fillText(line, x, yy); return yy; };
+const findProd = (name) => { const nm = String(name || '').toLowerCase(); return products.find(p => String(p.name).toLowerCase().includes(nm) || nm.includes(String(p.name).toLowerCase().slice(0, 14))) || null; };
+const loadImg = (src) => new Promise((res) => { if (!src) return res(null); const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+// رسم إطار ستوري: t = الثواني داخل الإطار (القيمة الكبيرة = الشكل النهائي)
+function drawStory(c, f, prod, im, t, idx, total) {
+  const W = 1080, H = 1920;
+  const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0b0b0e'); gr.addColorStop(.6, '#15090b'); gr.addColorStop(1, '#2a0509'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+  const pulse = 1 + 0.06 * Math.sin(t * 2.2), rg = c.createRadialGradient(W / 2, 1000, 50, W / 2, 1000, 700 * pulse); rg.addColorStop(0, 'rgba(220,10,20,.38)'); rg.addColorStop(1, 'rgba(220,10,20,0)'); c.fillStyle = rg; c.fillRect(0, 0, W, H);
+  c.direction = 'rtl'; c.textAlign = 'center';
+  // شريط التقدم (مثل ستوري إنستغرام)
+  if (total > 1) { const gap = 12, bw = (W - 80 - gap * (total - 1)) / total; for (let k = 0; k < total; k++) { c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(40 + k * (bw + gap), 60, bw, 8); c.fillStyle = '#fff'; c.fillRect(40 + k * (bw + gap), 60, bw * (k < idx ? 1 : k === idx ? Math.min(1, t / 3) : 0), 8); } }
+  c.globalAlpha = ease(t / .4); c.fillStyle = '#DC0A14'; c.font = '900 54px Cairo, Arial'; c.fillText('ELVON STORE', W / 2, 160);
+  const hy = 330 + (1 - ease((t - .1) / .5)) * 80; c.globalAlpha = ease((t - .1) / .5); c.fillStyle = '#fff'; c.font = '900 92px Cairo, Arial'; const ly = wrapText(c, f.headline, W / 2, hy, 900, 120);
+  if (f.sub) { c.globalAlpha = ease((t - .45) / .5); c.fillStyle = '#d4d4d8'; c.font = '700 48px Cairo, Arial'; wrapText(c, f.sub, W / 2, ly + 100 + (1 - ease((t - .45) / .5)) * 40, 900, 66); }
+  c.globalAlpha = 1;
+  if (im) { const k = ease((t - .3) / .7), z = (0.9 + 0.1 * k) * (1 + 0.025 * Math.min(t, 3)), s = Math.min(760 / im.width, 760 / im.height) * z, w = im.width * s, h = im.height * s, x = (W - w) / 2, y = 1090 - h / 2 + (1 - k) * 120; c.save(); c.globalAlpha = k; c.beginPath(); c.roundRect(x - 20, y - 20, w + 40, h + 40, 60); c.fillStyle = '#fff'; c.fill(); c.clip(); c.drawImage(im, x, y, w, h); c.restore(); }
+  if (prod) { const k = ease((t - 1) / .45), bk = k < 1 ? 1 + .12 * Math.sin(k * Math.PI) : 1; c.save(); c.translate(W / 2, 1620); c.scale(bk * k, bk * k); c.fillStyle = '#DC0A14'; c.beginPath(); c.roundRect(-230, -60, 460, 120, 60); c.fill(); c.fillStyle = '#fff'; c.font = '900 64px Cairo, Arial'; c.fillText(prod.price + ' درهم', 0, 22); c.restore(); }
+  c.globalAlpha = ease((t - 1.5) / .5); c.fillStyle = '#fff'; c.font = '900 52px Cairo, Arial'; c.fillText((f.cta || 'اطلب دابا') + ' • الدفع عند الاستلام', W / 2, 1790 + 8 * Math.sin(t * 4)); c.globalAlpha = 1;
+}
 window.storyPng = async (si, fi) => {
   const st = lastGen.stories[si], f = st.frames[fi]; if (!f) return;
-  const nm = String(st.product || '').toLowerCase();
-  const prod = products.find(p => String(p.name).toLowerCase().includes(nm) || nm.includes(String(p.name).toLowerCase().slice(0, 14))) || null;
-  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
-  const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0b0b0e'); gr.addColorStop(.6, '#15090b'); gr.addColorStop(1, '#2a0509'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
-  const rg = c.createRadialGradient(W / 2, 900, 50, W / 2, 900, 700); rg.addColorStop(0, 'rgba(220,10,20,.35)'); rg.addColorStop(1, 'rgba(220,10,20,0)'); c.fillStyle = rg; c.fillRect(0, 0, W, H);
-  c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#DC0A14'; c.font = '900 54px Cairo, Arial'; c.fillText('ELVON STORE', W / 2, 150);
-  c.fillStyle = '#fff'; c.font = '900 92px Cairo, Arial'; const ly = wrapText(c, f.headline, W / 2, 330, 900, 120);
-  if (f.sub) { c.fillStyle = '#d4d4d8'; c.font = '700 48px Cairo, Arial'; wrapText(c, f.sub, W / 2, ly + 100, 900, 66); }
-  const src = prod && prod.images && prod.images[0];
-  if (src) { await new Promise((res) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const s = Math.min(760 / im.width, 760 / im.height), w = im.width * s, h = im.height * s, x = (W - w) / 2, y = 700; c.save(); c.beginPath(); c.roundRect(x - 20, y - 20, w + 40, h + 40, 60); c.fillStyle = '#fff'; c.fill(); c.clip(); c.drawImage(im, x, y, w, h); c.restore(); res(); }; im.onerror = () => res(); im.src = src; }); }
-  if (prod) { c.fillStyle = '#DC0A14'; c.beginPath(); c.roundRect(W / 2 - 230, 1560, 460, 120, 60); c.fill(); c.fillStyle = '#fff'; c.font = '900 64px Cairo, Arial'; c.fillText(prod.price + ' درهم', W / 2, 1640); }
-  c.fillStyle = '#fff'; c.font = '900 52px Cairo, Arial'; c.fillText((f.cta || 'اطلب دابا') + ' • الدفع عند الاستلام', W / 2, 1790);
+  const prod = findProd(st.product), im = await loadImg(prod && prod.images && prod.images[0]);
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; drawStory(cv.getContext('2d'), f, prod, im, 99, fi, st.frames.length);
   let ok = false; await new Promise(res => cv.toBlob(b => { if (!b) return res(); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `elvon-story-${si + 1}-${fi + 1}.png`; document.body.appendChild(a); a.click(); a.remove(); ok = true; res(); }, 'image/png'));
   toast(ok ? '🖼️ تحمل الستوري' : 'ما قدرتش نصاوب الصورة (صورة المنتج ما مسموحش)');
+};
+// فيديو متحرك للستوري كامل (3 ثواني لكل إطار)، كيتسجل ف المتصفح بلا سيرفر
+window.storyVideo = async (si) => {
+  const st = lastGen.stories[si]; if (!st || !st.frames.length) return;
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return toast('هاد المتصفح ما كيدعمش تسجيل الفيديو، جرب Chrome');
+  const types = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'], mime = types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const btn = document.getElementById('sv-' + si); if (btn) { btn.disabled = true; btn.textContent = '🎞️ كيتسجل...'; }
+  const prod = findProd(st.product), im = await loadImg(prod && prod.images && prod.images[0]);
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const c = cv.getContext('2d');
+  const rec = new MediaRecorder(cv.captureStream(30), { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 6e6 }), chunks = [];
+  rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  const done = new Promise(r => { rec.onstop = r; });
+  const FR = 3, total = st.frames.length, t0 = performance.now(); rec.start(250);
+  await new Promise(res => { const tick = () => { const el = (performance.now() - t0) / 1000, i = Math.min(total - 1, Math.floor(el / FR)); drawStory(c, st.frames[i], prod, im, el - i * FR, i, total); if (el >= total * FR) res(); else requestAnimationFrame(tick); }; tick(); });
+  rec.stop(); await done;
+  const blob = new Blob(chunks, { type: (mime || 'video/webm').split(';')[0] }), ext = blob.type.includes('mp4') ? 'mp4' : 'webm';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `elvon-story-${si + 1}.${ext}`; document.body.appendChild(a); a.click(); a.remove();
+  if (btn) { btn.disabled = false; btn.textContent = '🎞️ فيديو الستوري'; }
+  toast(ext === 'mp4' ? '🎞️ تحمل الفيديو (mp4)' : '🎞️ تحمل الفيديو (webm). إنستغرام كيفضل mp4: حولو ب Canva/CapCut إلا ما قبلوش');
 };
 // ===== الطلبات =====
 const OST = { 'جديد': 'bg-amber-500/15 text-amber-300', 'قيد التجهيز': 'bg-sky-500/15 text-sky-300', 'تم الشحن': 'bg-indigo-500/15 text-indigo-300', 'تم التسليم': 'bg-emerald-500/15 text-emerald-300', 'ملغي': 'bg-red-500/15 text-red-300' };
