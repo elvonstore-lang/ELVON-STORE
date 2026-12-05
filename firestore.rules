@@ -75,6 +75,8 @@ service cloud.firestore {
         && request.resource.data.type == resource.data.type && request.resource.data.status in ['approved', 'rejected', 'awaiting_approval'];
       allow delete: if false;
     }
+    // سجل العمليات: المدير وحده يكتب ويقرا، ما كيتبدلش ولا كيتحذفش
+    match /audit_logs/{id} { allow read: if isAdmin(); allow create: if isAdmin() && request.resource.data.keys().hasOnly(['action','detail','at','by']); allow update, delete: if false; }
     // promos: أكواد العملات (CH_<البصمة>) — الزبون كيقرا غير الكود لي عارف، ما يقدرش يشوف اللائحة
     match /promos/{id}   { allow get: if true; allow list: if isAdmin(); allow write: if isAdmin(); }
     // settings: الإعدادات (main)، الرصيد (wal_...) ونسخة الرقم (phone_...) — اللائحة والكتابة غير للمدير
