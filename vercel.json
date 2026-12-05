@@ -9,6 +9,9 @@
     },
     "api/ads.js": {
       "maxDuration": 30
+    },
+    "api/dev.js": {
+      "maxDuration": 60
     }
   },
   "headers": [
