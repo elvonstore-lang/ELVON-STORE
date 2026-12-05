@@ -2994,6 +2994,7 @@
             try { return await finishOrderInner(newOrder, via, waText); } finally { orderSaving = false; orderInFlight = 0; }
         }
         async function finishOrderInner(newOrder, via, waText) {
+            window.vt && vt('order', newOrder.id);
             if (via !== 'site') {
                 window.open(getWhatsappBaseUrl(waText), '_blank', 'noopener,noreferrer');
                 if (window.ElvonCloud?.ready) window.ElvonCloud.saveItem('orders', newOrder.id, newOrder);
@@ -4468,6 +4469,7 @@
         function addToCart(productId, qty = 1, silent = false) {
             const p = products.find(item => item.id === productId);
             if (!p) return;
+            setTimeout(() => window.vt && vt('cart'), 50);
 
             const existing = cart.find(item => item.id === productId);
             const left = stockLeft(p);
@@ -4631,6 +4633,7 @@
         }
 
         function openProductDetail(productId) {
+            window.vt && vt('view', productId);
             const p = products.find(item => item.id === productId);
             if (!p) return;
             currentDetailQty = 1;
@@ -4763,6 +4766,57 @@
         if ('serviceWorker' in navigator && location.protocol === 'https:') {
             window.addEventListener('load', () => { setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 3000); });
         }
+
+        // ===== تتبع الزيارات والسلة المتروكة (بلا أي معلومة شخصية: بلا اسم، بلا رقم، بلا عنوان) =====
+        // كل زيارة = وثيقة وحدة ف sessions/<id> (مرحلة: زيارة 0، سلة 1، فورم الطلب 2، طلب 3). للإيقاف ف جهازك: زيد #notrack ف الرابط.
+        (function () {
+            try {
+                if (/#notrack/.test(location.hash)) localStorage.setItem('elvon_no_track', '1');
+                if (localStorage.getItem('elvon_no_track') === '1' || navigator.webdriver || navigator.doNotTrack === '1') { window.vt = () => {}; return; }
+            } catch (e) {}
+            let sid = '', st = null, t = null;
+            try { sid = sessionStorage.getItem('elvon_sid') || ''; } catch (e) {}
+            if (!/^[a-f0-9]{24}$/.test(sid)) { sid = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join(''); try { sessionStorage.setItem('elvon_sid', sid); } catch (e) {} }
+            const day = () => new Date().toISOString().slice(0, 10);
+            const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+            const source = () => {
+                const q = new URLSearchParams(location.search), u = (q.get('utm_source') || q.get('src') || '').toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 20);
+                if (u) return u + (q.get('utm_campaign') ? ':' + q.get('utm_campaign').toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 20) : '');
+                if (/[?&]fbclid=/.test(location.search)) return 'facebook';
+                const h = host(document.referrer);
+                if (!h || h === location.hostname) return 'direct';
+                if (/instagram|l\.instagram/.test(h)) return 'instagram'; if (/facebook|fb\.com|m\.me/.test(h)) return 'facebook'; if (/tiktok/.test(h)) return 'tiktok'; if (/google\./.test(h)) return 'google'; if (/whatsapp|wa\.me/.test(h)) return 'whatsapp';
+                return h.slice(0, 30);
+            };
+            const snap = () => { const c = (typeof cart !== 'undefined' ? cart : []).slice(0, 8).map(i => ({ id: String(i.id).slice(0, 60), q: Math.min(50, Math.max(1, Number(i.qty) || 1)) })); return c; };
+            const total = (c) => c.reduce((a, i) => { const p = (typeof products !== 'undefined' ? products : []).find(x => x.id === i.id); return a + (p ? Number(p.price) * i.q : 0); }, 0);
+            function flush() {
+                clearTimeout(t); t = null;
+                if (!window.ElvonCloud || !window.ElvonCloud.ready || !st) return;
+                const c = st.stage >= 3 ? st.cart : snap(); if (st.stage < 3) st.cart = c;
+                window.ElvonCloud.setPath(['sessions', sid], { day: st.day, t0: st.t0, last: Date.now(), src: st.src, dev: st.dev, pv: st.pv, views: st.views, cart: st.cart, total: Math.round(total(st.cart)), stage: st.stage, ord: st.ord || '' });
+            }
+            window.vt = function (kind, arg) {
+                try {
+                    if (!st) st = { day: day(), t0: Date.now(), src: source(), dev: innerWidth < 768 ? 'm' : 'd', pv: 0, views: [], cart: [], stage: 0, ord: '' };
+                    if (kind === 'visit') st.pv++;
+                    else if (kind === 'view' && arg && st.views.length < 12 && !st.views.includes(String(arg))) st.views.push(String(arg).slice(0, 60));
+                    else if (kind === 'cart' && st.stage < 1) st.stage = 1;
+                    else if (kind === 'checkout' && st.stage < 2) st.stage = 2;
+                    else if (kind === 'order') { st.cart = snap().length ? snap() : st.cart; st.stage = 3; st.ord = String(arg || '').slice(0, 30); flush(); return; }
+                    if (kind === 'cart') st.cart = snap();
+                    if (!t) t = setTimeout(flush, 4000);
+                } catch (e) {}
+            };
+            document.addEventListener('focusin', (e) => {
+                const el = e.target && e.target.closest ? e.target.closest('#cart-drawer form, #whatsapp-order-modal form') : null;
+                if (!el) return;
+                if (el.closest('#whatsapp-order-modal') && !snap().length) { const id = (document.getElementById('wa-modal-prod-id') || {}).value; if (id && st) st.cart = [{ id, q: 1 }]; }
+                window.vt('checkout');
+            });
+            window.addEventListener('pagehide', () => { if (t) flush(); });
+            window.addEventListener('load', () => setTimeout(() => window.vt('visit'), 1500));
+        })();
     </script>
     <script src="elvon-ai-boost.js"></script>
 </body>

@@ -77,6 +77,20 @@ service cloud.firestore {
     }
     // سجل العمليات: المدير وحده يكتب ويقرا، ما كيتبدلش ولا كيتحذفش
     match /audit_logs/{id} { allow read: if isAdmin(); allow create: if isAdmin() && request.resource.data.keys().hasOnly(['action','detail','at','by']); allow update, delete: if false; }
+    // sessions: تتبع زيارات مجهول (بلا بيانات شخصية). الزائر كيكتب وثيقة ديالو بس، والمدير وحده يقرا
+    function sessOk(d) {
+      return d.keys().hasOnly(['day','t0','last','src','dev','pv','views','cart','total','stage','ord'])
+        && d.day is string && d.day.size() == 10 && d.t0 is int && d.last is int && d.src is string && d.src.size() <= 60
+        && d.dev in ['m','d'] && d.pv is int && d.pv >= 0 && d.pv <= 500 && d.views is list && d.views.size() <= 12
+        && d.cart is list && d.cart.size() <= 8 && d.total is number && d.total >= 0 && d.total < 100000
+        && d.stage is int && d.stage >= 0 && d.stage <= 3 && d.ord is string && d.ord.size() <= 30;
+    }
+    match /sessions/{sid} {
+      allow read: if isAdmin();
+      allow create: if sid.matches('[a-f0-9]{24}') && sessOk(request.resource.data) && request.resource.data.t0 > request.time.toMillis() - 86400000;
+      allow update: if sid.matches('[a-f0-9]{24}') && sessOk(request.resource.data) && request.resource.data.t0 == resource.data.t0 && request.resource.data.stage >= resource.data.stage;
+      allow delete: if isAdmin();
+    }
     // promos: أكواد العملات (CH_<البصمة>) — الزبون كيقرا غير الكود لي عارف، ما يقدرش يشوف اللائحة
     match /promos/{id}   { allow get: if true; allow list: if isAdmin(); allow write: if isAdmin(); }
     // settings: الإعدادات (main)، الرصيد (wal_...) ونسخة الرقم (phone_...) — اللائحة والكتابة غير للمدير

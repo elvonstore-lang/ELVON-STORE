@@ -159,6 +159,7 @@
     </div>
     <nav class="tabs-bar flex gap-1.5 overflow-x-auto" aria-label="أقسام">
       <button onclick="tab('dashboard')" data-tab="dashboard" class="tab btn border border-[#242429] on shrink-0">📈 لوحة المتجر</button>
+      <button onclick="tab('traffic')" data-tab="traffic" class="tab btn border border-[#242429] shrink-0">👁️ الزيارات</button>
       <button onclick="tab('ads')" data-tab="ads" class="tab btn border border-[#242429] shrink-0">📣 الإعلانات</button>
       <button onclick="tab('dev')" data-tab="dev" class="tab btn border border-[#242429] shrink-0">🛠️ التطوير</button>
       <button onclick="tab('assist')" data-tab="assist" class="tab btn border border-[#242429] shrink-0">💬 المساعد</button>
@@ -199,6 +200,17 @@
         <div class="flex justify-between items-center gap-2"><p class="font-black text-sm">🧠 ELVON AI يحلل المتجر</p><button id="ai-analyze" onclick="aiAnalyze()" class="btn bg-[#DC0A14]">حلل دابا</button></div>
         <div id="ai-analysis" class="space-y-2"><p class="text-xs text-zinc-500">كليكي "حلل دابا" باش ELVON AI يقرا أرقام المتجر ويعطيك توصيات عملية.</p></div>
       </div>
+    </section>
+
+    <!-- الزيارات والسلة المتروكة -->
+    <section id="t-traffic" class="hidden space-y-3">
+      <div class="card p-3 flex flex-wrap items-center gap-2">
+        <p class="font-black flex-1 min-w-[140px]">👁️ الزيارات والسلة المتروكة</p>
+        <select id="tr-range" class="inp w-auto" onchange="renderTraffic()"><option value="1">اليوم</option><option value="7" selected>7 أيام</option><option value="30">30 يوم</option></select>
+        <button onclick="loadTraffic()" class="btn bg-black border border-[#242429]">🔄</button>
+      </div>
+      <p class="text-[11px] text-zinc-500 px-1">تتبع مجهول: بلا اسم ولا رقم ولا عنوان. كيبدا يجمع من ملي كيتنشر هاد التحديث، وما كيحسبش الزيارات القديمة. باش ما تتحسبش الزيارات ديالك، حل الموقع مرة وحدة بـ <span dir="ltr">#notrack</span> ف آخر الرابط.</p>
+      <div id="tr-body" class="space-y-3"><p class="text-xs text-zinc-500">ضغط 🔄.</p></div>
     </section>
 
     <!-- أرقام الإعلانات الحقيقية (Meta) -->
@@ -1486,7 +1498,7 @@ window.askAssist = async () => {
   const q = $('as-q').value.trim(); if (!q) return toast('كتب السؤال');
   const btn = $('as-btn'); btn.disabled = true; btn.textContent = '🧠 كيحلل...';
   $('as-out').innerHTML = '<p class="text-xs text-zinc-400">... كنجمع الأرقام ونسول الفريق</p>';
-  const r = await teamCall({ mode: 'team', dept: $('as-dept').value, topic: q, context: storeContext() + '\n' + radarText() + '\n' + adsText(), memory: '' });
+  const r = await teamCall({ mode: 'team', dept: $('as-dept').value, topic: q, context: storeContext() + '\n' + radarText() + '\n' + adsText() + '\n' + trafficText(), memory: '' });
   btn.disabled = false; btn.textContent = '🧠 سول';
   $('as-out').innerHTML = r && r.messages ? r.messages.map(bubble).join('') : '<p class="text-xs text-red-300">ما جاوبش دابا (الذكاء الاصطناعي واصل للحد أو السيرفر مشغول). عاود من بعد شوية.</p>';
   audit('سؤال للمساعد', q);
@@ -1570,6 +1582,56 @@ window.devDecide = async (n, merge) => {
   if (!d.ok) return toast('⚠️ ' + d.error);
   audit(merge ? 'موافقة تطوير' : 'رفض تطوير', '#' + n); toast(merge ? '✅ تدمج، غادي يبان ف الموقع بعد دقايق' : 'تحذف الاقتراح'); devList();
 };
+
+// ===== الزيارات والسلة المتروكة (من sessions الحقيقية) =====
+let sessions = null, trErr = '';
+window.loadTraffic = async () => {
+  $('tr-body').innerHTML = '<p class="text-xs text-zinc-400">... كنجيب الزيارات</p>';
+  try { const snap = await getDocs(query(collection(db, 'sessions'), orderBy('t0', 'desc'), limit(3000))); sessions = []; snap.forEach(d => sessions.push({ ...d.data(), _id: d.id })); trErr = ''; }
+  catch (e) { sessions = null; trErr = (e && e.code) || 'error'; }
+  renderTraffic();
+};
+function trStats(days) {
+  const from = days === 1 ? new Date().setHours(0, 0, 0, 0) : Date.now() - days * DAY;
+  const S = (sessions || []).filter(x => x.t0 >= from);
+  const real = allOrders.filter(o => !/تجربة/.test(o.customer || '') && (o.createdAt || 0) >= from);
+  const cnt = (f) => S.filter(f).length;
+  const funnel = [['زيارات', S.length], ['شافو منتج', cnt(x => (x.views || []).length)], ['حطو ف السلة', cnt(x => x.stage >= 1)], ['بداو الطلب', cnt(x => x.stage >= 2)], ['طلبو', cnt(x => x.stage >= 3)]];
+  const src = {}; S.forEach(x => { const k = String(x.src || 'direct').split(':')[0]; const e = src[k] || (src[k] = { n: 0, o: 0 }); e.n++; if (x.stage >= 3) e.o++; });
+  const camp = {}; S.forEach(x => { if (String(x.src).includes(':')) { const e = camp[x.src] || (camp[x.src] = { n: 0, o: 0 }); e.n++; if (x.stage >= 3) e.o++; } });
+  const ab = S.filter(x => x.stage >= 1 && x.stage < 3 && (x.cart || []).length && Date.now() - x.last > 30 * 6e4).sort((a, b) => b.last - a.last);
+  const byProd = {}; ab.forEach(x => (x.cart || []).forEach(i => { const e = byProd[i.id] || (byProd[i.id] = { n: 0, q: 0 }); e.n++; e.q += i.q; }));
+  const day = {}; S.forEach(x => { day[x.day] = (day[x.day] || 0) + 1; });
+  return { S, real, funnel, src, camp, ab, byProd, day, mobile: cnt(x => x.dev === 'm'), lost: ab.reduce((a, x) => a + (Number(x.total) || 0), 0), siteOrders: real.filter(o => o.channel === 'الموقع').length };
+}
+window.renderTraffic = () => {
+  const box = $('tr-body');
+  if (trErr) { box.innerHTML = `<div class="card p-4 border-amber-500/40"><p class="font-black text-amber-300">⚠️ ما قدرتش نقرا الزيارات (${esc(trErr)})</p><p class="text-[12px] text-zinc-300 mt-1">خاصك تنشر <b>firestore.rules</b> الجديدة: Firebase Console ← Firestore ← Rules ← الصق المحتوى من الريبو ← Publish.</p></div>`; return; }
+  if (!sessions) return;
+  const d = +$('tr-range').value, T = trStats(d), n = T.S.length;
+  if (!n) { box.innerHTML = '<div class="card p-4"><p class="text-sm font-black">ما كاين حتى زيارة مسجلة ف هاد المدة</p><p class="text-[12px] text-zinc-400 mt-1">التتبع كيبدا ملي كيتنشر الموقع الجديد وكتدخل زوار. جرب تحل الموقع من هاتف آخر (بلا #notrack) وعاود.</p></div>'; return; }
+  const kp = (a, v, sub) => `<div class="card p-3"><p class="text-[10px] text-zinc-400">${a}</p><p class="text-lg font-black">${v}</p>${sub ? `<p class="text-[10px] text-zinc-500">${sub}</p>` : ''}</div>`;
+  const conv = n ? (T.funnel[4][1] / n * 100).toFixed(1) : '0';
+  const mx = Math.max(1, T.funnel[0][1]);
+  const funnel = T.funnel.map(([l, v], i) => { const prev = i ? T.funnel[i - 1][1] : v, drop = i && prev ? Math.round((1 - v / prev) * 100) : 0; return `<div><div class="flex justify-between text-[11px]"><span>${l}</span><span class="font-black">${v}${i ? ` <span class="text-zinc-500">(${drop ? '-' + drop + '%' : '—'})</span>` : ''}</span></div><div class="h-2 rounded-full bg-black overflow-hidden"><div class="h-full rounded-full bg-[#DC0A14]" style="width:${Math.max(2, v / mx * 100)}%"></div></div></div>`; }).join('');
+  const srcRows = Object.entries(T.src).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<div class="flex justify-between text-[12px] rounded-lg bg-black px-2.5 py-1.5"><span class="font-black">${esc(k)}</span><span class="text-zinc-300">${v.n} زيارة • ${v.o} طلب • ${(v.o / v.n * 100).toFixed(1)}%</span></div>`).join('');
+  const campRows = Object.entries(T.camp).sort((a, b) => b[1].n - a[1].n).slice(0, 8).map(([k, v]) => `<div class="flex justify-between text-[12px] rounded-lg bg-black px-2.5 py-1.5"><span dir="ltr">${esc(k)}</span><span class="text-zinc-300">${v.n} زيارة • ${v.o} طلب</span></div>`).join('');
+  const days = Object.keys(T.day).sort(), dmx = Math.max(1, ...Object.values(T.day));
+  const bars = `<div class="flex items-end gap-1 h-24">${days.map(k => `<div class="flex-1 flex flex-col items-center justify-end h-full" title="${k}: ${T.day[k]}"><span class="text-[9px] text-zinc-400">${T.day[k]}</span><div class="w-full rounded-t bg-[#DC0A14]" style="height:${Math.max(4, T.day[k] / dmx * 80)}%"></div><span class="text-[8px] text-zinc-500">${k.slice(8)}</span></div>`).join('')}</div>`;
+  const pname = (id) => (products.find(p => p.id === id) || { name: id }).name;
+  const topAb = Object.entries(T.byProd).sort((a, b) => b[1].n - a[1].n).slice(0, 6).map(([id, v]) => `<div class="flex justify-between text-[12px] rounded-lg bg-black px-2.5 py-1.5"><span class="truncate">${esc(pname(id))}</span><span class="text-zinc-300 shrink-0">${v.n} سلة</span></div>`).join('');
+  const abRows = T.ab.slice(0, 15).map(x => `<div class="rounded-xl bg-black p-2.5 text-[12px] space-y-0.5"><div class="flex justify-between"><span class="font-black">${x.stage >= 2 ? '🟠 بدا الطلب وما كملش' : '🟡 خلا السلة'}</span><span class="text-zinc-400">${ago(x.last)} • ${x.dev === 'm' ? '📱' : '💻'} ${esc(String(x.src).split(':')[0])}</span></div><p class="text-zinc-300">${(x.cart || []).map(i => esc(pname(i.id)) + ' ×' + i.q).join('، ')}</p><p class="text-[#DC0A14] font-black">${mad(x.total)} MAD</p></div>`).join('');
+  const hasCart = T.funnel[2][1], hint = [];
+  if (hasCart && T.funnel[3][1] / hasCart < 0.5) hint.push('أكثر من نص اللي حطو ف السلة ما بداوش الطلب: شوف ثمن التوصيل والثمن الإجمالي وراه واضح ف السلة (فرضية، ماشي مؤكد).');
+  if (T.funnel[3][1] && T.funnel[4][1] / T.funnel[3][1] < 0.6) hint.push('بزاف ديال اللي بداو الطلب ما كملوش: فورم الطلب ولا الثقة (الدفع عند الاستلام) خاصهم يتوضحو (فرضية).');
+  if (T.funnel[1][1] && T.funnel[2][1] / T.funnel[1][1] < 0.1) hint.push('قليل اللي كيحط ف السلة من اللي شاف منتج: الصور والأثمنة والتقييمات ف صفحة المنتج (فرضية).');
+  box.innerHTML = `<div class="grid grid-cols-2 md:grid-cols-4 gap-2">${kp('زيارات', n, T.mobile ? Math.round(T.mobile / n * 100) + '% من الهاتف' : '')}${kp('معدل التحويل', conv + '%', T.funnel[4][1] + ' طلب من الزيارات')}${kp('سلل متروكة', T.ab.length, 'قيمتها ' + mad(T.lost) + ' MAD')}${kp('طلبات الموقع (الفعلية)', T.siteOrders, 'من جدول الطلبات')}</div>
+    <div class="card p-4 space-y-2"><p class="font-black text-sm">🔻 مسار الشراء</p>${funnel}${hint.length ? `<div class="mt-2 space-y-1">${hint.map(h => `<p class="text-[11px] text-amber-300">💡 ${h}</p>`).join('')}</div>` : ''}</div>
+    <div class="card p-4 space-y-2"><p class="font-black text-sm">📅 الزيارات يوميا</p>${bars}</div>
+    <div class="card p-4 space-y-2"><p class="font-black text-sm">🌍 من فين كيجيو الزبناء</p><div class="space-y-1">${srcRows}</div>${campRows ? `<p class="text-[11px] text-zinc-400 pt-1">حملات (utm):</p><div class="space-y-1">${campRows}</div>` : '<p class="text-[10px] text-zinc-500">باش تعرف أي حملة كتجيب الطلبات، زيد ف رابط الإعلان: <span dir="ltr">?utm_source=facebook&utm_campaign=اسم_الحملة</span></p>'}</div>
+    <div class="card p-4 space-y-2"><p class="font-black text-sm">🛒 السلة المتروكة (قبل 30 دقيقة أو أكثر)</p>${topAb ? `<p class="text-[11px] text-zinc-400">المنتجات الأكثر تركا:</p><div class="space-y-1">${topAb}</div>` : ''}<div class="space-y-1.5 pt-1">${abRows || '<p class="text-xs text-zinc-500">ما كاين حتى سلة متروكة ف هاد المدة.</p>'}</div><p class="text-[10px] text-zinc-500">التتبع مجهول، ما كنعرفوش شكون الزبون باش نتواصلو معاه. الفايدة: نعرفو فين كيوقفو وعلاش.</p></div>`;
+};
+const trafficText = () => { if (!sessions || !sessions.length) return ''; const T = trStats(7); return `👁️ تتبع الزيارات (7 أيام): ${T.S.length} زيارة، تحويل ${T.S.length ? (T.funnel[4][1] / T.S.length * 100).toFixed(1) : 0}%، المسار ${T.funnel.map(f => f[0] + ' ' + f[1]).join(' > ')}، سلل متروكة ${T.ab.length} بقيمة ${Math.round(T.lost)} MAD، المصادر: ${Object.entries(T.src).map(([k, v]) => k + ' ' + v.n).join('، ')}`; };
 // ===== الطلبات =====
 const OST = { 'جديد': 'bg-amber-500/15 text-amber-300', 'قيد التجهيز': 'bg-sky-500/15 text-sky-300', 'تم الشحن': 'bg-indigo-500/15 text-indigo-300', 'تم التسليم': 'bg-emerald-500/15 text-emerald-300', 'ملغي': 'bg-red-500/15 text-red-300' };
 let oStatus = '';
@@ -1891,7 +1953,7 @@ window.acManualTask = async () => {
   catch (e) { toast('ما تسجلاتش (الصلاحيات ولا الاتصال)'); }
 };
 
-window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads' && !adsData) loadAds(); if (t === 'dev') { devStatus(); devList(); } if (t === 'sys') { renderInt(); loadAudit(); } };
+window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads' && !adsData) loadAds(); if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'sys') { renderInt(); loadAudit(); } };
 </script>
 </body>
 </html>
