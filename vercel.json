@@ -6,6 +6,9 @@
     },
     "api/agents.js": {
       "maxDuration": 120
+    },
+    "api/ads.js": {
+      "maxDuration": 30
     }
   },
   "headers": [
