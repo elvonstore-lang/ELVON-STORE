@@ -12,6 +12,9 @@
     },
     "api/dev.js": {
       "maxDuration": 60
+    },
+    "api/social.js": {
+      "maxDuration": 60
     }
   },
   "headers": [

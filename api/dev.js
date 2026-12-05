@@ -61,7 +61,7 @@ async function llm(system, user) {
   let err = '';
   for (const model of GROQ_MODELS) {
     try {
-      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model, temperature: 0.2, max_tokens: 3000, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }), signal: AbortSignal.timeout(40000) });
+      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model, temperature: 0.2, max_tokens: Number(process.env.LLM_MAX_TOKENS) || 3500, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }), signal: AbortSignal.timeout(40000) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { err = (d.error && d.error.message) || 'HTTP ' + r.status; continue; }
       return d.choices[0].message.content;
@@ -140,4 +140,4 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: 'action' });
   } catch (e) { return res.status(200).json({ ok: false, error: String(e.message || e).split(process.env.GITHUB_TOKEN).join('***').slice(0, 220) }); }
 };
-Object.assign(module.exports, { validateEdits, windows, bracketDelta });
+Object.assign(module.exports, { validateEdits, windows, bracketDelta, llm, verifyAdmin, parseJson });
