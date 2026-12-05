@@ -159,6 +159,7 @@
     </div>
     <nav class="tabs-bar flex gap-1.5 overflow-x-auto" aria-label="أقسام">
       <button onclick="tab('dashboard')" data-tab="dashboard" class="tab btn border border-[#242429] on shrink-0">📈 لوحة المتجر</button>
+      <button onclick="tab('ads')" data-tab="ads" class="tab btn border border-[#242429] shrink-0">📣 الإعلانات</button>
       <button onclick="tab('assist')" data-tab="assist" class="tab btn border border-[#242429] shrink-0">💬 المساعد</button>
       <button onclick="tab('orders')" data-tab="orders" class="tab btn border border-[#242429] shrink-0">📋 الطلبات</button>
       <button onclick="tab('products')" data-tab="products" class="tab btn border border-[#242429] shrink-0">📦 المنتجات</button>
@@ -197,6 +198,16 @@
         <div class="flex justify-between items-center gap-2"><p class="font-black text-sm">🧠 ELVON AI يحلل المتجر</p><button id="ai-analyze" onclick="aiAnalyze()" class="btn bg-[#DC0A14]">حلل دابا</button></div>
         <div id="ai-analysis" class="space-y-2"><p class="text-xs text-zinc-500">كليكي "حلل دابا" باش ELVON AI يقرا أرقام المتجر ويعطيك توصيات عملية.</p></div>
       </div>
+    </section>
+
+    <!-- أرقام الإعلانات الحقيقية (Meta) -->
+    <section id="t-ads" class="hidden space-y-3">
+      <div class="card p-3 flex flex-wrap items-center gap-2">
+        <p class="font-black flex-1 min-w-[140px]">📣 Meta Ads (Facebook + Instagram)</p>
+        <select id="ad-preset" class="inp w-auto" onchange="loadAds()"><option value="today">اليوم</option><option value="yesterday">البارح</option><option value="last_7d" selected>7 أيام</option><option value="last_14d">14 يوم</option><option value="last_30d">30 يوم</option><option value="this_month">هاد الشهر</option></select>
+        <button onclick="loadAds()" class="btn bg-black border border-[#242429]">🔄</button>
+      </div>
+      <div id="ad-body" class="space-y-3"><p class="text-xs text-zinc-500">ضغط 🔄 باش تجيب الأرقام.</p></div>
     </section>
 
     <!-- المساعد الذكي -->
@@ -1445,7 +1456,7 @@ window.renderInt = () => {
   const lastRun = Math.max(0, ...Object.values(agStatus || {}).map(s => s.lastRun || 0));
   const row = (n, st, cls, txt) => `<div class="rounded-xl bg-black p-3 space-y-1"><div class="flex items-center justify-between"><p class="font-black text-sm">${n}</p><span class="text-[10px] px-2 py-0.5 rounded-full ${cls}">${st}</span></div><p class="text-[11px] text-zinc-400 leading-relaxed">${txt}</p></div>`;
   $('sys-int').innerHTML =
-    row('Meta Ads (Facebook + Instagram)', 'قراءة فقط عبر Adspirer', 'bg-amber-500/20 text-amber-300', 'الأرقام الحقيقية كتقرا من حساب Meta عبر موصل Adspirer (قراءة). الربط المباشر من السيرفر (META_ADS_TOKEN + META_AD_ACCOUNT_ID ف Vercel) جاهز ف api/agents.js ولكن ما تفعلش: خاصو توكن System User. إنشاء/تعديل الحملات من هنا ما مفعلش، وكتدار غير بموافقتك الصريحة.')
+    row('Meta Ads (Facebook + Instagram)', 'قراءة فقط عبر Adspirer', 'bg-amber-500/20 text-amber-300', 'الأرقام الحقيقية كتقرا من حساب Meta عبر موصل Adspirer (قراءة). الربط المباشر من السيرفر (api/ads.js) جاهز ومختبر بدون توكن حقيقي: كيتفعل ملي تحط META_ADS_TOKEN + META_AD_ACCOUNT_ID ف Vercel، وتشوف الأرقام ف تبويب 📣 الإعلانات. إنشاء/تعديل الحملات من هنا ما مفعلش، وكتدار غير بموافقتك الصريحة.')
     + row('Google Ads', 'غير مربوط', 'bg-zinc-700/40 text-zinc-300', 'خاصو Developer Token من Google (موافقة) + OAuth Client + Customer ID. ما كنقدرش نربطو بلا هاد الحاجات، وما غاديش نعرض أرقام قبل ما يتختبر.')
     + row('TikTok Ads', 'غير مربوط', 'bg-zinc-700/40 text-zinc-300', 'خاصو TikTok for Business Developer App + موافقة + OAuth. ما كاينش ربط دابا.')
     + row('فريق ELVON AI (الأتمتة)', lastRun ? 'خدام' : 'ما بدا حتى', lastRun ? 'bg-emerald-500/20 text-emerald-300' : 'bg-zinc-700/40 text-zinc-300', lastRun ? `آخر تشغيل: ${ago(lastRun)}. كل وكيل كيتوقف ويتشغل من تبويب "🤖 فريق ELVON AI".` : 'الوكلاء كيخدمو عبر مهمة مجدولة ف السيرفر. شوف تبويب الفريق.');
@@ -1461,11 +1472,57 @@ window.askAssist = async () => {
   const q = $('as-q').value.trim(); if (!q) return toast('كتب السؤال');
   const btn = $('as-btn'); btn.disabled = true; btn.textContent = '🧠 كيحلل...';
   $('as-out').innerHTML = '<p class="text-xs text-zinc-400">... كنجمع الأرقام ونسول الفريق</p>';
-  const r = await teamCall({ mode: 'team', dept: $('as-dept').value, topic: q, context: storeContext() + '\n' + radarText(), memory: '' });
+  const r = await teamCall({ mode: 'team', dept: $('as-dept').value, topic: q, context: storeContext() + '\n' + radarText() + '\n' + adsText(), memory: '' });
   btn.disabled = false; btn.textContent = '🧠 سول';
   $('as-out').innerHTML = r && r.messages ? r.messages.map(bubble).join('') : '<p class="text-xs text-red-300">ما جاوبش دابا (الذكاء الاصطناعي واصل للحد أو السيرفر مشغول). عاود من بعد شوية.</p>';
   audit('سؤال للمساعد', q);
 };
+
+// ===== الإعلانات: أرقام Meta الحقيقية من السيرفر (api/ads) =====
+let adsData = null;
+const mad = (v) => (Number(v) || 0).toLocaleString('fr-MA', { maximumFractionDigits: 0 });
+const AD_STATUS = { ACTIVE: ['خدامة', 'bg-emerald-500/20 text-emerald-300'], PAUSED: ['موقوفة', 'bg-zinc-700/40 text-zinc-300'], CAMPAIGN_PAUSED: ['موقوفة', 'bg-zinc-700/40 text-zinc-300'] };
+function adVerdict(c) {
+  if (!c.spend) return null;
+  const res = c.purchases || c.messages;
+  if (c.spend >= 30 && !res) return ['🔴 صرفات بلا نتيجة: وقفها ولا بدل الإعلان', 'text-red-300'];
+  if (c.roas !== null && c.roas >= 2) return ['🟢 رابحة (ROAS ' + c.roas + '): تقدر تزيد الميزانية بالتدريج بموافقتك', 'text-emerald-300'];
+  if (c.roas !== null && c.roas < 1) return ['🟠 كتخسر (ROAS ' + c.roas + '): راجع الجمهور والعرض', 'text-amber-300'];
+  if (res) return ['🟡 كتجيب نتائج: تابعها شي أيام قبل ما تقرر', 'text-amber-200'];
+  return null;
+}
+window.loadAds = async () => {
+  const box = $('ad-body'); box.innerHTML = '<p class="text-xs text-zinc-400">... كنجيب الأرقام من Meta</p>';
+  let d;
+  try {
+    const tok = await auth.currentUser.getIdToken();
+    const r = await fetch(AI.replace('/api/ai', '/api/ads'), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ preset: $('ad-preset').value }) });
+    d = await r.json();
+    if (r.status === 401) d = { ok: false, configured: true, error: 'الدخول ما تقبلش، خرج ودخل عاود' };
+  } catch (e) { d = { ok: false, configured: true, error: 'السيرفر ما جاوبش (الإنترنت ولا Vercel)' }; }
+  if (!d.configured) {
+    adsData = null;
+    box.innerHTML = `<div class="card p-4 space-y-2 border-amber-500/40"><p class="font-black text-amber-300">⚠️ الربط ما مفعلش بعد</p><p class="text-[12px] text-zinc-300 leading-relaxed">كينقص ف Vercel: <span dir="ltr" class="font-black">${esc((d.missing || []).join(', '))}</span></p>
+      <ol class="text-[12px] text-zinc-300 leading-relaxed list-decimal pr-5 space-y-1"><li>business.facebook.com ← Business Settings ← Users ← <b>System Users</b> ← Add (Admin).</li><li>Add Assets ← Ad Accounts ← الحساب ديالك ← صلاحية <b>View performance</b> (قراءة فقط).</li><li>Generate New Token ← اختار تطبيق ← فعل <b>ads_read</b> ← انسخ التوكن.</li><li>Vercel ← Settings ← Environment Variables: <span dir="ltr">META_ADS_TOKEN</span> = التوكن، <span dir="ltr">META_AD_ACCOUNT_ID</span> = رقم الحساب (أرقام فقط). Redeploy.</li></ol>
+      <p class="text-[11px] text-zinc-500">التوكن ما كيتحطش ف الصفحة أبدا، كيبقى ف السيرفر. وكيتخدم بالقراءة فقط.</p></div>`;
+    return;
+  }
+  if (!d.ok) { adsData = null; box.innerHTML = `<div class="card p-4 border-red-500/40"><p class="font-black text-red-300">❌ Meta رجعات خطأ</p><p class="text-[12px] text-zinc-300 mt-1" dir="auto">${esc(d.error)}</p><p class="text-[11px] text-zinc-500 mt-1">ما كنعرضو حتى رقم حتى يتصلح الخطأ.</p></div>`; return; }
+  adsData = d;
+  const T = d.totals, cur = d.currency || 'MAD';
+  const kp = (n, v, sub) => `<div class="card p-3"><p class="text-[10px] text-zinc-400">${n}</p><p class="text-lg font-black">${v}</p>${sub ? `<p class="text-[10px] text-zinc-500">${sub}</p>` : ''}</div>`;
+  const cams = d.campaigns.slice().sort((a, b) => b.spend - a.spend);
+  box.innerHTML = `<p class="text-[11px] text-zinc-500">${esc(d.account)} • العملة ${esc(cur)} • تجلب ${ago(d.fetchedAt)}</p>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-2">${kp('المصروف', mad(T.spend) + ' ' + cur)}${kp('مشاهدات', mad(T.impressions))}${kp('نقرات', mad(T.clicks), 'CTR ' + T.ctr + '%')}
+    ${kp('مشتريات (Pixel)', mad(T.purchases), T.purchases ? 'قيمة ' + mad(T.revenue) : 'ما كاين تتبع شراء ف Meta')}${kp('محادثات', mad(T.messages))}
+    ${kp('CPA', T.cpa === null ? '—' : T.cpa + ' ' + cur, T.cpaKind === 'purchase' ? 'للشراء' : T.cpaKind === 'message' ? 'للمحادثة' : 'بلا نتائج')}${kp('ROAS', T.roas === null ? '—' : T.roas + '×', T.roas === null ? 'خاص Pixel بقيمة الشراء' : '')}${kp('الحملات', cams.length)}</div>
+    <div class="space-y-2">${cams.map(c => { const st = AD_STATUS[c.status] || [c.status || '—', 'bg-zinc-700/40 text-zinc-300'], v = adVerdict(c);
+      return `<div class="card p-3 space-y-1.5"><div class="flex items-center justify-between gap-2"><p class="text-sm font-black truncate">${esc(c.name)}</p><span class="text-[10px] px-2 py-0.5 rounded-full shrink-0 ${st[1]}">${esc(st[0])}</span></div>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-center text-[11px]">${[['صرف', mad(c.spend)], ['مشاهدات', mad(c.impressions)], ['نقرات', mad(c.clicks)], ['نتائج', mad(c.purchases || c.messages)], ['CPA', c.cpa === null ? '—' : c.cpa], ['ROAS', c.roas === null ? '—' : c.roas + '×']].map(([n, x]) => `<div class="rounded-lg bg-black py-1"><p class="text-zinc-500 text-[9px]">${n}</p><p class="font-black">${x}</p></div>`).join('')}</div>
+        ${v ? `<p class="text-[11px] font-bold ${v[1]}">${v[0]}</p>` : ''}</div>`; }).join('') || '<p class="text-xs text-zinc-500">ما كاين حتى حملة.</p>'}</div>
+    <p class="text-[11px] text-zinc-500">القراءة فقط: إيقاف أو تعديل أو إنشاء حملة ما كيتدارش من هنا بلا موافقتك الصريحة.</p>`;
+};
+const adsText = () => adsData ? `📣 أرقام Meta Ads الحقيقية (${adsData.preset}): صرف ${adsData.totals.spend} ${adsData.currency}، نقرات ${adsData.totals.clicks}، مشتريات ${adsData.totals.purchases}، محادثات ${adsData.totals.messages}، CPA ${adsData.totals.cpa ?? 'غير متوفر'}، ROAS ${adsData.totals.roas ?? 'غير متوفر'}. الحملات: ` + adsData.campaigns.slice(0, 8).map(c => `${c.name} (صرف ${c.spend}، نتائج ${c.purchases || c.messages}، CPA ${c.cpa ?? '—'})`).join(' | ') : '';
 // ===== الطلبات =====
 const OST = { 'جديد': 'bg-amber-500/15 text-amber-300', 'قيد التجهيز': 'bg-sky-500/15 text-sky-300', 'تم الشحن': 'bg-indigo-500/15 text-indigo-300', 'تم التسليم': 'bg-emerald-500/15 text-emerald-300', 'ملغي': 'bg-red-500/15 text-red-300' };
 let oStatus = '';
@@ -1787,7 +1844,7 @@ window.acManualTask = async () => {
   catch (e) { toast('ما تسجلاتش (الصلاحيات ولا الاتصال)'); }
 };
 
-window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'assist', 'sys', 'orders', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'sys') { renderInt(); loadAudit(); } };
+window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'ads', 'assist', 'sys', 'orders', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads' && !adsData) loadAds(); if (t === 'sys') { renderInt(); loadAudit(); } };
 </script>
 </body>
 </html>
