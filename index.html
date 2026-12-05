@@ -834,10 +834,7 @@
                     <button onclick="switchAdminTab('products')" id="admin-tab-btn-products" class="admin-tab"><i data-lucide="package" class="w-4 h-4"></i><span>المنتجات والمخزون</span><b class="admin-count" id="count-products">0</b></button>
                     <button onclick="switchAdminTab('promos')" id="admin-tab-btn-promos" class="admin-tab"><svg class="w-4 h-4" viewBox="0 0 100 100" aria-hidden="true"><use href="#ECOIN"/></svg><span>أكواد عملات ELVON</span><b class="admin-count" id="count-promos">0</b></button>
                     <button onclick="switchAdminTab('analytics')" id="admin-tab-btn-analytics" class="admin-tab"><i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>التحليلات</span></button>
-                    <button onclick="switchAdminTab('repairs')" id="admin-tab-btn-repairs" class="admin-tab"><i data-lucide="wrench" class="w-4 h-4"></i><span>مواعيد الورشة</span><b class="admin-count" id="count-repairs">0</b></button>
-                    <button onclick="switchAdminTab('knowledge')" id="admin-tab-btn-knowledge" class="admin-tab"><i data-lucide="bot" class="w-4 h-4"></i><span>ذكاء ELVON AI</span></button>
                                         <button onclick="switchAdminTab('reviews')" id="admin-tab-btn-reviews" class="admin-tab"><i data-lucide="star" class="w-4 h-4"></i><span>تقييمات الزبناء</span><b class="admin-count" id="count-reviews">0</b></button>
-                                        <button onclick="switchAdminTab('accounts')" id="admin-tab-btn-accounts" class="admin-tab"><svg class="w-4 h-4" viewBox="0 0 100 100" aria-hidden="true"><use href="#ECOIN"/></svg><span>حسابات العملات</span><b class="admin-count" id="count-accounts">0</b></button>
                                         <button onclick="switchAdminTab('settings')" id="admin-tab-btn-settings" class="admin-tab"><i data-lucide="settings" class="w-4 h-4"></i><span>الإعدادات</span></button>
                 </nav>
 
@@ -2467,11 +2464,25 @@
         // =====================================================================
         // حماية لوحة التحكم
         // =====================================================================
-        function requestAdminAccess() {
+        async function requestAdminAccess() {
             if (adminUnlocked) {
                 switchView('admin');
                 return;
             }
+            // دخول واحد: إلا المدير داخل أصلا ف ELVON Marketing (نفس حساب Firebase) كنفتحو بلا كود
+            try {
+                if (window.ElvonCloud) {
+                    if (!window.ElvonCloud.ready) await window.ElvonCloud.whenReady(8000);
+                    if (window.ElvonCloud.ready && window.ElvonCloud.isAdmin()) {
+                        await onAdminCloudLogin();
+                        adminUnlocked = true;
+                        closeAdminAuthModal();
+                        switchView('admin');
+                        showToast('تم فتح لوحة التحكم (نفس دخول ELVON Marketing)');
+                        return;
+                    }
+                }
+            } catch (e) { /* نرجعو للكود العادي */ }
             const modal = document.getElementById('admin-auth-modal');
             const input = document.getElementById('admin-passcode-input');
             const err = document.getElementById('admin-auth-error');
@@ -4342,6 +4353,18 @@
         // لوحة التحكم: الكوبونات، نقاط الولاء، الحالة، والتحليلات، والأدوات الفنية
         // =====================================================================
         const ADMIN_TAB_TITLES = { overview: 'لوحة القيادة', ordersSite: 'طلبات الموقع', ordersWa: 'طلبات واتساب', orders: 'الطلبات', products: 'المنتجات والمخزون', promos: 'أكواد عملات ELVON', analytics: 'التحليلات', repairs: 'مواعيد الورشة', knowledge: 'ذكاء ELVON AI ومعلومات الشركة', reviews: 'تقييمات الزبناء', accounts: 'حسابات العملات', settings: 'الإعدادات' };
+
+        // رابط مباشر من ELVON Marketing: index.html#admin/orders ...
+        (function adminDeepLink() {
+            const run = async () => {
+                const m = location.hash.match(/^#admin(?:\/([A-Za-z]+))?$/);
+                if (!m) return;
+                await requestAdminAccess();
+                if (adminUnlocked && m[1]) { const t = m[1] === 'orders' ? 'ordersSite' : m[1]; if (ADMIN_TAB_TITLES[t]) switchAdminTab(t); }
+            };
+            window.addEventListener('load', () => setTimeout(run, 400));
+            window.addEventListener('hashchange', run);
+        })();
         let adminOrderFilter = 'site';
         const orderChannel = (o) => (o && o.channel === 'الموقع') ? 'site' : 'wa';
         function switchAdminTab(tab) {

@@ -166,6 +166,7 @@
       <button onclick="tab('thanks')" data-tab="thanks" class="tab btn border border-[#242429]">🙏 الشكر <span id="thanks-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
       <button onclick="tab('history')" data-tab="history" class="tab btn border border-[#242429]">📊 الحملات</button>
       <button onclick="tab('customers')" data-tab="customers" class="tab btn border border-[#242429] shrink-0">👥 الزبناء</button>
+      <button onclick="tab('admin')" data-tab="admin" class="tab btn border border-[#242429] shrink-0">🛠️ الإدارة</button>
       <button onclick="tab('settings')" data-tab="settings" class="tab btn border border-[#242429] shrink-0">⚙️ معطيات الشركة</button>
     </nav>
 
@@ -291,6 +292,21 @@
         <div id="cost-list" class="space-y-1.5 max-h-[60vh] overflow-y-auto"></div>
         <button onclick="saveCfg()" class="btn bg-[#DC0A14]">💾 حفظ الأثمنة</button>
       </div>
+    </section>
+
+    <!-- الإدارة: كلشي من بلاصة وحدة -->
+    <section id="t-admin" class="hidden space-y-4">
+      <div class="card p-4 space-y-1"><p class="font-black">🛠️ إدارة المتجر</p>
+        <p class="text-[11px] text-zinc-400 leading-relaxed">من هنا كتدخل لأدوات المتجر الحقيقية بنفس الدخول ديالك (بلا كود تاني). كل رابط كيتفتح ف تبويب جديد، وكتبقى هاد الصفحة مفتوحة.</p></div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <a class="card p-4 flex items-center gap-3 hover:border-[#DC0A14]" target="_blank" rel="noopener" href="index.html#admin/ordersSite"><span class="text-2xl">🌐</span><div><p class="font-black text-sm">طلبات الموقع</p><p class="text-[11px] text-zinc-400">شوف وبدل حالة الطلب (تم التسليم، ملغي...)، المخزون كيتعدل بوحدو</p></div></a>
+        <a class="card p-4 flex items-center gap-3 hover:border-[#DC0A14]" target="_blank" rel="noopener" href="index.html#admin/ordersWa"><span class="text-2xl">💬</span><div><p class="font-black text-sm">طلبات واتساب</p><p class="text-[11px] text-zinc-400">الطلبات اللي جاو من واتساب</p></div></a>
+        <a class="card p-4 flex items-center gap-3 hover:border-[#DC0A14]" target="_blank" rel="noopener" href="index.html#admin/products"><span class="text-2xl">📦</span><div><p class="font-black text-sm">المنتجات والمخزون</p><p class="text-[11px] text-zinc-400">زيد/عدل/حيد منتج، الصور، الأثمنة، فحص الأخطاء</p></div></a>
+        <a class="card p-4 flex items-center gap-3 hover:border-[#DC0A14]" target="_blank" rel="noopener" href="index.html#admin/promos"><span class="text-2xl">🪙</span><div><p class="font-black text-sm">أكواد عملات ELVON</p><p class="text-[11px] text-zinc-400">صاوب وتحكم ف الأكواد</p></div></a>
+        <a class="card p-4 flex items-center gap-3 hover:border-[#DC0A14]" target="_blank" rel="noopener" href="index.html#admin/reviews"><span class="text-2xl">⭐</span><div><p class="font-black text-sm">تقييمات الزبناء</p><p class="text-[11px] text-zinc-400">قبول وحذف التقييمات</p></div></a>
+        <a class="card p-4 flex items-center gap-3 hover:border-[#DC0A14]" target="_blank" rel="noopener" href="index.html#admin/settings"><span class="text-2xl">⚙️</span><div><p class="font-black text-sm">إعدادات المتجر</p><p class="text-[11px] text-zinc-400">ثمن التوصيل، التوصيل المجاني، واتساب</p></div></a>
+      </div>
+      <p class="text-[11px] text-zinc-500">ملاحظة: لوحة الإدارة القديمة بقات كتخدم بنفس الأدوات. غادي ننقلو الطلبات والمنتجات لهنا بالتدريج باش تولي كلشي ف شاشة وحدة.</p>
     </section>
 
     <!-- شركة ELVON AI -->
@@ -1555,7 +1571,7 @@ window.acManualTask = async () => {
   catch (e) { toast('ما تسجلاتش (الصلاحيات ولا الاتصال)'); }
 };
 
-window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); };
+window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); };
 </script>
 </body>
 </html>
