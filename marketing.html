@@ -160,6 +160,7 @@
     <nav class="tabs-bar flex gap-1.5 overflow-x-auto" aria-label="أقسام">
       <button onclick="tab('dashboard')" data-tab="dashboard" class="tab btn border border-[#242429] on shrink-0">📈 لوحة المتجر</button>
       <button onclick="tab('ads')" data-tab="ads" class="tab btn border border-[#242429] shrink-0">📣 الإعلانات</button>
+      <button onclick="tab('dev')" data-tab="dev" class="tab btn border border-[#242429] shrink-0">🛠️ التطوير</button>
       <button onclick="tab('assist')" data-tab="assist" class="tab btn border border-[#242429] shrink-0">💬 المساعد</button>
       <button onclick="tab('orders')" data-tab="orders" class="tab btn border border-[#242429] shrink-0">📋 الطلبات</button>
       <button onclick="tab('products')" data-tab="products" class="tab btn border border-[#242429] shrink-0">📦 المنتجات</button>
@@ -208,6 +209,20 @@
         <button onclick="loadAds()" class="btn bg-black border border-[#242429]">🔄</button>
       </div>
       <div id="ad-body" class="space-y-3"><p class="text-xs text-zinc-500">ضغط 🔄 باش تجيب الأرقام.</p></div>
+    </section>
+
+    <!-- تطوير الموقع بالذكاء الاصطناعي: اقتراح فقط، والموافقة ديالك -->
+    <section id="t-dev" class="hidden space-y-3">
+      <div class="card p-4 space-y-3">
+        <p class="font-black">🛠️ وكيل التطوير</p>
+        <p class="text-[11px] text-zinc-400 leading-relaxed">وصف التعديل لي بغيتي. الوكيل كيقترحو ك Pull Request ف GitHub (ما كيلمس الموقع). كتشوف الفرق وكتوافق ولا كترفض. مسموح غير الملفات ديال الواجهة، والأمان والقواعد والمدفوعات ما كيلمسهم.</p>
+        <div id="dv-status" class="text-[11px]"></div>
+        <select id="dv-file" class="inp"><option value="index.html">المتجر (index.html)</option><option value="marketing.html">ELVON Marketing (marketing.html)</option><option value="mk-admin.js">عمليات الإدارة (mk-admin.js)</option></select>
+        <textarea id="dv-q" rows="3" class="inp" placeholder="مثلا: بدل نص الزر 'زيد للسلة' إلى 'أضف للسلة'، ولا: كبر الصورة ف بطاقة المنتج"></textarea>
+        <button id="dv-btn" onclick="devPropose()" class="btn bg-[#DC0A14] w-full">🤖 اقترح التعديل</button>
+      </div>
+      <div class="flex items-center justify-between"><p class="font-black text-sm">📬 اقتراحات كتسنى موافقتك</p><button onclick="devList()" class="btn bg-black border border-[#242429] text-[11px]">🔄</button></div>
+      <div id="dv-list" class="space-y-3"></div>
     </section>
 
     <!-- المساعد الذكي -->
@@ -1522,6 +1537,39 @@ window.loadAds = async () => {
     <p class="text-[11px] text-zinc-500">القراءة فقط: إيقاف أو تعديل أو إنشاء حملة ما كيتدارش من هنا بلا موافقتك الصريحة.</p>`;
 };
 const adsText = () => adsData ? `📣 أرقام Meta Ads الحقيقية (${adsData.preset}): صرف ${adsData.totals.spend} ${adsData.currency}، نقرات ${adsData.totals.clicks}، مشتريات ${adsData.totals.purchases}، محادثات ${adsData.totals.messages}، CPA ${adsData.totals.cpa ?? 'غير متوفر'}، ROAS ${adsData.totals.roas ?? 'غير متوفر'}. الحملات: ` + adsData.campaigns.slice(0, 8).map(c => `${c.name} (صرف ${c.spend}، نتائج ${c.purchases || c.messages}، CPA ${c.cpa ?? '—'})`).join(' | ') : '';
+
+// ===== التطوير: اقتراحات PR بموافقتك (api/dev) =====
+const DEV = AI.replace('/api/ai', '/api/dev');
+async function devCall(body) {
+  try { const tok = await auth.currentUser.getIdToken(); const r = await fetch(DEV, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(body) }); if (r.status === 401) return { ok: false, error: 'الدخول ما تقبلش، خرج ودخل عاود' }; return await r.json(); }
+  catch (e) { return { ok: false, error: 'السيرفر ما جاوبش' }; }
+}
+window.devStatus = async () => {
+  const d = await devCall({ action: 'status' });
+  $('dv-status').innerHTML = d.configured ? '<span class="text-emerald-300 font-black">✅ الربط جاهز</span>' : `<span class="text-amber-300 font-black">⚠️ ما مفعلش:</span> <span dir="ltr">${esc((d.missing || []).join(', ') || d.error || '')}</span><br><span class="text-zinc-400">ف Vercel ← Environment Variables: GITHUB_TOKEN = توكن GitHub (Fine-grained، غير هاد الريبو، صلاحيات Contents و Pull requests = Read and write)، و GROQ_API_KEY (نفس ديال ELVON AI). من بعد Redeploy.</span>`;
+};
+window.devPropose = async () => {
+  const q = $('dv-q').value.trim(); if (q.length < 8) return toast('وصف الطلب قصير');
+  const b = $('dv-btn'); b.disabled = true; b.textContent = '🤖 كيقرا الكود ويقترح... (حتى 40 ثانية)';
+  const d = await devCall({ action: 'propose', request: q, file: $('dv-file').value });
+  b.disabled = false; b.textContent = '🤖 اقترح التعديل';
+  if (!d.ok) return toast('⚠️ ' + (d.error || 'وقع مشكل'));
+  audit('اقتراح تطوير', d.title); toast('✅ تقترح التعديل، شوفو ووافق'); $('dv-q').value = ''; devList();
+};
+window.devList = async () => {
+  $('dv-list').innerHTML = '<p class="text-xs text-zinc-400">...</p>';
+  const d = await devCall({ action: 'list' });
+  if (!d.ok) { $('dv-list').innerHTML = `<p class="text-xs text-zinc-500">${esc(d.error || '')}</p>`; return; }
+  $('dv-list').innerHTML = d.prs.map(p => `<div class="card p-3 space-y-2"><p class="font-black text-sm">${esc(p.title)}</p><p class="text-[11px] text-zinc-400 whitespace-pre-line">${esc(p.body)}</p>
+    ${p.files.map(f => `<details class="rounded-lg bg-black"><summary class="px-2.5 py-1.5 text-[11px] cursor-pointer" dir="ltr">${esc(f.name)} <span class="text-emerald-400">+${f.add}</span> <span class="text-red-400">-${f.del}</span></summary><pre dir="ltr" class="text-[10px] p-2 overflow-x-auto whitespace-pre-wrap">${esc(f.patch).replace(/^(\+.*)$/gm, '<span style="color:#34d399">$1</span>').replace(/^(-.*)$/gm, '<span style="color:#f87171">$1</span>')}</pre></details>`).join('')}
+    <div class="flex gap-2"><button onclick="devDecide(${p.number}, true)" class="btn bg-emerald-600 flex-1">✅ وافق وانشر</button><button onclick="devDecide(${p.number}, false)" class="btn bg-black border border-red-500/40 text-red-300">❌ رفض</button><a target="_blank" rel="noopener" href="${esc(p.url)}" class="btn bg-black border border-[#242429]">GitHub</a></div></div>`).join('') || '<p class="text-xs text-zinc-500">ما كاين حتى اقتراح.</p>';
+};
+window.devDecide = async (n, merge) => {
+  if (merge && !confirm('توافق؟ التعديل غادي يتنشر ف الموقع من بعد دقيقتين.')) return;
+  const d = await devCall({ action: merge ? 'merge' : 'close', number: n });
+  if (!d.ok) return toast('⚠️ ' + d.error);
+  audit(merge ? 'موافقة تطوير' : 'رفض تطوير', '#' + n); toast(merge ? '✅ تدمج، غادي يبان ف الموقع بعد دقايق' : 'تحذف الاقتراح'); devList();
+};
 // ===== الطلبات =====
 const OST = { 'جديد': 'bg-amber-500/15 text-amber-300', 'قيد التجهيز': 'bg-sky-500/15 text-sky-300', 'تم الشحن': 'bg-indigo-500/15 text-indigo-300', 'تم التسليم': 'bg-emerald-500/15 text-emerald-300', 'ملغي': 'bg-red-500/15 text-red-300' };
 let oStatus = '';
@@ -1843,7 +1891,7 @@ window.acManualTask = async () => {
   catch (e) { toast('ما تسجلاتش (الصلاحيات ولا الاتصال)'); }
 };
 
-window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'ads', 'assist', 'sys', 'orders', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads' && !adsData) loadAds(); if (t === 'sys') { renderInt(); loadAudit(); } };
+window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads' && !adsData) loadAds(); if (t === 'dev') { devStatus(); devList(); } if (t === 'sys') { renderInt(); loadAudit(); } };
 </script>
 </body>
 </html>
