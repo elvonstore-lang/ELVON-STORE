@@ -159,6 +159,7 @@
     </div>
     <nav class="tabs-bar flex gap-1.5 overflow-x-auto" aria-label="أقسام">
       <button onclick="tab('dashboard')" data-tab="dashboard" class="tab btn border border-[#242429] on shrink-0">📈 لوحة المتجر</button>
+      <button onclick="tab('orders')" data-tab="orders" class="tab btn border border-[#242429] shrink-0">📋 الطلبات</button>
       <button onclick="tab('products')" data-tab="products" class="tab btn border border-[#242429] shrink-0">📦 المنتجات</button>
       <button onclick="tab('campaign')" data-tab="campaign" class="tab btn border border-[#242429] shrink-0">📣 حملة جديدة</button>
       <button onclick="tab('confirm')" data-tab="confirm" class="tab btn border border-[#242429] shrink-0">✅ التأكيد <span id="confirm-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
@@ -166,7 +167,7 @@
       <button onclick="tab('thanks')" data-tab="thanks" class="tab btn border border-[#242429]">🙏 الشكر <span id="thanks-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
       <button onclick="tab('history')" data-tab="history" class="tab btn border border-[#242429]">📊 الحملات</button>
       <button onclick="tab('customers')" data-tab="customers" class="tab btn border border-[#242429] shrink-0">👥 الزبناء</button>
-      <button onclick="tab('admin')" data-tab="admin" class="tab btn border border-[#242429] shrink-0">🛠️ الإدارة</button>
+      <button onclick="tab('admin')" data-tab="admin" class="tab btn border border-[#242429] shrink-0">🏪 المتجر</button>
       <button onclick="tab('settings')" data-tab="settings" class="tab btn border border-[#242429] shrink-0">⚙️ معطيات الشركة</button>
     </nav>
 
@@ -196,12 +197,26 @@
       </div>
     </section>
 
+    <!-- الطلبات -->
+    <section id="t-orders" class="hidden space-y-3">
+      <div class="card p-3 space-y-2">
+        <div class="flex flex-wrap gap-2 items-center">
+          <input id="o-search" class="inp flex-1 min-w-[160px]" placeholder="قلب: سمية، رقم، مدينة..." oninput="renderOrders()">
+          <select id="o-chan" class="inp w-auto" onchange="renderOrders()"><option value="">الموقع + واتساب</option><option value="site">الموقع</option><option value="wa">واتساب</option></select>
+        </div>
+        <div id="o-chips" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+      </div>
+      <div id="o-list" class="grid lg:grid-cols-2 gap-3"></div>
+      <button id="o-more" onclick="oLimit+=40;renderOrders()" class="btn bg-black border border-[#242429] w-full hidden">عرض المزيد</button>
+    </section>
+
     <!-- المنتجات والمخزون -->
     <section id="t-products" class="hidden space-y-3">
       <div class="card p-4 flex flex-wrap gap-2 items-center">
         <input id="p-search" class="inp flex-1 min-w-[180px]" placeholder="قلب على منتج..." oninput="renderProducts()">
         <select id="p-cat" class="inp w-auto" onchange="renderProducts()"><option value="">كاع الأقسام</option></select>
         <select id="p-sort" class="inp w-auto" onchange="renderProducts()"><option value="sold">الأكثر مبيعاً</option><option value="stock">الأقل مخزون</option><option value="price">الثمن</option><option value="name">الاسم</option></select>
+        <button onclick="editProduct()" class="btn bg-[#DC0A14]">➕ منتج جديد</button>
         <button onclick="exportProducts()" class="btn bg-black border border-[#242429]">⬇️ CSV</button>
       </div>
       <p id="p-count" class="text-[11px] text-zinc-400"></p>
@@ -294,19 +309,33 @@
       </div>
     </section>
 
-    <!-- الإدارة: كلشي من بلاصة وحدة -->
+    <!-- المتجر: إعدادات، أكواد العملات، التقييمات -->
     <section id="t-admin" class="hidden space-y-4">
-      <div class="card p-4 space-y-1"><p class="font-black">🛠️ إدارة المتجر</p>
-        <p class="text-[11px] text-zinc-400 leading-relaxed">من هنا كتدخل لأدوات المتجر الحقيقية بنفس الدخول ديالك (بلا كود تاني). كل رابط كيتفتح ف تبويب جديد، وكتبقى هاد الصفحة مفتوحة.</p></div>
-      <div class="grid sm:grid-cols-2 gap-3">
-        <a class="card p-4 flex items-center gap-3 hover:border-[#DC0A14]" target="_blank" rel="noopener" href="index.html#admin/ordersSite"><span class="text-2xl">🌐</span><div><p class="font-black text-sm">طلبات الموقع</p><p class="text-[11px] text-zinc-400">شوف وبدل حالة الطلب (تم التسليم، ملغي...)، المخزون كيتعدل بوحدو</p></div></a>
-        <a class="card p-4 flex items-center gap-3 hover:border-[#DC0A14]" target="_blank" rel="noopener" href="index.html#admin/ordersWa"><span class="text-2xl">💬</span><div><p class="font-black text-sm">طلبات واتساب</p><p class="text-[11px] text-zinc-400">الطلبات اللي جاو من واتساب</p></div></a>
-        <a class="card p-4 flex items-center gap-3 hover:border-[#DC0A14]" target="_blank" rel="noopener" href="index.html#admin/products"><span class="text-2xl">📦</span><div><p class="font-black text-sm">المنتجات والمخزون</p><p class="text-[11px] text-zinc-400">زيد/عدل/حيد منتج، الصور، الأثمنة، فحص الأخطاء</p></div></a>
-        <a class="card p-4 flex items-center gap-3 hover:border-[#DC0A14]" target="_blank" rel="noopener" href="index.html#admin/promos"><span class="text-2xl">🪙</span><div><p class="font-black text-sm">أكواد عملات ELVON</p><p class="text-[11px] text-zinc-400">صاوب وتحكم ف الأكواد</p></div></a>
-        <a class="card p-4 flex items-center gap-3 hover:border-[#DC0A14]" target="_blank" rel="noopener" href="index.html#admin/reviews"><span class="text-2xl">⭐</span><div><p class="font-black text-sm">تقييمات الزبناء</p><p class="text-[11px] text-zinc-400">قبول وحذف التقييمات</p></div></a>
-        <a class="card p-4 flex items-center gap-3 hover:border-[#DC0A14]" target="_blank" rel="noopener" href="index.html#admin/settings"><span class="text-2xl">⚙️</span><div><p class="font-black text-sm">إعدادات المتجر</p><p class="text-[11px] text-zinc-400">ثمن التوصيل، التوصيل المجاني، واتساب</p></div></a>
+      <div class="card p-4 space-y-3">
+        <p class="font-black">⚙️ إعدادات المتجر</p>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="text-[10px] font-bold text-zinc-400 col-span-2">رقم واتساب ديال المتجر (212...)<input id="st-wa" dir="ltr" inputmode="numeric" class="inp mt-1" placeholder="2126XXXXXXXX"></label>
+          <label class="text-[10px] font-bold text-zinc-400">التوصيل ف طنجة (MAD)<input id="st-ship" type="number" min="0" inputmode="numeric" class="inp mt-1"></label>
+          <label class="text-[10px] font-bold text-zinc-400">التوصيل لباقي المدن (MAD)<input id="st-other" type="number" min="0" inputmode="numeric" class="inp mt-1"></label>
+          <label class="text-[10px] font-bold text-zinc-400 col-span-2">التوصيل فابور من (MAD، 0 = ما كاينش)<input id="st-free" type="number" min="0" inputmode="numeric" class="inp mt-1"></label>
+        </div>
+        <button onclick="saveStore()" class="btn bg-emerald-600 w-full">💾 سجل الإعدادات</button>
       </div>
-      <p class="text-[11px] text-zinc-500">ملاحظة: لوحة الإدارة القديمة بقات كتخدم بنفس الأدوات. غادي ننقلو الطلبات والمنتجات لهنا بالتدريج باش تولي كلشي ف شاشة وحدة.</p>
+      <div class="card p-4 space-y-3">
+        <p class="font-black">🪙 أكواد عملات ELVON</p>
+        <p class="text-[11px] text-zinc-400">كود كتعطيه للزبون، كيدخلو ف الموقع وكياخد العملات. الكود كيتخبا مشفر.</p>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="cc-code" dir="ltr" class="inp uppercase" placeholder="ELVON28X" maxlength="24">
+          <input id="cc-coins" type="number" min="1" inputmode="numeric" class="inp" placeholder="عدد العملات">
+          <input id="cc-max" type="number" min="0" inputmode="numeric" class="inp" placeholder="أقصى استعمال (0=بلا حد)">
+        </div>
+        <button onclick="addCode()" class="btn bg-[#DC0A14] w-full">➕ زيد الكود</button>
+        <div id="cc-list" class="space-y-2"></div>
+      </div>
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between"><p class="font-black">⭐ تقييمات الزبناء</p><button onclick="loadRevs()" class="btn bg-black border border-[#242429] text-[11px]">🔄 حمل</button></div>
+        <div id="rv-list" class="space-y-2"><p class="text-xs text-zinc-500">ضغط "حمل" باش تشوف التقييمات.</p></div>
+      </div>
     </section>
 
     <!-- شركة ELVON AI -->
@@ -429,13 +458,36 @@
   </div>
 </main>
 
+<div id="pm" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-black/80" onclick="if(event.target===this)closeProduct()">
+  <div class="card w-full max-w-lg max-h-[92vh] overflow-y-auto p-4 space-y-3">
+    <div class="flex items-center justify-between"><p id="pm-title" class="font-black">منتج</p><button onclick="closeProduct()" class="btn bg-black border border-[#242429]">✕</button></div>
+    <input type="hidden" id="pm-id">
+    <input id="pm-name" class="inp" placeholder="سمية المنتج">
+    <div class="grid grid-cols-2 gap-2">
+      <input id="pm-brand" class="inp" placeholder="الماركة (Apple...)">
+      <select id="pm-cat" class="inp"></select>
+      <input id="pm-price" type="number" min="0" step="0.5" inputmode="decimal" class="inp" placeholder="الثمن MAD">
+      <input id="pm-old" type="number" min="0" step="0.5" inputmode="decimal" class="inp" placeholder="الثمن القديم (اختياري)">
+      <input id="pm-stock" type="number" min="0" inputmode="numeric" class="inp" placeholder="المخزون">
+      <select id="pm-deal" class="inp"><option value="none">عادي</option><option value="lightning">عرض برق ⚡</option><option value="clearance">تصفية 🔥</option></select>
+      <input id="pm-coins" type="number" min="0" inputmode="numeric" class="inp" placeholder="ثمن بالعملات (0=لا)">
+      <input id="pm-earn" type="number" min="0" inputmode="numeric" class="inp" placeholder="عملات كيربح الزبون">
+    </div>
+    <textarea id="pm-desc" rows="3" class="inp" placeholder="الوصف والمواصفات"></textarea>
+    <label class="flex items-center gap-2 text-[12px] font-black text-emerald-300"><input type="checkbox" id="pm-free" class="w-4 h-4 accent-emerald-500"> 🚚 التوصيل فابور لهاد المنتج</label>
+    <div><p class="text-[11px] text-zinc-400 mb-1">الصور (حتى 5، الأولى هي الرئيسية)</p><div id="pm-imgs" class="flex flex-wrap gap-2"></div>
+      <label class="btn bg-black border border-[#242429] mt-2 inline-block cursor-pointer">📷 زيد صورة<input type="file" accept="image/*" multiple class="hidden" onchange="pickImgs(this)"></label></div>
+    <button id="pm-save" onclick="submitProduct()" class="btn bg-emerald-600 w-full">💾 سجل المنتج</button>
+  </div>
+</div>
+
 <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-[#131316] border border-[#DC0A14] text-xs font-black"></div>
 
 <script type="module">
 const FB = 'https://www.gstatic.com/firebasejs/11.6.1/';
 const { initializeApp } = await import(FB + 'firebase-app.js');
 const { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } = await import(FB + 'firebase-auth.js');
-const { getFirestore, collection, getDocs, getDoc, doc, setDoc, addDoc, onSnapshot, query, orderBy, limit } = await import(FB + 'firebase-firestore.js');
+const { getFirestore, collection, getDocs, getDoc, doc, setDoc, addDoc, deleteDoc, onSnapshot, query, orderBy, limit } = await import(FB + 'firebase-firestore.js');
 const app = initializeApp({ apiKey: 'AIzaSyDcDjOPHkKFTQ2mc-GDWllqo7QfzjzAV64', authDomain: 'elvon-store.firebaseapp.com', projectId: 'elvon-store', storageBucket: 'elvon-store.firebasestorage.app', messagingSenderId: '78681211845', appId: '1:78681211845:web:3be30581fcd2db8d1141ac' });
 const ADMIN = 'elvonstore1@gmail.com', SITE = 'https://elvonstore-lang.github.io/ELVON-STORE/', AI = 'https://elvon-store.vercel.app/api/ai';
 const auth = getAuth(app), db = getFirestore(app);
@@ -446,6 +498,12 @@ const okPhone = (n) => /^[5-7]\d{8}$/.test(n);
 const toast = (t) => { const e = $('toast'); e.textContent = t; e.classList.remove('hidden'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.add('hidden'), 3200); };
 const CAT = { chargers: 'شواحن وكابلات', audio: 'سماعات', protection: 'كفرات وحماية', watches: 'ساعات', powerbanks: 'باور بانك', holders: 'حوامل وستاندات', car: 'إكسسوارات السيارات' };
 let products = [], customers = [], picked = [], drafts = [], campaigns = [], allOrders = [], currentCampaign = null, meetings = [], cfg = { costs: {} }, reviewsSum = null, shop = {};
+const compress = (src, max, q) => new Promise(res => { const im = new Image(); im.onload = () => { const r = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * r)); c.height = Math.max(1, Math.round(im.height * r)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', q)); }; im.onerror = () => res(src); im.src = src; });
+const admin = (await import('./mk-admin.js?v=1')).createAdmin({
+  db, F: { doc, getDoc, setDoc, getDocs, deleteDoc, collection }, getProducts: () => products, notify: toast, compress,
+  onChange: () => { try { renderProducts(); renderDashboard(); renderNotifs(); renderOrders(); renderConfirm(); } catch (e) {} }
+});
+window.admin = admin;
 const DAY = 864e5;
 const fmtDate = (t) => { const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1}`; };
 
@@ -480,6 +538,7 @@ async function load() {
   await loadExtra();
   processOrders(await getDocs(collection(db, 'orders')), false);
   await loadReviews();
+  startStock().catch(() => {});
   renderSuggest(); renderTeam(); runRadar(false);
   // الطلبات مباشرة: أي طلب جديد ولا تبديل كيبان ف اللحظة
   if (!ordersUnsub && typeof onSnapshot === 'function') {
@@ -965,11 +1024,10 @@ const itemsTxt = (o) => (o.items || []).map(i => `- ${i.name} ×${i.qty || 1}`).
 function confirmMsg(o) { return `سلام ${o.customer || ''} 👋\nمعاك ELVON STORE. توصلنا بالطلب ديالك رقم ${o.id || o._id}:\n${itemsTxt(o)}\nالمجموع: ${o.total} درهم (كتخلص ملي يوصلك)\nالعنوان: ${o.city || ''}، ${o.address || ''}\n🚚 كيوصلك ${etaText(o.city)} إن شاء الله\n\nواش نأكدو ليك الطلب؟ جاوبنا بـ "نعم" ✅`; }
 function shipMsg(o) { return `سلام ${o.customer || ''} 👋\nالطلب ديالك رقم ${o.id || o._id} خرج مع التوصيل 🚚 وغادي يوصلك ${etaText(o.city)}.\nوجد ${o.total} درهم عافاك، والموزع غادي يعيط ليك قبل ما يوصل.\nشكرا على الثقة ف ELVON STORE ❤️`; }
 async function setStatus(o, patch) {
-  Object.assign(o, patch);
-  await setDoc(doc(db, 'orders', o._id), patch, { merge: true });
-  const n = normPhone(o.phone);
-  if (patch.status && n.length === 9) { try { await setDoc(doc(db, 'track', await sha('elvon|' + n), 'orders', o._id), { status: patch.status, updatedAt: Date.now() }, { merge: true }); } catch (e) {} }
-  if (patch.status && o.uid) { try { await setDoc(doc(db, 'track', 'w_' + o.uid, 'orders', o._id), { status: patch.status, updatedAt: Date.now() }, { merge: true }); } catch (e) {} }
+  const { status, ...rest } = patch;
+  if (status) return admin.updateOrderStatus(o, status, rest); // مخزون + عملات + تتبع الزبون
+  Object.assign(o, rest);
+  await setDoc(doc(db, 'orders', o._id), rest, { merge: true });
 }
 window.renderConfirm = () => {
   const k = kpis(), tests = $('show-tests').checked;
@@ -986,7 +1044,7 @@ window.renderConfirm = () => {
         ${prep ? `<button onclick="shipOrder('${o._id}')" class="btn bg-sky-600 text-[11px] py-1.5">🚚 خرج مع الموزع</button>` : `<button onclick="waOrder('${o._id}', ${ship ? 1 : 0})" class="btn bg-[#25D366] text-black text-[11px] py-1.5">${ship ? '💬 صيفط التذكير' : '💬 تأكيد ف واتساب'}</button>`}
         ${ship || prep ? '' : `<button onclick="confirmOrder('${o._id}')" class="btn bg-emerald-600 text-[11px] py-1.5">✅ تأكد</button>
         <button onclick="noAnswer('${o._id}')" class="btn bg-black border border-[#242429] text-[11px] py-1.5">🔁 ما جاوبش</button>
-        <a href="${SITE}#k=" onclick="toast('للإلغاء: حل لوحة التحكم (الرابط السري) وبدل الحالة ل ملغي باش ترجع الكمية للمخزون');return false" class="btn bg-black border border-red-500/40 text-red-300 text-[11px] py-1.5">🛑 إلغاء</a>`}
+        <button onclick="cancelOrder('${o._id}')" class="btn bg-black border border-red-500/40 text-red-300 text-[11px] py-1.5">🛑 إلغاء</button>`}
       </div></div>`; };
   $('confirm-list').innerHTML = waiting.map(o => card(o, false)).join('') || '<p class="text-xs text-emerald-400 text-center py-4">✅ ما كاين حتى طلب كيتسنى التأكيد</p>';
   const prep = allOrders.filter(o => o.status === 'قيد التجهيز' && (tests || !isTest(o))).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
@@ -1321,16 +1379,102 @@ window.renderProducts = () => {
       <div><p class="text-sm font-black truncate">${esc(x.name)}</p><p class="text-[10px] text-zinc-400">${esc(CAT[x.category] || x.category || '')} • بعنا ${SOLD[x.id] || 0}</p></div>
       <div class="grid grid-cols-2 gap-2"><label class="text-[10px] font-bold text-zinc-400">الثمن (MAD)<input type="number" min="0" value="${Number(x.price) || 0}" class="inp mt-1" onchange="saveProduct('${x.id}', { price: Number(this.value) || 0 })"></label><label class="text-[10px] font-bold text-zinc-400">المخزون<input type="number" min="0" value="${st === null ? '' : st}" placeholder="ما متتبعش" class="inp mt-1" onchange="saveProduct('${x.id}', { stock: this.value === '' ? null : Math.max(0, Number(this.value)) })"></label></div>
       <label class="flex items-center gap-2 text-[11px] font-black text-emerald-300"><input type="checkbox" ${x.freeShip ? 'checked' : ''} onchange="saveProduct('${x.id}', { freeShip: this.checked })" class="w-4 h-4 accent-emerald-500"> 🚚 التوصيل فابور لهاد المنتج</label>${badge}
+      <div class="flex gap-2 pt-1"><button onclick="editProduct('${x.id}')" class="btn bg-black border border-[#242429] text-[11px] py-1.5 flex-1">✏️ تعديل كامل</button><button onclick="delProduct('${x.id}')" class="btn bg-black border border-red-500/40 text-red-300 text-[11px] py-1.5">🗑️</button></div>
     </div></div>`;
   }).join('') || '<p class="text-xs text-zinc-500 col-span-full">ما لقيت حتى منتج.</p>';
 };
-window.saveProduct = async (id, patch) => {
-  try {
-    await setDoc(doc(db, 'products', id), patch, { merge: true });
-    const x = products.find(y => y.id === id); if (x) Object.assign(x, patch);
-    toast('تسجل ✅'); renderProducts(); renderDashboard(); renderNotifs();
-  } catch (e) { toast('ما تسجلش، عاود من بعد شوية'); renderProducts(); }
+window.saveProduct = async (id, patch) => { // تعديل سريع (ثمن، مخزون، توصيل فابور)
+  const ok = await admin.patchProduct(id, patch);
+  toast(ok ? 'تسجل ✅' : 'ما تسجلش، عاود من بعد شوية'); renderProducts();
 };
+// ===== نواة الإدارة (مخزون، عملات، تتبع) =====
+let stockUnsub = null;
+async function startStock() {
+  await admin.loadStock(); await admin.foldStock();
+  if (stockUnsub) return;
+  try { stockUnsub = onSnapshot(collection(db, 'track', 'stock', 'orders'), (snap) => { const l = []; snap.forEach(d => l.push({ ...d.data(), _docId: d.id })); admin.setReservations(l); admin.foldStock(); }, () => {}); } catch (e) {}
+}
+// ===== الطلبات =====
+const OST = { 'جديد': 'bg-amber-500/15 text-amber-300', 'قيد التجهيز': 'bg-sky-500/15 text-sky-300', 'تم الشحن': 'bg-indigo-500/15 text-indigo-300', 'تم التسليم': 'bg-emerald-500/15 text-emerald-300', 'ملغي': 'bg-red-500/15 text-red-300' };
+let oStatus = '';
+window.oLimit = 40;
+window.setOS = (v) => { oStatus = v; window.oLimit = 40; renderOrders(); };
+window.renderOrders = () => {
+  if (!$('o-list')) return;
+  const q = $('o-search').value.trim().toLowerCase(), ch = $('o-chan').value, lim = window.oLimit;
+  const base = allOrders.filter(o => (!ch || (ch === 'site') === (o.channel === 'الموقع')) && (!q || [o.customer, o.phone, o.city, o._id].join(' ').toLowerCase().includes(q)));
+  const cnt = (st) => base.filter(o => !st || o.status === st).length;
+  $('o-chips').innerHTML = ['', ...admin.STATUSES].map(st => `<button onclick="setOS('${st}')" class="btn shrink-0 text-[11px] py-1 border border-[#242429] ${oStatus === st ? 'bg-[#DC0A14]' : 'bg-black'}">${st || 'الكل'} ${cnt(st)}</button>`).join('');
+  const list = base.filter(o => !oStatus || o.status === oStatus).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  $('o-list').innerHTML = list.slice(0, lim).map(o => { const n = normPhone(o.phone), okp = okPhone(n);
+    return `<div class="card p-3 space-y-2"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-sm font-black">${esc(o.customer || 'زبون')} <span class="text-[10px] px-1.5 rounded ${OST[o.status] || ''}">${esc(o.status)}</span> <span class="text-[10px] text-zinc-500">${o.channel === 'الموقع' ? '🌐' : '💬'}</span></p>
+      <p class="text-[11px] text-zinc-400" dir="ltr">${esc(o.phone || '')}</p><p class="text-[11px] text-zinc-400">${esc(o.city || '')} • ${esc(o.address || '')}</p><p class="text-[11px] text-zinc-300 whitespace-pre-line">${esc(itemsTxt(o))}</p></div>
+      <div class="text-left shrink-0"><p class="text-base font-black text-[#DC0A14]">${esc(o.total)} MAD</p><p class="text-[10px] text-zinc-500">${ago(o.createdAt || Date.now())}</p></div></div>
+      <div class="flex flex-wrap gap-1.5 items-center"><select class="inp w-auto text-[12px] py-1.5" onchange="changeOrder('${o._id}', this.value)">${admin.STATUSES.map(st => `<option ${st === o.status ? 'selected' : ''}>${st}</option>`).join('')}</select>
+        <a href="tel:${esc(o.phone || '')}" class="btn bg-black border border-[#242429] text-[11px] py-1.5">📞</a>${okp ? `<a target="_blank" rel="noopener" href="https://wa.me/212${n}" class="btn bg-[#25D366] text-black text-[11px] py-1.5">💬</a>` : ''}</div></div>`; }).join('') || '<p class="text-xs text-zinc-500 col-span-full text-center py-6">ما كاين حتى طلب.</p>';
+  $('o-more').classList.toggle('hidden', list.length <= lim);
+};
+window.changeOrder = async (id, st) => {
+  const o = findOrder(id); if (!o || o.status === st) return;
+  if (st === 'ملغي' && !confirm('تلغي هاد الطلب؟ الكمية غادي ترجع للمخزون.')) return renderOrders();
+  const ok = await admin.updateOrderStatus(o, st);
+  toast(ok ? `✅ ${st}` : 'تبدل ف الطلب ولكن التتبع ما تحدثش');
+};
+window.cancelOrder = (id) => changeOrder(id, 'ملغي');
+// ===== المنتجات: إضافة/تعديل/حذف =====
+let pmImgs = [];
+const drawImgs = () => { $('pm-imgs').innerHTML = pmImgs.map((src, i) => `<div class="relative"><img src="${esc(src)}" class="w-16 h-16 rounded-xl object-cover bg-black ${i ? '' : 'ring-2 ring-[#DC0A14]'}"><button onclick="pmDel(${i})" class="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-black border border-red-500 text-[10px]">✕</button></div>`).join(''); };
+window.pmAdd = (src) => { if (pmImgs.length < 5) { pmImgs.push(src); drawImgs(); } };
+window.pmDel = (i) => { pmImgs.splice(i, 1); drawImgs(); };
+window.pickImgs = (inp) => { [...inp.files].forEach(f => { if (pmImgs.length >= 5) return; const r = new FileReader(); r.onload = async (e) => { if (pmImgs.length < 5) { pmImgs.push(await compress(e.target.result, 640, 0.7)); drawImgs(); } }; r.readAsDataURL(f); }); inp.value = ''; };
+window.editProduct = async (id) => {
+  const x = id ? products.find(p => p.id === id) : null;
+  $('pm-cat').innerHTML = Object.entries(CAT).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  $('pm-title').textContent = x ? 'تعديل: ' + x.name : 'منتج جديد';
+  const v = x || { stock: 15, deal: 'none' };
+  $('pm-id').value = x ? x.id : ''; $('pm-name').value = v.name || ''; $('pm-brand').value = v.brand || ''; $('pm-cat').value = v.category || 'chargers';
+  $('pm-price').value = v.price || ''; $('pm-old').value = v.oldPrice || ''; $('pm-stock').value = v.stock ?? 15; $('pm-deal').value = v.deal || 'none';
+  $('pm-coins').value = v.coins || ''; $('pm-earn').value = v.coinsEarn || ''; $('pm-desc').value = v.desc || ''; $('pm-free').checked = !!v.freeShip;
+  pmImgs = x ? [...(x.images || [])] : []; drawImgs();
+  $('pm').classList.remove('hidden'); $('pm').classList.add('flex');
+  if (x && x.hasGallery) { const g = await admin.loadGallery(x); if (g.length && !$('pm').classList.contains('hidden') && $('pm-id').value === x.id) { pmImgs = [...g]; drawImgs(); } }
+};
+window.closeProduct = () => { $('pm').classList.add('hidden'); $('pm').classList.remove('flex'); };
+window.submitProduct = async () => {
+  const b = $('pm-save'); b.disabled = true; b.textContent = '... كنسجل';
+  const r = await admin.saveProduct({ id: $('pm-id').value || undefined, name: $('pm-name').value, brand: $('pm-brand').value, category: $('pm-cat').value, deal: $('pm-deal').value,
+    price: $('pm-price').value, oldPrice: $('pm-old').value, stock: $('pm-stock').value, desc: $('pm-desc').value, coins: $('pm-coins').value, coinsEarn: $('pm-earn').value, freeShip: $('pm-free').checked, images: pmImgs });
+  b.disabled = false; b.textContent = '💾 سجل المنتج';
+  if (!r.ok) return toast('⚠️ ' + r.error);
+  admin.C.bump(); closeProduct(); toast('✅ تسجل المنتج');
+};
+window.delProduct = async (id) => {
+  const x = products.find(p => p.id === id); if (!x || !confirm(`تحذف "${x.name}" نهائيا؟`)) return;
+  const ok = await admin.deleteProduct(id); if (ok) admin.C.bump(); toast(ok ? '🗑️ تحذف' : 'ما تحذفش');
+};
+// ===== المتجر: إعدادات، أكواد، تقييمات =====
+async function loadStoreTab() {
+  const st = await admin.loadStoreSettings();
+  $('st-wa').value = st.waPhone || ''; $('st-ship').value = st.shippingFee ?? ''; $('st-other').value = st.otherCitiesFee ?? ''; $('st-free').value = st.freeShippingThreshold ?? '';
+  renderCodes();
+}
+window.saveStore = async () => { const r = await admin.saveStoreSettings({ waPhone: $('st-wa').value, shippingFee: $('st-ship').value, otherCitiesFee: $('st-other').value, freeShippingThreshold: $('st-free').value }); toast(r ? '✅ تسجلات الإعدادات' : 'ما تسجلاتش'); };
+async function renderCodes() {
+  const recs = (await admin.C.listPath(['orders'])).filter(o => o.type === 'coincode' && !o.deleted && o.ck);
+  const uses = await Promise.all(recs.map(r => admin.coinCodeUses(r.ck)));
+  $('cc-list').innerHTML = recs.map((r, i) => `<div class="flex items-center gap-2 rounded-xl bg-black p-2 text-[12px]"><span class="font-black" dir="ltr">${esc(r.code)}</span><span class="text-amber-300">🪙 ${esc(r.coins)}</span><span class="text-zinc-400 flex-1">${uses[i]}${r.maxUses ? '/' + r.maxUses : ''} استعمال</span>
+    <button onclick="toggleCode('${r.ck}', ${!r.active})" class="btn text-[11px] py-1 ${r.active ? 'bg-emerald-600' : 'bg-zinc-700'}">${r.active ? 'مفعل' : 'موقوف'}</button><button onclick="delCode('${r.ck}')" class="btn bg-black border border-red-500/40 text-red-300 text-[11px] py-1">🗑️</button></div>`).join('') || '<p class="text-xs text-zinc-500">ما كاين حتى كود.</p>';
+}
+window.addCode = async () => { const r = await admin.addCoinCode($('cc-code').value, $('cc-coins').value, $('cc-max').value); if (!r.ok) return toast('⚠️ ' + r.error); $('cc-code').value = ''; $('cc-coins').value = ''; $('cc-max').value = ''; toast('✅ تزاد الكود'); renderCodes(); };
+window.toggleCode = async (ck, a) => { await admin.toggleCoinCode(ck, a); renderCodes(); };
+window.delCode = async (ck) => { if (!confirm('تحذف هاد الكود؟ الزبناء كيحتافظو بالعملات لي ربحو.')) return; await admin.deleteCoinCode(ck); renderCodes(); };
+window.loadRevs = async () => {
+  $('rv-list').innerHTML = '<p class="text-xs text-zinc-500">... كنحمل</p>';
+  const l = await admin.listReviews();
+  window._revs = l;
+  $('rv-list').innerHTML = l.map((r, i) => `<div class="rounded-xl bg-black p-2 text-[12px] flex gap-2"><div class="flex-1 min-w-0"><p class="font-black">${'⭐'.repeat(Number(r.rating) || 0)} <span class="text-zinc-400">${esc(r.author || '')} • ${esc(r.productName)}</span></p><p class="text-zinc-300">${esc(r.comment || '')}</p></div><button onclick="delRev(${i})" class="btn bg-black border border-red-500/40 text-red-300 text-[11px] py-1 self-start">🗑️</button></div>`).join('') || '<p class="text-xs text-zinc-500">ما كاين حتى تقييم.</p>';
+};
+window.delRev = async (i) => { const r = window._revs[i]; if (!r || !confirm('تحذف هاد التقييم؟')) return; await admin.deleteReview(r.productId, r.id); loadRevs(); };
 // ===== مركز الإشعارات =====
 function notifItems() {
   const items = [], now = Date.now();
@@ -1571,7 +1715,7 @@ window.acManualTask = async () => {
   catch (e) { toast('ما تسجلاتش (الصلاحيات ولا الاتصال)'); }
 };
 
-window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); };
+window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'orders', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'orders') renderOrders(); };
 </script>
 </body>
 </html>
