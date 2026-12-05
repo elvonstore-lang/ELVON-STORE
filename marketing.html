@@ -159,6 +159,7 @@
     </div>
     <nav class="tabs-bar flex gap-1.5 overflow-x-auto" aria-label="أقسام">
       <button onclick="tab('dashboard')" data-tab="dashboard" class="tab btn border border-[#242429] on shrink-0">📈 لوحة المتجر</button>
+      <button onclick="tab('assist')" data-tab="assist" class="tab btn border border-[#242429] shrink-0">💬 المساعد</button>
       <button onclick="tab('orders')" data-tab="orders" class="tab btn border border-[#242429] shrink-0">📋 الطلبات</button>
       <button onclick="tab('products')" data-tab="products" class="tab btn border border-[#242429] shrink-0">📦 المنتجات</button>
       <button onclick="tab('campaign')" data-tab="campaign" class="tab btn border border-[#242429] shrink-0">📣 حملة جديدة</button>
@@ -168,6 +169,7 @@
       <button onclick="tab('history')" data-tab="history" class="tab btn border border-[#242429]">📊 الحملات</button>
       <button onclick="tab('customers')" data-tab="customers" class="tab btn border border-[#242429] shrink-0">👥 الزبناء</button>
       <button onclick="tab('admin')" data-tab="admin" class="tab btn border border-[#242429] shrink-0">🏪 المتجر</button>
+      <button onclick="tab('sys')" data-tab="sys" class="tab btn border border-[#242429] shrink-0">🔌 الربط والسجل</button>
       <button onclick="tab('settings')" data-tab="settings" class="tab btn border border-[#242429] shrink-0">⚙️ معطيات الشركة</button>
     </nav>
 
@@ -194,6 +196,33 @@
       <div class="card p-4 space-y-3">
         <div class="flex justify-between items-center gap-2"><p class="font-black text-sm">🧠 ELVON AI يحلل المتجر</p><button id="ai-analyze" onclick="aiAnalyze()" class="btn bg-[#DC0A14]">حلل دابا</button></div>
         <div id="ai-analysis" class="space-y-2"><p class="text-xs text-zinc-500">كليكي "حلل دابا" باش ELVON AI يقرا أرقام المتجر ويعطيك توصيات عملية.</p></div>
+      </div>
+    </section>
+
+    <!-- المساعد الذكي -->
+    <section id="t-assist" class="hidden space-y-3">
+      <div class="card p-4 space-y-3">
+        <p class="font-black">💬 مساعد ELVON (كيجاوب بأرقام المتجر الحقيقية)</p>
+        <p class="text-[11px] text-zinc-400">اختار القسم وسول: التحليل كيعتمد على الطلبات والمنتجات والرادار ديال دابا. ما كيدير حتى تغيير ف الحملات ولا الميزانية بلا موافقتك.</p>
+        <select id="as-dept" class="inp"></select>
+        <div class="flex flex-wrap gap-1.5" id="as-chips"></div>
+        <textarea id="as-q" rows="2" class="inp" placeholder="مثلا: حلل ليا مبيعات اليوم / شنو أحسن منتج نعلن عليه؟"></textarea>
+        <button id="as-btn" onclick="askAssist()" class="btn bg-[#DC0A14] w-full">🧠 سول</button>
+      </div>
+      <div id="as-out" class="space-y-2"></div>
+    </section>
+
+    <!-- الربط والسجل -->
+    <section id="t-sys" class="hidden space-y-4">
+      <div class="card p-4 space-y-3">
+        <p class="font-black">🔌 ربط منصات الإعلانات</p>
+        <p class="text-[11px] text-zinc-400">هنا الحالة الحقيقية: ما كنقولش مربوط حتى يتختبر. التوكنات ما كتكتبش ف الصفحة، كتحط غير ف Vercel (سيرفر).</p>
+        <div id="sys-int" class="space-y-2"></div>
+      </div>
+      <div class="card p-4 space-y-2">
+        <div class="flex items-center justify-between"><p class="font-black">🧾 سجل العمليات</p><button onclick="loadAudit()" class="btn bg-black border border-[#242429] text-[11px]">🔄</button></div>
+        <p class="text-[11px] text-zinc-400">كل تغيير دار من لوحة الإدارة (طلبات، منتجات، إعدادات، أكواد).</p>
+        <div id="audit-list" class="space-y-1.5"></div>
       </div>
     </section>
 
@@ -1385,7 +1414,7 @@ window.renderProducts = () => {
 };
 window.saveProduct = async (id, patch) => { // تعديل سريع (ثمن، مخزون، توصيل فابور)
   const ok = await admin.patchProduct(id, patch);
-  toast(ok ? 'تسجل ✅' : 'ما تسجلش، عاود من بعد شوية'); renderProducts();
+  toast(ok ? 'تسجل ✅' : 'ما تسجلش، عاود من بعد شوية'); if (ok) audit('تعديل سريع', id + ' ' + JSON.stringify(patch)); renderProducts();
 };
 // ===== نواة الإدارة (مخزون، عملات، تتبع) =====
 let stockUnsub = null;
@@ -1394,6 +1423,49 @@ async function startStock() {
   if (stockUnsub) return;
   try { stockUnsub = onSnapshot(collection(db, 'track', 'stock', 'orders'), (snap) => { const l = []; snap.forEach(d => l.push({ ...d.data(), _docId: d.id })); admin.setReservations(l); admin.foldStock(); }, () => {}); } catch (e) {}
 }
+
+// ===== سجل العمليات (Audit) =====
+const auditQ = [];
+async function audit(action, detail) {
+  const rec = { action, detail: String(detail || '').slice(0, 200), at: Date.now(), by: ADMIN };
+  auditQ.unshift(rec);
+  try { await addDoc(collection(db, 'audit_logs'), rec); } catch (e) { rec.local = true; }
+}
+window.audit = audit;
+window.loadAudit = async () => {
+  let list = [];
+  try { const snap = await getDocs(query(collection(db, 'audit_logs'), orderBy('at', 'desc'), limit(60))); snap.forEach(d => list.push(d.data())); } catch (e) { list = []; }
+  const local = auditQ.filter(r => r.local);
+  const note = local.length ? `<p class="text-[11px] text-amber-300">⚠️ ${local.length} عملية ما تحفظاتش ف السحابة (خاص تنشر firestore.rules الجديدة).</p>` : '';
+  const all = [...local, ...list].slice(0, 60);
+  $('audit-list').innerHTML = note + (all.map(r => `<div class="rounded-lg bg-black px-2.5 py-1.5 text-[12px] flex gap-2"><span class="text-zinc-500 shrink-0">${new Date(r.at).toLocaleString('fr-MA', { dateStyle: 'short', timeStyle: 'short' })}</span><span class="font-black shrink-0">${esc(r.action)}</span><span class="text-zinc-300 truncate">${esc(r.detail)}</span></div>`).join('') || '<p class="text-xs text-zinc-500">ما كاين حتى عملية مسجلة بعد.</p>');
+};
+// ===== الربط: الحالة الحقيقية =====
+window.renderInt = () => {
+  const lastRun = Math.max(0, ...Object.values(agStatus || {}).map(s => s.lastRun || 0));
+  const row = (n, st, cls, txt) => `<div class="rounded-xl bg-black p-3 space-y-1"><div class="flex items-center justify-between"><p class="font-black text-sm">${n}</p><span class="text-[10px] px-2 py-0.5 rounded-full ${cls}">${st}</span></div><p class="text-[11px] text-zinc-400 leading-relaxed">${txt}</p></div>`;
+  $('sys-int').innerHTML =
+    row('Meta Ads (Facebook + Instagram)', 'قراءة فقط عبر Adspirer', 'bg-amber-500/20 text-amber-300', 'الأرقام الحقيقية كتقرا من حساب Meta عبر موصل Adspirer (قراءة). الربط المباشر من السيرفر (META_ADS_TOKEN + META_AD_ACCOUNT_ID ف Vercel) جاهز ف api/agents.js ولكن ما تفعلش: خاصو توكن System User. إنشاء/تعديل الحملات من هنا ما مفعلش، وكتدار غير بموافقتك الصريحة.')
+    + row('Google Ads', 'غير مربوط', 'bg-zinc-700/40 text-zinc-300', 'خاصو Developer Token من Google (موافقة) + OAuth Client + Customer ID. ما كنقدرش نربطو بلا هاد الحاجات، وما غاديش نعرض أرقام قبل ما يتختبر.')
+    + row('TikTok Ads', 'غير مربوط', 'bg-zinc-700/40 text-zinc-300', 'خاصو TikTok for Business Developer App + موافقة + OAuth. ما كاينش ربط دابا.')
+    + row('فريق ELVON AI (الأتمتة)', lastRun ? 'خدام' : 'ما بدا حتى', lastRun ? 'bg-emerald-500/20 text-emerald-300' : 'bg-zinc-700/40 text-zinc-300', lastRun ? `آخر تشغيل: ${ago(lastRun)}. كل وكيل كيتوقف ويتشغل من تبويب "🤖 فريق ELVON AI".` : 'الوكلاء كيخدمو عبر مهمة مجدولة ف السيرفر. شوف تبويب الفريق.');
+};
+// ===== المساعد =====
+const ASSIST_Q = ['حلل ليا مبيعات اليوم والأسبوع', 'شنو أحسن منتج نعلن عليه دابا؟', 'لماذا قلت المبيعات؟', 'قترح عليا خطة إعلانية لهاد الأسبوع', 'كيفاش نزيد الأرباح؟'];
+window.initAssist = () => {
+  if (!$('as-dept').options.length) $('as-dept').innerHTML = DEPTS.map(d => `<option value="${d.k}">${d.label}</option>`).join('');
+  $('as-chips').innerHTML = ASSIST_Q.map(q => `<button onclick="$q(this)" class="btn bg-black border border-[#242429] text-[11px] py-1">${esc(q)}</button>`).join('');
+};
+window.$q = (b) => { $('as-q').value = b.textContent; };
+window.askAssist = async () => {
+  const q = $('as-q').value.trim(); if (!q) return toast('كتب السؤال');
+  const btn = $('as-btn'); btn.disabled = true; btn.textContent = '🧠 كيحلل...';
+  $('as-out').innerHTML = '<p class="text-xs text-zinc-400">... كنجمع الأرقام ونسول الفريق</p>';
+  const r = await teamCall({ mode: 'team', dept: $('as-dept').value, topic: q, context: storeContext() + '\n' + radarText(), memory: '' });
+  btn.disabled = false; btn.textContent = '🧠 سول';
+  $('as-out').innerHTML = r && r.messages ? r.messages.map(bubble).join('') : '<p class="text-xs text-red-300">ما جاوبش دابا (الذكاء الاصطناعي واصل للحد أو السيرفر مشغول). عاود من بعد شوية.</p>';
+  audit('سؤال للمساعد', q);
+};
 // ===== الطلبات =====
 const OST = { 'جديد': 'bg-amber-500/15 text-amber-300', 'قيد التجهيز': 'bg-sky-500/15 text-sky-300', 'تم الشحن': 'bg-indigo-500/15 text-indigo-300', 'تم التسليم': 'bg-emerald-500/15 text-emerald-300', 'ملغي': 'bg-red-500/15 text-red-300' };
 let oStatus = '';
@@ -1418,7 +1490,7 @@ window.changeOrder = async (id, st) => {
   const o = findOrder(id); if (!o || o.status === st) return;
   if (st === 'ملغي' && !confirm('تلغي هاد الطلب؟ الكمية غادي ترجع للمخزون.')) return renderOrders();
   const ok = await admin.updateOrderStatus(o, st);
-  toast(ok ? `✅ ${st}` : 'تبدل ف الطلب ولكن التتبع ما تحدثش');
+  toast(ok ? `✅ ${st}` : 'تبدل ف الطلب ولكن التتبع ما تحدثش'); audit('حالة طلب', `${o.customer || ''} ${o._id} → ${st}`);
 };
 window.cancelOrder = (id) => changeOrder(id, 'ملغي');
 // ===== المنتجات: إضافة/تعديل/حذف =====
@@ -1446,11 +1518,11 @@ window.submitProduct = async () => {
     price: $('pm-price').value, oldPrice: $('pm-old').value, stock: $('pm-stock').value, desc: $('pm-desc').value, coins: $('pm-coins').value, coinsEarn: $('pm-earn').value, freeShip: $('pm-free').checked, images: pmImgs });
   b.disabled = false; b.textContent = '💾 سجل المنتج';
   if (!r.ok) return toast('⚠️ ' + r.error);
-  admin.C.bump(); closeProduct(); toast('✅ تسجل المنتج');
+  admin.C.bump(); closeProduct(); toast('✅ تسجل المنتج'); audit('منتج', $('pm-name').value);
 };
 window.delProduct = async (id) => {
   const x = products.find(p => p.id === id); if (!x || !confirm(`تحذف "${x.name}" نهائيا؟`)) return;
-  const ok = await admin.deleteProduct(id); if (ok) admin.C.bump(); toast(ok ? '🗑️ تحذف' : 'ما تحذفش');
+  const ok = await admin.deleteProduct(id); if (ok) { admin.C.bump(); audit('حذف منتج', x.name); } toast(ok ? '🗑️ تحذف' : 'ما تحذفش');
 };
 // ===== المتجر: إعدادات، أكواد، تقييمات =====
 async function loadStoreTab() {
@@ -1458,23 +1530,23 @@ async function loadStoreTab() {
   $('st-wa').value = st.waPhone || ''; $('st-ship').value = st.shippingFee ?? ''; $('st-other').value = st.otherCitiesFee ?? ''; $('st-free').value = st.freeShippingThreshold ?? '';
   renderCodes();
 }
-window.saveStore = async () => { const r = await admin.saveStoreSettings({ waPhone: $('st-wa').value, shippingFee: $('st-ship').value, otherCitiesFee: $('st-other').value, freeShippingThreshold: $('st-free').value }); toast(r ? '✅ تسجلات الإعدادات' : 'ما تسجلاتش'); };
+window.saveStore = async () => { const r = await admin.saveStoreSettings({ waPhone: $('st-wa').value, shippingFee: $('st-ship').value, otherCitiesFee: $('st-other').value, freeShippingThreshold: $('st-free').value }); toast(r ? '✅ تسجلات الإعدادات' : 'ما تسجلاتش'); if (r) audit('إعدادات المتجر', JSON.stringify(r)); };
 async function renderCodes() {
   const recs = (await admin.C.listPath(['orders'])).filter(o => o.type === 'coincode' && !o.deleted && o.ck);
   const uses = await Promise.all(recs.map(r => admin.coinCodeUses(r.ck)));
   $('cc-list').innerHTML = recs.map((r, i) => `<div class="flex items-center gap-2 rounded-xl bg-black p-2 text-[12px]"><span class="font-black" dir="ltr">${esc(r.code)}</span><span class="text-amber-300">🪙 ${esc(r.coins)}</span><span class="text-zinc-400 flex-1">${uses[i]}${r.maxUses ? '/' + r.maxUses : ''} استعمال</span>
     <button onclick="toggleCode('${r.ck}', ${!r.active})" class="btn text-[11px] py-1 ${r.active ? 'bg-emerald-600' : 'bg-zinc-700'}">${r.active ? 'مفعل' : 'موقوف'}</button><button onclick="delCode('${r.ck}')" class="btn bg-black border border-red-500/40 text-red-300 text-[11px] py-1">🗑️</button></div>`).join('') || '<p class="text-xs text-zinc-500">ما كاين حتى كود.</p>';
 }
-window.addCode = async () => { const r = await admin.addCoinCode($('cc-code').value, $('cc-coins').value, $('cc-max').value); if (!r.ok) return toast('⚠️ ' + r.error); $('cc-code').value = ''; $('cc-coins').value = ''; $('cc-max').value = ''; toast('✅ تزاد الكود'); renderCodes(); };
+window.addCode = async () => { const r = await admin.addCoinCode($('cc-code').value, $('cc-coins').value, $('cc-max').value); if (!r.ok) return toast('⚠️ ' + r.error); $('cc-code').value = ''; $('cc-coins').value = ''; $('cc-max').value = ''; toast('✅ تزاد الكود'); audit('كود عملات', r.code); renderCodes(); };
 window.toggleCode = async (ck, a) => { await admin.toggleCoinCode(ck, a); renderCodes(); };
-window.delCode = async (ck) => { if (!confirm('تحذف هاد الكود؟ الزبناء كيحتافظو بالعملات لي ربحو.')) return; await admin.deleteCoinCode(ck); renderCodes(); };
+window.delCode = async (ck) => { if (!confirm('تحذف هاد الكود؟ الزبناء كيحتافظو بالعملات لي ربحو.')) return; await admin.deleteCoinCode(ck); audit('حذف كود عملات', ck.slice(0, 8)); renderCodes(); };
 window.loadRevs = async () => {
   $('rv-list').innerHTML = '<p class="text-xs text-zinc-500">... كنحمل</p>';
   const l = await admin.listReviews();
   window._revs = l;
   $('rv-list').innerHTML = l.map((r, i) => `<div class="rounded-xl bg-black p-2 text-[12px] flex gap-2"><div class="flex-1 min-w-0"><p class="font-black">${'⭐'.repeat(Number(r.rating) || 0)} <span class="text-zinc-400">${esc(r.author || '')} • ${esc(r.productName)}</span></p><p class="text-zinc-300">${esc(r.comment || '')}</p></div><button onclick="delRev(${i})" class="btn bg-black border border-red-500/40 text-red-300 text-[11px] py-1 self-start">🗑️</button></div>`).join('') || '<p class="text-xs text-zinc-500">ما كاين حتى تقييم.</p>';
 };
-window.delRev = async (i) => { const r = window._revs[i]; if (!r || !confirm('تحذف هاد التقييم؟')) return; await admin.deleteReview(r.productId, r.id); loadRevs(); };
+window.delRev = async (i) => { const r = window._revs[i]; if (!r || !confirm('تحذف هاد التقييم؟')) return; await admin.deleteReview(r.productId, r.id); audit('حذف تقييم', r.productName); loadRevs(); };
 // ===== مركز الإشعارات =====
 function notifItems() {
   const items = [], now = Date.now();
@@ -1715,7 +1787,7 @@ window.acManualTask = async () => {
   catch (e) { toast('ما تسجلاتش (الصلاحيات ولا الاتصال)'); }
 };
 
-window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'orders', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'orders') renderOrders(); };
+window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'assist', 'sys', 'orders', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'sys') { renderInt(); loadAudit(); } };
 </script>
 </body>
 </html>
