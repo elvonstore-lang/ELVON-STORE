@@ -2,7 +2,7 @@
 // - الصفحة (HTML): من الإنترنت ديما (باش التحديثات يبانو دغيا)، وإلا ما كانش الإنترنت كنستعملو النسخة المحفوظة
 // - الملفات الثابتة (tw.css?v=..، الإيقونات، Firebase، الخطوط): محفوظين ف التيليفون، كيتحدثو ف الخلفية
 // - Firestore وELVON AI: ما كيتحفظوش أبدا (ديما مباشرة)
-const CACHE = 'elvon-static-v2';
+const CACHE = 'elvon-static-v3';
 // صفحة التسويق ديما من الإنترنت (ماشي من الكاش) باش التحديثات تبان فوراً
 const HTML_TIMEOUT = 4000;
 
@@ -36,7 +36,7 @@ self.addEventListener('fetch', (e) => {
 async function networkFirst(req) {
   const cache = await caches.open(CACHE);
   try {
-    const res = await Promise.race([fetch(req), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), HTML_TIMEOUT))]);
+    const res = await Promise.race([fetch(req, { cache: 'no-cache' }), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), HTML_TIMEOUT))]);
     if (res && res.ok) cache.put(req, res.clone());
     return res;
   } catch (err) {
