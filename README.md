@@ -46,8 +46,8 @@ You must create this yourself; no credentials are included in this repo.
 7. Firebase **Authentication > Settings > Authorized domains**: add your Vercel domain (e.g. `elvon-store.vercel.app`) and your custom domain if any.
 8. Commit the edited `index.html`; Vercel redeploys automatically.
 
-## 4. Admin panel
-Hidden from customers. Open it with the small lock icon in the footer, the `#admin` URL hash, `Ctrl+Shift+A`, or 7 taps on the logo area. In cloud mode it signs in with your Firebase admin email and password.
+## 4. Admin (ELVON Marketing)
+The store has no admin panel anymore. Everything (orders, products & stock, coin codes, reviews, store settings, campaigns, AI team) lives in `marketing.html` (ELVON Marketing). Sign in there with the Firebase admin email and its password.
 
 ## 5. Smart ELVON AI — answers any question
 Without a key, ELVON AI uses its local engine (order tracking, comparison, store info, accessory tips).
