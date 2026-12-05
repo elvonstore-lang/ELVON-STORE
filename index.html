@@ -341,6 +341,25 @@
         #detail-buy-btns.stock-out button { opacity: .4; pointer-events: none; }
         @media (max-width: 639px) { body.sticky-on #floating-btns { display: none; } }
         .compat-chip.on { background: #DC0A14; color: #fff; border-color: #DC0A14; }
+        /* موبايل: شريط تنقل سفلي، أزرار أكبر (40px+)، إضافة سريعة للسلة */
+        #bottom-nav { display:none; }
+        .qadd { width:100%; min-height:40px; border-radius:.75rem; background:#DC0A14; color:#fff; font-size:.8rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:.35rem; transition:transform .12s,background .15s; }
+        .qadd:active { transform:scale(.96); background:#B90810; }
+        .qadd.done { background:#16a34a; }
+        @media (max-width: 639px) {
+            #floating-btns { display:none !important; }
+            #bottom-nav { display:grid; grid-template-columns:repeat(5,1fr); position:fixed; bottom:0; inset-inline:0; z-index:40; background:rgba(8,8,10,.96); backdrop-filter:blur(12px); border-top:1px solid #242429; padding:.3rem .25rem calc(.3rem + env(safe-area-inset-bottom)); }
+            body.sticky-on #bottom-nav, body:has(#admin-view:not(.hidden)) #bottom-nav { display:none; }
+            #bottom-nav a, #bottom-nav button { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.1rem; min-height:48px; color:#a1a1aa; font-size:.66rem; font-weight:800; border-radius:.75rem; }
+            #bottom-nav .ic { font-size:1.25rem; line-height:1; }
+            #bottom-nav .on { color:#fff; }
+            #bottom-nav .bdg { position:absolute; top:2px; inset-inline-start:calc(50% + 6px); min-width:1.05rem; height:1.05rem; padding:0 .25rem; border-radius:999px; background:#DC0A14; color:#fff; font-size:.62rem; font-weight:900; display:flex; align-items:center; justify-content:center; }
+            body { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)) !important; }
+            .cat-pill { min-height:40px; display:inline-flex; align-items:center; }
+            .compat-chip { min-height:38px; }
+            #brand-filter-select, #price-filter-select { min-height:40px; }
+            #toast-container { bottom: calc(5rem + env(safe-area-inset-bottom)) !important; }
+        }
     </style>
 <style>
     .coin-order h3, .coin-order label, .coin-order p, .coin-order #wa-modal-prod-name { color:#111 !important; }
@@ -439,6 +458,15 @@
             <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>"/></svg>
         </a>
     </div>
+
+    <!-- شريط تنقل سفلي (موبايل فقط) -->
+    <nav id="bottom-nav" aria-label="التنقل السريع">
+        <button onclick="bnHome()" id="bn-home" class="on" aria-label="الرئيسية"><span class="ic">🏠</span>الرئيسية</button>
+        <button onclick="bnCats()" aria-label="الأقسام"><span class="ic">🧭</span>الأقسام</button>
+        <button onclick="toggleCartDrawer(true)" aria-label="السلة"><span class="ic">🛒</span>السلة<span id="bn-cart-badge" class="bdg hidden">0</span></button>
+        <button onclick="openElvonAiModal()" aria-label="ELVON AI"><span class="ic">✨</span>مساعد AI</button>
+        <a href="https://wa.me/212780077716" target="_blank" rel="noopener noreferrer" aria-label="واتساب"><span class="ic">💬</span>واتساب</a>
+    </nav>
 
     <!-- شريط المزايا العلوي -->
     <div class="bg-gradient-to-l from-[#99070E] via-[#DC0A14] to-[#99070E] text-white text-[11px] sm:text-xs font-extrabold py-1.5 px-3">
@@ -2942,11 +2970,23 @@
                                 ${Number(p.coinsEarn) > 0 ? `<div class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/40 text-[10px] font-black text-emerald-300" title="عملات ELVON"><svg class="w-3.5 h-3.5" viewBox="0 0 100 100" aria-hidden="true"><use href="#ECOIN"/></svg><span>اربح ${Math.floor(p.coinsEarn)} عملة</span></div>` : ''}
                             </div>
                         </div>
-
+                        ${stockLeft(p) > 0 ? `<div class="px-3 pb-3"><button type="button" class="qadd" onclick="event.stopPropagation();quickAdd(this,${jsa(p.id)})" aria-label="إضافة للسلة">🛒 زيد للسلة</button></div>` : ''}
                     </article>
                 `;
 
         }
+        function quickAdd(btn, id) {
+            const before = (cart.find(x => x.id === id) || { qty: 0 }).qty;
+            addToCart(id, 1, true);
+            const after = (cart.find(x => x.id === id) || { qty: 0 }).qty;
+            if (after > before) {
+                btn.classList.add('done'); btn.textContent = '✓ تزادت (' + after + ')';
+                if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
+                setTimeout(() => { btn.classList.remove('done'); btn.textContent = '🛒 زيد للسلة'; }, 1400);
+            }
+        }
+        function bnHome() { switchView('store'); resetFilters(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function bnCats() { switchView('store'); const el = document.getElementById('category-pills'); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 76; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } }
 
         // المفضلة والمقارنة
         function toggleWishlist(productId) {
@@ -4685,6 +4725,7 @@
 
             const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
             if (badge) badge.textContent = totalQty;
+            const bnb = document.getElementById('bn-cart-badge'); if (bnb) { bnb.textContent = totalQty; bnb.classList.toggle('hidden', !totalQty); }
             if (threshEl) threshEl.textContent = settings.freeShippingThreshold;
 
             if (!cart.length) {
