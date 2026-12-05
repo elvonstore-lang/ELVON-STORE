@@ -159,6 +159,7 @@
     </div>
     <nav class="tabs-bar flex gap-1.5 overflow-x-auto" aria-label="أقسام">
       <button onclick="tab('dashboard')" data-tab="dashboard" class="tab btn border border-[#242429] on shrink-0">📈 لوحة المتجر</button>
+      <button onclick="tab('social')" data-tab="social" class="tab btn border border-[#242429] shrink-0">🎬 المحتوى</button>
       <button onclick="tab('traffic')" data-tab="traffic" class="tab btn border border-[#242429] shrink-0">👁️ الزيارات</button>
       <button onclick="tab('ads')" data-tab="ads" class="tab btn border border-[#242429] shrink-0">📣 الإعلانات</button>
       <button onclick="tab('dev')" data-tab="dev" class="tab btn border border-[#242429] shrink-0">🛠️ التطوير</button>
@@ -200,6 +201,20 @@
         <div class="flex justify-between items-center gap-2"><p class="font-black text-sm">🧠 ELVON AI يحلل المتجر</p><button id="ai-analyze" onclick="aiAnalyze()" class="btn bg-[#DC0A14]">حلل دابا</button></div>
         <div id="ai-analysis" class="space-y-2"><p class="text-xs text-zinc-500">كليكي "حلل دابا" باش ELVON AI يقرا أرقام المتجر ويعطيك توصيات عملية.</p></div>
       </div>
+    </section>
+
+    <!-- المحتوى: Instagram + Facebook + TikTok، أفكار فيديوهات وستوريات -->
+    <section id="t-social" class="hidden space-y-3">
+      <div class="card p-3 flex flex-wrap items-center gap-2"><p class="font-black flex-1 min-w-[140px]">🎬 المحتوى والحسابات الاجتماعية</p><button onclick="loadSocial()" class="btn bg-black border border-[#242429]">🔄 حمل الأرقام</button></div>
+      <div id="so-acc" class="grid md:grid-cols-3 gap-2"></div>
+      <div id="so-posts" class="space-y-2"></div>
+      <div class="card p-4 space-y-2">
+        <p class="font-black text-sm">✨ أفكار فيديوهات وستوريات</p>
+        <p class="text-[11px] text-zinc-400">كتبني على أرقام المتجر والزيارات وأداء المنشورات (إلا الحسابات مربوطة). الستوري كتحملو صورة PNG جاهزة 1080×1920 بصورة المنتج.</p>
+        <input id="so-brief" class="inp" placeholder="طلب خاص (اختياري): مثلا ستوريات لعرض نهاية الأسبوع على السماعات">
+        <button id="so-btn" onclick="genIdeas()" class="btn bg-[#DC0A14] w-full">✨ ولد الأفكار والستوريات</button>
+      </div>
+      <div id="so-out" class="space-y-3"></div>
     </section>
 
     <!-- الزيارات والسلة المتروكة -->
@@ -1498,7 +1513,7 @@ window.askAssist = async () => {
   const q = $('as-q').value.trim(); if (!q) return toast('كتب السؤال');
   const btn = $('as-btn'); btn.disabled = true; btn.textContent = '🧠 كيحلل...';
   $('as-out').innerHTML = '<p class="text-xs text-zinc-400">... كنجمع الأرقام ونسول الفريق</p>';
-  const r = await teamCall({ mode: 'team', dept: $('as-dept').value, topic: q, context: storeContext() + '\n' + radarText() + '\n' + adsText() + '\n' + trafficText(), memory: '' });
+  const r = await teamCall({ mode: 'team', dept: $('as-dept').value, topic: q, context: storeContext() + '\n' + radarText() + '\n' + adsText() + '\n' + trafficText() + '\n' + postsText(), memory: '' });
   btn.disabled = false; btn.textContent = '🧠 سول';
   $('as-out').innerHTML = r && r.messages ? r.messages.map(bubble).join('') : '<p class="text-xs text-red-300">ما جاوبش دابا (الذكاء الاصطناعي واصل للحد أو السيرفر مشغول). عاود من بعد شوية.</p>';
   audit('سؤال للمساعد', q);
@@ -1632,6 +1647,63 @@ window.renderTraffic = () => {
     <div class="card p-4 space-y-2"><p class="font-black text-sm">🛒 السلة المتروكة (قبل 30 دقيقة أو أكثر)</p>${topAb ? `<p class="text-[11px] text-zinc-400">المنتجات الأكثر تركا:</p><div class="space-y-1">${topAb}</div>` : ''}<div class="space-y-1.5 pt-1">${abRows || '<p class="text-xs text-zinc-500">ما كاين حتى سلة متروكة ف هاد المدة.</p>'}</div><p class="text-[10px] text-zinc-500">التتبع مجهول، ما كنعرفوش شكون الزبون باش نتواصلو معاه. الفايدة: نعرفو فين كيوقفو وعلاش.</p></div>`;
 };
 const trafficText = () => { if (!sessions || !sessions.length) return ''; const T = trStats(7); return `👁️ تتبع الزيارات (7 أيام): ${T.S.length} زيارة، تحويل ${T.S.length ? (T.funnel[4][1] / T.S.length * 100).toFixed(1) : 0}%، المسار ${T.funnel.map(f => f[0] + ' ' + f[1]).join(' > ')}، سلل متروكة ${T.ab.length} بقيمة ${Math.round(T.lost)} MAD، المصادر: ${Object.entries(T.src).map(([k, v]) => k + ' ' + v.n).join('، ')}`; };
+
+// ===== المحتوى: حسابات + أفكار + ستوريات (api/social) =====
+let socialData = null, lastGen = null;
+const SOC = AI.replace('/api/ai', '/api/social');
+async function socCall(body) {
+  try { const tok = await auth.currentUser.getIdToken(); const r = await fetch(SOC, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(body) }); if (r.status === 401) return { ok: false, error: 'الدخول ما تقبلش، خرج ودخل عاود' }; return await r.json(); }
+  catch (e) { return { ok: false, error: 'السيرفر ما جاوبش' }; }
+}
+window.loadSocial = async () => {
+  $('so-acc').innerHTML = '<p class="text-xs text-zinc-400">...</p>';
+  const d = await socCall({ action: 'overview' });
+  const card = (n, st, cls, tx) => `<div class="card p-3 space-y-1"><div class="flex justify-between items-center"><p class="font-black text-sm">${n}</p><span class="text-[10px] px-2 py-0.5 rounded-full ${cls}">${st}</span></div><p class="text-[11px] text-zinc-400 leading-relaxed">${tx}</p></div>`;
+  const tt = card('TikTok', 'غير مربوط', 'bg-zinc-700/40 text-zinc-300', 'خاصو تطبيق TikTok for Developers معتمد + OAuth من الحساب. ما غاديش نعرض أرقام قبل ما يتخدم. دابا الأفكار كتولد ليه من أرقام المتجر.');
+  if (!d.configured) { socialData = null; $('so-acc').innerHTML = card('Instagram', 'غير مربوط', 'bg-amber-500/20 text-amber-300', `كينقص ف Vercel: <span dir="ltr">${esc((d.missing || []).join(', '))}</span>. التوكن (System User) خاصو صلاحيات: pages_show_list, pages_read_engagement, instagram_basic, instagram_manage_insights، والحساب ديال Instagram Business مربوط بالصفحة.`) + card('Facebook', 'غير مربوط', 'bg-amber-500/20 text-amber-300', 'نفس التوكن.') + tt; $('so-posts').innerHTML = ''; return; }
+  if (!d.ok) { socialData = null; $('so-acc').innerHTML = card('Meta', 'خطأ', 'bg-red-500/20 text-red-300', esc(d.error || '')) + tt; return; }
+  socialData = d;
+  $('so-acc').innerHTML = (d.ig ? card('Instagram @' + esc(d.ig.username), 'مربوط ✅', 'bg-emerald-500/20 text-emerald-300', `${mad(d.ig.followers)} متابع • ${d.ig.mediaCount} منشور`) : card('Instagram', 'غير مقروء', 'bg-amber-500/20 text-amber-300', esc((d.notes || []).join(' • ')))) + (d.fb ? card('Facebook ' + esc(d.fb.name), 'مربوط ✅', 'bg-emerald-500/20 text-emerald-300', `${mad(d.fb.followers)} متابع`) : card('Facebook', 'غير مقروء', 'bg-amber-500/20 text-amber-300', '')) + tt;
+  const top = ((d.ig && d.ig.posts) || []).slice().sort((a, b) => (b.er || 0) - (a.er || 0)).slice(0, 6);
+  $('so-posts').innerHTML = top.length ? `<p class="font-black text-sm px-1">🏆 أحسن منشورات Instagram (التفاعل ÷ المتابعين)</p>` + top.map(p => `<a target="_blank" rel="noopener" href="${esc(p.url)}" class="card p-3 block"><div class="flex justify-between text-[11px]"><span class="font-black">${esc(p.type)} • ${new Date(p.at).toLocaleDateString('fr-MA')}</span><span class="text-emerald-300 font-black">${p.er ?? '—'}%</span></div><p class="text-[12px] text-zinc-300 truncate">${esc(p.text)}</p><p class="text-[10px] text-zinc-500">❤️ ${p.likes} 💬 ${p.comments}${p.reach ? ' 👁️ ' + mad(p.reach) : ''}${p.saved ? ' 🔖 ' + p.saved : ''}${p.shares ? ' ↗️ ' + p.shares : ''}</p></a>`).join('') : '';
+};
+const postsText = () => socialData && socialData.ig ? socialData.ig.posts.slice().sort((a, b) => (b.er || 0) - (a.er || 0)).slice(0, 8).map(p => `${p.type}: "${p.text.slice(0, 80)}" إعجابات ${p.likes} تعليقات ${p.comments} وصول ${p.reach ?? '?'} حفظ ${p.saved ?? '?'} تفاعل ${p.er}%`).join('\n') : '';
+window.genIdeas = async () => {
+  const b = $('so-btn'); b.disabled = true; b.textContent = '✨ كيفكر... (حتى 40 ثانية)';
+  const sold = {}; allOrders.filter(o => o.status === 'تم التسليم').forEach(o => (o.items || []).forEach(i => { sold[i.name] = (sold[i.name] || 0) + (Number(i.qty) || 1); }));
+  const prods = products.filter(p => p.stock === undefined || Number(p.stock) > 0).sort((a, b) => (sold[b.name] || 0) - (sold[a.name] || 0)).slice(0, 12).map(p => `${p.name} — ${p.price} MAD — مبيعات ${sold[p.name] || 0}${p.oldPrice ? ' (ثمن قديم ' + p.oldPrice + ')' : ''}`).join('\n');
+  const d = await socCall({ action: 'ideas', context: storeContext() + '\n' + trafficText() + '\n' + adsText(), posts: postsText(), products: prods, brief: $('so-brief').value });
+  b.disabled = false; b.textContent = '✨ ولد الأفكار والستوريات';
+  if (!d.ok) { $('so-out').innerHTML = `<p class="text-xs text-red-300">${esc(d.error || 'وقع مشكل')}</p>`; return; }
+  lastGen = d; audit('أفكار محتوى', (d.ideas[0] || {}).title || '');
+  $('so-out').innerHTML = (d.summary ? `<div class="card p-3 text-[12px] text-zinc-200 leading-relaxed">📊 ${esc(d.summary)}</div>` : '') +
+    d.ideas.map((i, k) => `<div class="card p-3 space-y-1.5"><div class="flex justify-between gap-2"><p class="font-black text-sm">${esc(i.title)}</p><span class="text-[10px] px-2 py-0.5 rounded-full bg-[#DC0A14]/20 text-red-300 shrink-0">${esc(i.format)}</span></div>
+      <p class="text-[11px] text-zinc-400">🛍️ ${esc(i.product)}</p><p class="text-[12px]"><b>🎣 البداية:</b> ${esc(i.hook)}</p>
+      <ol class="text-[12px] text-zinc-300 list-decimal pr-5">${i.scenes.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+      <p class="text-[12px] whitespace-pre-line bg-black rounded-lg p-2">${esc(i.caption)}\n${esc(i.hashtags.join(' '))}</p><p class="text-[11px] text-emerald-300">📣 ${esc(i.cta)}</p><p class="text-[10px] text-zinc-500">💡 ${esc(i.why)}</p>
+      <button onclick="copyIdea(${k})" class="btn bg-black border border-[#242429] text-[11px]">📋 نسخ الكابشن</button></div>`).join('') +
+    d.stories.map((st, si) => `<div class="card p-3 space-y-2"><p class="font-black text-sm">📲 ستوري: ${esc(st.product)} <span class="text-[11px] text-zinc-400">• ${esc(st.goal)}</span></p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${st.frames.map((f, fi) => `<div class="rounded-xl bg-black p-2 space-y-1 text-[11px]"><p class="font-black text-[12px]">${esc(f.headline)}</p><p class="text-zinc-400">${esc(f.sub)}</p>${f.sticker ? `<p class="text-amber-300">🔖 ${esc(f.sticker)}</p>` : ''}<p class="text-zinc-500">${esc(f.visual)}</p><button onclick="storyPng(${si},${fi})" class="btn bg-[#DC0A14] w-full text-[10px] py-1">🖼️ PNG</button></div>`).join('')}</div></div>`).join('');
+};
+window.copyIdea = (k) => { const i = lastGen.ideas[k]; navigator.clipboard.writeText(i.caption + '\n' + i.hashtags.join(' ')).then(() => toast('تنسخ ✅'), () => toast('ما تنسخش')); };
+const wrapText = (c, t, x, y, w, lh) => { const words = String(t).split(/\s+/); let line = '', yy = y; for (const wd of words) { const tst = line ? line + ' ' + wd : wd; if (c.measureText(tst).width > w && line) { c.fillText(line, x, yy); line = wd; yy += lh; } else line = tst; } c.fillText(line, x, yy); return yy; };
+window.storyPng = async (si, fi) => {
+  const st = lastGen.stories[si], f = st.frames[fi]; if (!f) return;
+  const nm = String(st.product || '').toLowerCase();
+  const prod = products.find(p => String(p.name).toLowerCase().includes(nm) || nm.includes(String(p.name).toLowerCase().slice(0, 14))) || null;
+  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0b0b0e'); gr.addColorStop(.6, '#15090b'); gr.addColorStop(1, '#2a0509'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+  const rg = c.createRadialGradient(W / 2, 900, 50, W / 2, 900, 700); rg.addColorStop(0, 'rgba(220,10,20,.35)'); rg.addColorStop(1, 'rgba(220,10,20,0)'); c.fillStyle = rg; c.fillRect(0, 0, W, H);
+  c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#DC0A14'; c.font = '900 54px Cairo, Arial'; c.fillText('ELVON STORE', W / 2, 150);
+  c.fillStyle = '#fff'; c.font = '900 92px Cairo, Arial'; const ly = wrapText(c, f.headline, W / 2, 330, 900, 120);
+  if (f.sub) { c.fillStyle = '#d4d4d8'; c.font = '700 48px Cairo, Arial'; wrapText(c, f.sub, W / 2, ly + 100, 900, 66); }
+  const src = prod && prod.images && prod.images[0];
+  if (src) { await new Promise((res) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const s = Math.min(760 / im.width, 760 / im.height), w = im.width * s, h = im.height * s, x = (W - w) / 2, y = 700; c.save(); c.beginPath(); c.roundRect(x - 20, y - 20, w + 40, h + 40, 60); c.fillStyle = '#fff'; c.fill(); c.clip(); c.drawImage(im, x, y, w, h); c.restore(); res(); }; im.onerror = () => res(); im.src = src; }); }
+  if (prod) { c.fillStyle = '#DC0A14'; c.beginPath(); c.roundRect(W / 2 - 230, 1560, 460, 120, 60); c.fill(); c.fillStyle = '#fff'; c.font = '900 64px Cairo, Arial'; c.fillText(prod.price + ' درهم', W / 2, 1640); }
+  c.fillStyle = '#fff'; c.font = '900 52px Cairo, Arial'; c.fillText((f.cta || 'اطلب دابا') + ' • الدفع عند الاستلام', W / 2, 1790);
+  let ok = false; await new Promise(res => cv.toBlob(b => { if (!b) return res(); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `elvon-story-${si + 1}-${fi + 1}.png`; document.body.appendChild(a); a.click(); a.remove(); ok = true; res(); }, 'image/png'));
+  toast(ok ? '🖼️ تحمل الستوري' : 'ما قدرتش نصاوب الصورة (صورة المنتج ما مسموحش)');
+};
 // ===== الطلبات =====
 const OST = { 'جديد': 'bg-amber-500/15 text-amber-300', 'قيد التجهيز': 'bg-sky-500/15 text-sky-300', 'تم الشحن': 'bg-indigo-500/15 text-indigo-300', 'تم التسليم': 'bg-emerald-500/15 text-emerald-300', 'ملغي': 'bg-red-500/15 text-red-300' };
 let oStatus = '';
@@ -1953,7 +2025,7 @@ window.acManualTask = async () => {
   catch (e) { toast('ما تسجلاتش (الصلاحيات ولا الاتصال)'); }
 };
 
-window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads' && !adsData) loadAds(); if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'sys') { renderInt(); loadAudit(); } };
+window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'social', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads' && !adsData) loadAds(); if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'social' && !socialData) loadSocial(); if (t === 'sys') { renderInt(); loadAudit(); } };
 </script>
 </body>
 </html>
