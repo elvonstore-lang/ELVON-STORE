@@ -1,4 +1,4 @@
-# ELVON STORE
+# ELVON GROUPE
 
 Smartphone-accessories store (Tangier, Morocco). Arabic RTL, cash on delivery, WhatsApp ordering.
 The whole storefront and admin panel live in a single static file, `index.html`
@@ -24,7 +24,7 @@ The whole storefront and admin panel live in a single static file, `index.html`
 Or with Git:
 ```
 cd elvon-store
-git init && git add . && git commit -m "ELVON STORE"
+git init && git add . && git commit -m "ELVON GROUPE"
 git branch -M main
 git remote add origin https://github.com/YOUR-USER/elvon-store.git
 git push -u origin main
