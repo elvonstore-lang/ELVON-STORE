@@ -686,7 +686,7 @@ function processOrders(ordSnap, live) {
   customers = Object.values(map).sort((a, b) => b.last - a.last);
   // طلبات جديدة وصلات دابا
   const newIds = new Set(orders.filter(o => o.status === 'جديد').map(o => o._id));
-  if (live && knownNew) { const fresh = orders.filter(o => newIds.has(o._id) && !knownNew.has(o._id) && Date.now() - (o.createdAt || 0) < 3600e3); fresh.forEach(o => { toast(`🛎️ طلب جديد: ${o.customer || 'زبون'} • ${o.total} MAD`); notify('🛎️ طلب جديد ف ELVON STORE', `${o.customer || 'زبون'} من ${o.city || ''} • ${o.total} MAD`); }); }
+  if (live && knownNew) { const fresh = orders.filter(o => newIds.has(o._id) && !knownNew.has(o._id) && Date.now() - (o.createdAt || 0) < 3600e3); fresh.forEach(o => { toast(`🛎️ طلب جديد: ${o.customer || 'زبون'} • ${o.total} MAD`); notify('🛎️ طلب جديد ف ELVON GROUPE', `${o.customer || 'زبون'} من ${o.city || ''} • ${o.total} MAD`); }); }
   knownNew = newIds;
   if (!live) {
     $('f-cat').innerHTML = '<option value="">أي منتج شراو</option>' + Object.entries(CAT).map(([k, v]) => `<option value="${k}">شراو ${v}</option>`).join('');
@@ -731,7 +731,7 @@ window.pick = (id) => { picked = picked.includes(id) ? picked.filter(x => x !== 
 window.preset = (t) => { $('offer').value = t; };
 
 // ===== كتابة الرسائل =====
-const fallbackMsg = (c, offer) => `سلام ${c.name || ''} 👋\nمعاك ELVON STORE، شكرا على الثقة ديالك.\n${offer}\n${SITE}\n(إلا ما بغيتيش توصلك العروض، صيفط STOP)`;
+const fallbackMsg = (c, offer) => `سلام ${c.name || ''} 👋\nمعاك ELVON GROUPE، شكرا على الثقة ديالك.\n${offer}\n${SITE}\n(إلا ما بغيتيش توصلك العروض، صيفط STOP)`;
 window.newCode = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = 'ELV'; for (let i = 0; i < 4; i++) c += a[Math.floor(Math.random() * a.length)]; $('dc-code').value = c; };
 window.generate = async () => {
   let offer = $('offer').value.trim(); const list = audience();
@@ -774,7 +774,7 @@ window.generate = async () => {
 // ===== Broadcast: رسالة وحدة للكل =====
 let bcList = [];
 const BC_MAX = 256;
-const bcMsg = (offer) => `سلام 👋 معاك ELVON STORE\n${offer}\n🛒 ${SITE}\n💵 الدفع عند الاستلام • 🚚 التوصيل لجميع المدن\n(إلا ما بغيتيش توصلك العروض، صيفط STOP)`;
+const bcMsg = (offer) => `سلام 👋 معاك ELVON GROUPE\n${offer}\n🛒 ${SITE}\n💵 الدفع عند الاستلام • 🚚 التوصيل لجميع المدن\n(إلا ما بغيتيش توصلك العروض، صيفط STOP)`;
 window.broadcast = async () => {
   let offer = $('offer').value.trim(); const list = audience();
   if (!offer) return toast('كتب العرض ديالك اللول');
@@ -820,7 +820,7 @@ window.bcCopy = async () => { const t = $('bc-text').value; try { await navigato
 window.bcContacts = (g) => {
   const part = bcList.slice(g * BC_MAX, (g + 1) * BC_MAX);
   const clean = (t) => String(t || '').replace(/[\r\n;,]/g, ' ').trim();
-  const vcf = part.map(c => `BEGIN:VCARD\r\nVERSION:3.0\r\nFN:${clean((c.name || 'زبون') + ' ELVON')}\r\nN:${clean(c.name || 'زبون')};ELVON;;;\r\nTEL;TYPE=CELL:+212${c.phone}\r\nNOTE:ELVON STORE ${clean(c.city)}\r\nEND:VCARD`).join('\r\n');
+  const vcf = part.map(c => `BEGIN:VCARD\r\nVERSION:3.0\r\nFN:${clean((c.name || 'زبون') + ' ELVON')}\r\nN:${clean(c.name || 'زبون')};ELVON;;;\r\nTEL;TYPE=CELL:+212${c.phone}\r\nNOTE:ELVON GROUPE ${clean(c.city)}\r\nEND:VCARD`).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([vcf], { type: 'text/vcard' })); a.download = `elvon-zboun${g ? '-' + (g + 1) : ''}.vcf`; document.body.appendChild(a); a.click(); a.remove();
   toast(`📇 ${part.length} رقم تحملو`);
 };
@@ -888,7 +888,7 @@ function thanksList() {
 function thanksMsg(c) {
   const it = (c.lastOrder.items || [])[0] || {}, prod = String(it.name || 'الطلب ديالك').replace(/\s*\(.*?\)\s*$/, '');
   const link = it.id && products.some(p => p.id === it.id) ? `${SITE}#p=${it.id}&review` : SITE;
-  return `سلام ${c.name || ''} 👋\nشكرا بزاف على الثقة ف ELVON STORE ❤️\nوصلك ${prod} مزيان؟ إلا عجبك، عافاك خلي لينا تقييم صغير هنا، كيعاونا بزاف 🙏\n${link}` + (c.optIn ? `\n\n📌 سجل هاد الرقم عندك باسم ELVON STORE باش توصلك العروض ديالنا` : `\n\nوإلا بغيتي توصلك العروض والتخفيضات ديالنا قبل الناس، جاوبنا بـ "إيه" 🎁 وسجل هاد الرقم عندك باسم ELVON STORE`);
+  return `سلام ${c.name || ''} 👋\nشكرا بزاف على الثقة ف ELVON GROUPE ❤️\nوصلك ${prod} مزيان؟ إلا عجبك، عافاك خلي لينا تقييم صغير هنا، كيعاونا بزاف 🙏\n${link}` + (c.optIn ? `\n\n📌 سجل هاد الرقم عندك باسم ELVON GROUPE باش توصلك العروض ديالنا` : `\n\nوإلا بغيتي توصلك العروض والتخفيضات ديالنا قبل الناس، جاوبنا بـ "إيه" 🎁 وسجل هاد الرقم عندك باسم ELVON GROUPE`);
 }
 window.renderThanks = () => {
   const list = thanksList();
@@ -1120,8 +1120,8 @@ const ago = (t) => { const m = Math.round((Date.now() - t) / 6e4); return m < 60
 const AR_DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 function etaText(city) { const add = (n) => { const d = new Date(); let k = 0; while (k < n) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0) k++; } return `${AR_DAYS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`; }; return /طنجة/.test(city || '') ? `غدا ولا ${add(1)}` : `بين ${add(2)} و ${add(4)}`; }
 const itemsTxt = (o) => (o.items || []).map(i => `- ${i.name} ×${i.qty || 1}`).join('\n');
-function confirmMsg(o) { return `سلام ${o.customer || ''} 👋\nمعاك ELVON STORE. توصلنا بالطلب ديالك رقم ${o.id || o._id}:\n${itemsTxt(o)}\nالمجموع: ${o.total} درهم (كتخلص ملي يوصلك)\nالعنوان: ${o.city || ''}، ${o.address || ''}\n🚚 كيوصلك ${etaText(o.city)} إن شاء الله\n\nواش نأكدو ليك الطلب؟ جاوبنا بـ "نعم" ✅`; }
-function shipMsg(o) { return `سلام ${o.customer || ''} 👋\nالطلب ديالك رقم ${o.id || o._id} خرج مع التوصيل 🚚 وغادي يوصلك ${etaText(o.city)}.\nوجد ${o.total} درهم عافاك، والموزع غادي يعيط ليك قبل ما يوصل.\nشكرا على الثقة ف ELVON STORE ❤️`; }
+function confirmMsg(o) { return `سلام ${o.customer || ''} 👋\nمعاك ELVON GROUPE. توصلنا بالطلب ديالك رقم ${o.id || o._id}:\n${itemsTxt(o)}\nالمجموع: ${o.total} درهم (كتخلص ملي يوصلك)\nالعنوان: ${o.city || ''}، ${o.address || ''}\n🚚 كيوصلك ${etaText(o.city)} إن شاء الله\n\nواش نأكدو ليك الطلب؟ جاوبنا بـ "نعم" ✅`; }
+function shipMsg(o) { return `سلام ${o.customer || ''} 👋\nالطلب ديالك رقم ${o.id || o._id} خرج مع التوصيل 🚚 وغادي يوصلك ${etaText(o.city)}.\nوجد ${o.total} درهم عافاك، والموزع غادي يعيط ليك قبل ما يوصل.\nشكرا على الثقة ف ELVON GROUPE ❤️`; }
 async function setStatus(o, patch) {
   const { status, ...rest } = patch;
   if (status) return admin.updateOrderStatus(o, status, rest); // مخزون + عملات + تتبع الزبون
@@ -1799,7 +1799,7 @@ function drawStory(c, f, prod, im, t, idx, total) {
   c.direction = 'rtl'; c.textAlign = 'center';
   // شريط التقدم (مثل ستوري إنستغرام)
   if (total > 1) { const gap = 12, bw = (W - 80 - gap * (total - 1)) / total; for (let k = 0; k < total; k++) { c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(40 + k * (bw + gap), 60, bw, 8); c.fillStyle = '#fff'; c.fillRect(40 + k * (bw + gap), 60, bw * (k < idx ? 1 : k === idx ? Math.min(1, t / 3) : 0), 8); } }
-  c.globalAlpha = ease(t / .4); c.fillStyle = '#DC0A14'; c.font = '900 54px Cairo, Arial'; c.fillText('ELVON STORE', W / 2, 160);
+  c.globalAlpha = ease(t / .4); c.fillStyle = '#DC0A14'; c.font = '900 54px Cairo, Arial'; c.fillText('ELVON GROUPE', W / 2, 160);
   const hy = 330 + (1 - ease((t - .1) / .5)) * 80; c.globalAlpha = ease((t - .1) / .5); c.fillStyle = '#fff'; c.font = '900 92px Cairo, Arial'; const ly = wrapText(c, f.headline, W / 2, hy, 900, 120);
   if (f.sub) { c.globalAlpha = ease((t - .45) / .5); c.fillStyle = '#d4d4d8'; c.font = '700 48px Cairo, Arial'; wrapText(c, f.sub, W / 2, ly + 100 + (1 - ease((t - .45) / .5)) * 40, 900, 66); }
   c.globalAlpha = 1;
