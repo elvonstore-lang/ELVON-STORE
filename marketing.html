@@ -1159,7 +1159,7 @@ window.setCost = (id, v) => { cfg.costs = cfg.costs || {}; cfg.costs[id] = Numbe
 window.renderCosts = () => {
   const q = $('cost-search').value.trim().toLowerCase(), c = cfg.costs || {};
   $('cost-list').innerHTML = products.filter(p => !q || String(p.name).toLowerCase().includes(q)).map(p => { const v = Number(c[p.id]) || '', m = v ? Math.round((p.price - v) / p.price * 100) : null;
-    return `<div class="flex items-center gap-2 rounded-xl bg-black p-2"><p class="flex-1 min-w-0 text-[12px] font-bold truncate">${esc(p.name)}</p><span class="text-[11px] text-zinc-400 shrink-0">يتباع ${esc(p.price)}</span>
+    return `<div class="flex items-center gap-2 rounded-xl bg-black p-2"><img src="${esc((p.images && p.images[0]) || 'favicon.svg')}" class="w-11 h-11 rounded-lg object-cover bg-[#111] shrink-0" alt="" loading="lazy" decoding="async"><p class="flex-1 min-w-0 text-[12px] font-bold truncate">${esc(p.name)}</p><span class="text-[11px] text-zinc-400 shrink-0">يتباع ${esc(p.price)}</span>
       <input type="number" min="0" data-cost="${esc(p.id)}" value="${v}" placeholder="الشرا" class="inp w-20 text-center py-1" oninput="setCost(this.dataset.cost, this.value)">
       ${m !== null ? `<span class="text-[10px] font-black w-10 text-center ${m < 20 ? 'text-red-300' : m < 40 ? 'text-amber-300' : 'text-emerald-400'}">${m}%</span>` : '<span class="w-10"></span>'}</div>`; }).join('');
 };
