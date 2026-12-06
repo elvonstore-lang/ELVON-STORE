@@ -366,6 +366,7 @@
       <div class="card p-4 space-y-2"><p class="font-black">✅ مركز تأكيد الطلبات</p>
         <p class="text-[11px] text-zinc-400">ف المغرب، أكبر خسارة هي الطلبات اللي كيترفضو ف الباب. أكد كل طلب ف أقل من ساعة (بالتيليفون ولا واتساب)، وصيفط تذكير قبل التوصيل. الطلبات القدام هوما اللولين.</p>
         <div id="confirm-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <div class="flex flex-wrap gap-2 items-center"><select id="cf-day" class="inp w-auto" onchange="document.getElementById('cf-date').value='';renderConfirm()"><option value="">كاع الأيام</option><option value="today">📅 اليوم</option><option value="yday">البارح</option><option value="7">آخر 7 أيام</option><option value="30">آخر 30 يوم</option></select><input id="cf-date" type="date" class="inp w-auto" onchange="document.getElementById('cf-day').value='';renderConfirm()"><button onclick="document.getElementById('cf-day').value='';document.getElementById('cf-date').value='';renderConfirm()" class="btn bg-black border border-[#242429] text-[11px] py-1.5">مسح</button></div>
         <label class="flex items-center gap-2 text-[11px] text-zinc-400 font-bold"><input id="show-tests" type="checkbox" onchange="renderConfirm()" class="w-4 h-4 accent-[#DC0A14]"> بين حتى طلبات التجربة</label>
       </div>
       <p class="text-sm font-black">🆕 كيتسناو التأكيد</p><div id="confirm-list" class="space-y-2"></div>
@@ -1118,7 +1119,8 @@ async function setStatus(o, patch) {
 window.renderConfirm = () => {
   const k = kpis(), tests = $('show-tests').checked;
   $('confirm-kpis').innerHTML = [['نسبة التأكيد', k.confirm, 'الهدف 75%+'], ['نسبة الإلغاء', k.cancel, 'الهدف أقل من 20%'], ['نسبة التسليم', k.delivered, 'الهدف 85%+'], ['وقت التأكيد', k.confirmHours === '—' ? '—' : k.confirmHours + ' س', 'الهدف أقل من 1 ساعة']].map(([a, b, c]) => `<div class="rounded-xl bg-black p-2"><p class="text-[10px] text-zinc-400">${a}</p><p class="text-lg font-black">${b}</p><p class="text-[9px] text-zinc-500">${c}</p></div>`).join('');
-  const waiting = allOrders.filter(o => o.status === 'جديد' && (tests || !isTest(o))).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  const cfd = (o) => inDayFilter(o.createdAt, $('cf-day').value, $('cf-date').value);
+  const waiting = allOrders.filter(o => o.status === 'جديد' && cfd(o) && (tests || !isTest(o))).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   const badge = $('confirm-badge'); const nReal = allOrders.filter(o => o.status === 'جديد' && !isTest(o)).length; badge.textContent = nReal; badge.classList.toggle('hidden', !nReal);
   const card = (o, ship, prep) => { const age = Date.now() - (o.createdAt || 0), late = !ship && !prep && age > 36e5, okPh = okPhone(normPhone(o.phone));
     return `<div class="card p-3 space-y-2 ${late ? 'border-[#DC0A14]' : ''}">
@@ -1132,11 +1134,11 @@ window.renderConfirm = () => {
         <button onclick="noAnswer('${o._id}')" class="btn bg-black border border-[#242429] text-[11px] py-1.5">🔁 ما جاوبش</button>
         <button onclick="cancelOrder('${o._id}')" class="btn bg-black border border-red-500/40 text-red-300 text-[11px] py-1.5">🛑 إلغاء</button>`}
       </div></div>`; };
-  $('confirm-list').innerHTML = waiting.map(o => card(o, false)).join('') || '<p class="text-xs text-emerald-400 text-center py-4">✅ ما كاين حتى طلب كيتسنى التأكيد</p>';
-  const prep = allOrders.filter(o => o.status === 'قيد التجهيز' && (tests || !isTest(o))).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-  $('prep-list').innerHTML = prep.map(o => card(o, false, true)).join('') || '<p class="text-xs text-zinc-500 text-center py-4">ما كاين حتى طلب كيتوجد</p>';
-  const ship = allOrders.filter(o => o.status === 'تم الشحن' && (tests || !isTest(o))).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-  $('ship-list').innerHTML = ship.map(o => card(o, true)).join('') || '<p class="text-xs text-zinc-500 text-center py-4">ما كاين حتى طلب ف الطريق</p>';
+  $('confirm-list').innerHTML = groupByDay(waiting, o => card(o, false)) || '<p class="text-xs text-emerald-400 text-center py-4">✅ ما كاين حتى طلب كيتسنى التأكيد</p>';
+  const prep = allOrders.filter(o => o.status === 'قيد التجهيز' && cfd(o) && (tests || !isTest(o))).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  $('prep-list').innerHTML = groupByDay(prep, o => card(o, false, true)) || '<p class="text-xs text-zinc-500 text-center py-4">ما كاين حتى طلب كيتوجد</p>';
+  const ship = allOrders.filter(o => o.status === 'تم الشحن' && cfd(o) && (tests || !isTest(o))).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  $('ship-list').innerHTML = groupByDay(ship, o => card(o, true)) || '<p class="text-xs text-zinc-500 text-center py-4">ما كاين حتى طلب ف الطريق</p>';
 };
 
 // تصدير الطلبات المؤكدة (قيد التجهيز) كـ CSV جاهز للشركة. الأعمدة عامة: كل شركة كتبدل أسماء الأعمدة، عدّلها ف لوحتهم عند الاستيراد.
@@ -1152,6 +1154,13 @@ window.exportShipCsv = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   toast(`⬇️ تصدّر ${rows.length} طلب` + (bad ? ` • ⚠️ ${bad} برقم غالط` : ''));
 };
+const D_MS = 864e5, MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'];
+const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const dayKey = (t) => { const d = new Date(t || 0); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const inDayFilter = (t, sel, pick) => { const T0 = dayStart(); t = t || 0; if (pick) return dayKey(t) === pick; if (sel === 'today') return t >= T0; if (sel === 'yday') return t >= T0 - D_MS && t < T0; if (sel === '7') return t >= T0 - 6 * D_MS; if (sel === '30') return t >= T0 - 29 * D_MS; return true; };
+const dayLabel = (t) => { const k = dayKey(t), d = new Date(t || 0), T0 = dayStart(), l = `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; return k === dayKey(T0) ? 'اليوم • ' + l : k === dayKey(T0 - D_MS) ? 'البارح • ' + l : l; };
+const dayHeader = (t, list) => { const k = dayKey(t), g = list.filter(o => dayKey(o.createdAt) === k), sum = g.filter(o => o.status !== 'ملغي').reduce((a, o) => a + (Number(o.total) || 0), 0); return `<div class="flex items-center justify-between rounded-xl bg-[#DC0A14]/15 border border-[#DC0A14]/30 px-3 py-2"><p class="text-sm font-black">📅 ${esc(dayLabel(t))}</p><p class="text-[11px] text-zinc-300 font-bold">${g.length} طلب • ${sum} MAD</p></div>`; };
+const groupByDay = (list, render) => { let last = ''; return list.map(o => { const k = dayKey(o.createdAt); let h = ''; if (k !== last) { last = k; h = dayHeader(o.createdAt, list); } return h + render(o); }).join(''); };
 const findOrder = (id) => allOrders.find(o => o._id === id);
 window.waOrder = async (id, ship) => { const o = findOrder(id); const n = normPhone(o.phone); if (!okPhone(n)) return toast('الرقم ديال هاد الزبون غالط، عيط ليه ولا ألغي الطلب'); window.open(`https://wa.me/212${n}?text=${encodeURIComponent(ship ? shipMsg(o) : confirmMsg(o))}`, '_blank', 'noopener'); if (ship) { await setStatus(o, { remindedAt: Date.now() }); } else { await setStatus(o, { attempts: (o.attempts || 0) + 1, lastAttemptAt: Date.now() }); } renderConfirm(); };
 window.confirmOrder = async (id) => { const o = findOrder(id); await setStatus(o, { status: 'قيد التجهيز', confirmedAt: Date.now() }); renderConfirm(); toast('✅ تأكد الطلب، ولا "قيد التجهيز"'); };
@@ -1759,19 +1768,14 @@ window.setOS = (v) => { oStatus = v; window.oLimit = 40; renderOrders(); };
 window.renderOrders = () => {
   if (!$('o-list')) return;
   const q = $('o-search').value.trim().toLowerCase(), ch = $('o-chan').value, lim = window.oLimit;
-  const dsel = $('o-day').value, dpick = $('o-date').value, d0 = new Date(); d0.setHours(0, 0, 0, 0); const T0 = d0.getTime(), D = 864e5;
-  const dayKey = (t) => { const d = new Date(t || 0); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  const inDay = (o) => { const t = o.createdAt || 0; if (dpick) return dayKey(t) === dpick; if (dsel === 'today') return t >= T0; if (dsel === 'yday') return t >= T0 - D && t < T0; if (dsel === '7') return t >= T0 - 6 * D; if (dsel === '30') return t >= T0 - 29 * D; return true; };
-  const base = allOrders.filter(o => inDay(o) && (!ch || (ch === 'site') === (o.channel === 'الموقع')) && (!q || [o.customer, o.phone, o.city, o._id].join(' ').toLowerCase().includes(q)));
+  const dsel = $('o-day').value, dpick = $('o-date').value;
+  const base = allOrders.filter(o => inDayFilter(o.createdAt, dsel, dpick) && (!ch || (ch === 'site') === (o.channel === 'الموقع')) && (!q || [o.customer, o.phone, o.city, o._id].join(' ').toLowerCase().includes(q)));
   const cnt = (st) => base.filter(o => !st || o.status === st).length;
   $('o-chips').innerHTML = ['', ...admin.STATUSES].map(st => `<button onclick="setOS('${st}')" class="btn shrink-0 text-[11px] py-1 border border-[#242429] ${oStatus === st ? 'bg-[#DC0A14]' : 'bg-black'}">${st || 'الكل'} ${cnt(st)}</button>`).join('');
   const list = base.filter(o => !oStatus || o.status === oStatus).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  const MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'];
-  const dayName = (t) => { const k = dayKey(t), d = new Date(t || 0), lbl = `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; return k === dayKey(T0) ? 'اليوم • ' + lbl : k === dayKey(T0 - D) ? 'البارح • ' + lbl : lbl; };
-  const dayStats = {}; list.forEach(o => { const k = dayKey(o.createdAt), x = dayStats[k] || (dayStats[k] = { n: 0, sum: 0 }); x.n++; if (o.status !== 'ملغي') x.sum += Number(o.total) || 0; });
   let lastDay = '';
   $('o-list').innerHTML = list.slice(0, lim).map(o => { const n = normPhone(o.phone), okp = okPhone(n); const k = dayKey(o.createdAt); let head = '';
-    if (k !== lastDay) { lastDay = k; const st = dayStats[k]; head = `<div class="col-span-full flex items-center justify-between rounded-xl bg-[#DC0A14]/15 border border-[#DC0A14]/30 px-3 py-2 mt-1"><p class="text-sm font-black">📅 ${esc(dayName(o.createdAt))}</p><p class="text-[11px] text-zinc-300 font-bold">${st.n} طلب • ${st.sum} MAD</p></div>`; }
+    if (k !== lastDay) { lastDay = k; head = dayHeader(o.createdAt, list).replace('class="flex', 'class="col-span-full flex'); }
     return head + `<div class="card p-3 space-y-2"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-sm font-black">${esc(o.customer || 'زبون')} <span class="text-[10px] px-1.5 rounded ${OST[o.status] || ''}">${esc(o.status)}</span> <span class="text-[10px] text-zinc-500">${o.channel === 'الموقع' ? '🌐' : '💬'}</span></p>
       <p class="text-[11px] text-zinc-400" dir="ltr">${esc(o.phone || '')}</p><p class="text-[11px] text-zinc-400">${esc(o.city || '')} • ${esc(o.address || '')}</p><p class="text-[11px] text-zinc-300 whitespace-pre-line">${esc(itemsTxt(o))}</p></div>
       <div class="text-left shrink-0"><p class="text-base font-black text-[#DC0A14]">${esc(o.total)} MAD</p><p class="text-[10px] text-zinc-500">${ago(o.createdAt || Date.now())}</p></div></div>
