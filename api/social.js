@@ -19,9 +19,12 @@ const safe = async (p) => { try { return await g(p); } catch { return null; } };
 async function overview() {
   const out = { ok: true, ig: null, fb: null, notes: [] };
   let pageId = process.env.META_PAGE_ID || '', igId = '';
-  const pages = await g('me/accounts?fields=id,name,instagram_business_account&limit=20');
-  const pg = (pages.data || []).find(p => !pageId || p.id === pageId) || (pages.data || [])[0];
-  if (!pg) return { ok: false, error: 'ما لقيت حتى صفحة Facebook مربوطة بالتوكن. عطي System User صلاحية على الصفحة.' };
+  let pg = null;
+  const pages = await safe('me/accounts?fields=id,name,instagram_business_account&limit=20');
+  pg = ((pages && pages.data) || []).find(p => !pageId || p.id === pageId) || (!pageId ? ((pages && pages.data) || [])[0] : null);
+  // System User: me/accounts كتجي خاوية غالبا، كنجيبو الصفحة مباشرة بالـID
+  if (!pg && pageId) pg = await safe(`${pageId}?fields=id,name,instagram_business_account`);
+  if (!pg) return { ok: false, error: 'ما لقيت الصفحة. تأكد META_SOCIAL_TOKEN فيه pages_show_list + pages_read_engagement، وأن elvon-agent عندو صلاحية على الصفحة.' };
   pageId = pg.id; igId = pg.instagram_business_account && pg.instagram_business_account.id;
   // Facebook
   const fb = await safe(`${pageId}?fields=name,fan_count,followers_count`);
