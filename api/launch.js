@@ -7,6 +7,7 @@ const dev = require('./dev.js');
 const META_V = 'v21.0';
 const ORIGINS = ['https://elvonstore-lang.github.io', 'https://elvon-store.vercel.app'];
 const SITE = () => (process.env.SITE_URL || 'https://elvonstore-lang.github.io/ELVON-STORE/').replace(/\/?$/, '/');
+const RATE = (cur) => cur === 'MAD' ? 1 : cur === 'USD' ? (Number(process.env.META_MAD_PER_USD) || 10) : (cur === 'EUR' ? (Number(process.env.META_MAD_PER_EUR) || 10.8) : 0);
 const MAX_BUDGET = () => Math.min(500, Math.max(10, Number(process.env.META_MAX_DAILY_MAD) || 50));
 const MIN_BUDGET = 10;
 const CTA = ['SHOP_NOW', 'LEARN_MORE', 'ORDER_NOW'];
@@ -79,13 +80,14 @@ async function create(body) {
   const done = {}; // باش إلا وقع خطأ ف نص الطريق نعرفو شنو تصاوب (ديما PAUSED)
   try {
     const acct = await meta(c.token, `act_${c.acc}?fields=currency,account_status,disable_reason`);
-    if (acct.currency !== 'MAD') return { status: 200, data: { ok: false, error: `عملة الحساب ${acct.currency} (خاصها تكون MAD). ما صاوبتش والو.` } };
+    const rate = RATE(acct.currency);
+    if (!rate) return { status: 200, data: { ok: false, error: `عملة الحساب ${acct.currency} ما مدعومةش (MAD/USD/EUR). ما صاوبتش والو.` } };
     if (acct.account_status !== 1) return { status: 200, data: { ok: false, error: 'الحساب الإعلاني ماشي نشيط (تحقق من طريقة الدفع ف Meta)' } };
     const link = `${SITE()}?utm_source=meta&utm_medium=paid&utm_campaign=elvon_ai#p=${pid}`;
     const tag = new Date().toISOString().slice(0, 10);
     const camp = await meta(c.token, `act_${c.acc}/campaigns`, { name: `${plan.campaignName} • ${tag}`, objective: 'OUTCOME_TRAFFIC', status: 'PAUSED', special_ad_categories: [] });
     done.campaign = camp.id;
-    const adset = await meta(c.token, `act_${c.acc}/adsets`, { name: `${plan.campaignName} • جمهور`, campaign_id: camp.id, daily_budget: String(plan.dailyBudgetMAD * 100), billing_event: 'IMPRESSIONS', optimization_goal: 'LANDING_PAGE_VIEWS', bid_strategy: 'LOWEST_COST_WITHOUT_CAP', targeting: targeting(plan.audience), status: 'PAUSED' });
+    const adset = await meta(c.token, `act_${c.acc}/adsets`, { name: `${plan.campaignName} • جمهور`, campaign_id: camp.id, daily_budget: String(Math.max(100, Math.round(plan.dailyBudgetMAD / rate * 100))), billing_event: 'IMPRESSIONS', optimization_goal: 'LANDING_PAGE_VIEWS', bid_strategy: 'LOWEST_COST_WITHOUT_CAP', targeting: targeting(plan.audience), status: 'PAUSED' });
     done.adset = adset.id;
     const up = await meta(c.token, `act_${c.acc}/adimages`, { bytes: m[2] });
     const hash = up.images && Object.values(up.images)[0] && Object.values(up.images)[0].hash;
@@ -111,8 +113,11 @@ async function setStatus(body) {
     const camp = await meta(c.token, `${id}?fields=name,account_id`);
     if (String(camp.account_id) !== c.acc || !/^ELVON/.test(camp.name || '')) return { status: 403, data: { ok: false, error: 'هاد الحملة ماشي من صنع ELVON AI' } };
     if (want === 'ACTIVE') {
+      const acct = await meta(c.token, `act_${c.acc}?fields=currency`);
+      const rate = RATE(acct.currency);
+      if (!rate) return { status: 200, data: { ok: false, error: 'عملة غير مدعومة' } };
       const sets = await meta(c.token, `${id}/adsets?fields=daily_budget&limit=25`);
-      const bad = (sets.data || []).find(s => !(Number(s.daily_budget) > 0) || Number(s.daily_budget) / 100 > MAX_BUDGET());
+      const bad = (sets.data || []).find(s => !(Number(s.daily_budget) > 0) || (Number(s.daily_budget) / 100) * rate > MAX_BUDGET() + 1);
       if (bad) return { status: 200, data: { ok: false, error: `الميزانية فوق الحد (${MAX_BUDGET()} MAD/نهار)` } };
     }
     await meta(c.token, id, { status: want });
