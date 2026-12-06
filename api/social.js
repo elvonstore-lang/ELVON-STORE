@@ -23,8 +23,10 @@ async function overview() {
   const pages = await safe('me/accounts?fields=id,name,instagram_business_account&limit=20');
   pg = ((pages && pages.data) || []).find(p => !pageId || p.id === pageId) || (!pageId ? ((pages && pages.data) || [])[0] : null);
   // System User: me/accounts كتجي خاوية غالبا، كنجيبو الصفحة مباشرة بالـID
-  if (!pg && pageId) pg = await safe(`${pageId}?fields=id,name,instagram_business_account`);
-  if (!pg) return { ok: false, error: 'ما لقيت الصفحة. تأكد META_SOCIAL_TOKEN فيه pages_show_list + pages_read_engagement، وأن elvon-agent عندو صلاحية على الصفحة.' };
+  let why = '';
+  if (!pg && pageId) { try { pg = await g(`${pageId}?fields=id,name,instagram_business_account`); } catch (e) { why = ' | Meta: ' + String(e.message).slice(0, 160) + (e.code ? ' (code ' + e.code + ')' : ''); } }
+  const which = process.env.META_SOCIAL_TOKEN ? 'SOCIAL' : 'ADS(fallback: META_SOCIAL_TOKEN ما مقروياش)';
+  if (!pg) return { ok: false, error: 'ما لقيت الصفحة. تأكد META_SOCIAL_TOKEN فيه pages_show_list + pages_read_engagement، وأن elvon-agent عندو صلاحية على الصفحة. [token=' + which + ']' + why };
   pageId = pg.id; igId = pg.instagram_business_account && pg.instagram_business_account.id;
   // Facebook
   const fb = await safe(`${pageId}?fields=name,fan_count,followers_count`);
