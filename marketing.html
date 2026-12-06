@@ -294,6 +294,7 @@
         <div id="o-chips" class="flex gap-1.5 overflow-x-auto pb-1"></div>
       </div>
       <div id="o-list" class="grid lg:grid-cols-2 gap-3"></div>
+      <button id="o-purge" onclick="purgeNewOrders()" class="btn bg-black border border-red-500/40 text-red-300 w-full hidden"></button>
       <button id="o-more" onclick="oLimit+=40;renderOrders()" class="btn bg-black border border-[#242429] w-full hidden">عرض المزيد</button>
     </section>
 
@@ -586,7 +587,7 @@ const toast = (t) => { const e = $('toast'); e.textContent = t; e.classList.remo
 const CAT = { chargers: 'شواحن وكابلات', audio: 'سماعات', protection: 'كفرات وحماية', watches: 'ساعات', powerbanks: 'باور بانك', holders: 'حوامل وستاندات', car: 'إكسسوارات السيارات' };
 let products = [], customers = [], picked = [], drafts = [], campaigns = [], allOrders = [], currentCampaign = null, meetings = [], cfg = { costs: {} }, reviewsSum = null, shop = {};
 const compress = (src, max, q) => new Promise(res => { const im = new Image(); im.onload = () => { const r = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * r)); c.height = Math.max(1, Math.round(im.height * r)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', q)); }; im.onerror = () => res(src); im.src = src; });
-const admin = (await import('./mk-admin.js?v=1')).createAdmin({
+const admin = (await import('./mk-admin.js?v=2')).createAdmin({
   db, F: { doc, getDoc, setDoc, getDocs, deleteDoc, collection }, getProducts: () => products, notify: toast, compress,
   onChange: () => { try { renderProducts(); renderDashboard(); renderNotifs(); renderOrders(); renderConfirm(); } catch (e) {} }
 });
@@ -1782,6 +1783,21 @@ window.renderOrders = () => {
       <div class="flex flex-wrap gap-1.5 items-center"><select class="inp w-auto text-[12px] py-1.5" onchange="changeOrder('${o._id}', this.value)">${admin.STATUSES.map(st => `<option ${st === o.status ? 'selected' : ''}>${st}</option>`).join('')}</select>
         <a href="tel:${esc(o.phone || '')}" class="btn bg-black border border-[#242429] text-[11px] py-1.5">📞</a>${okp ? `<a target="_blank" rel="noopener" href="https://wa.me/212${n}" class="btn bg-[#25D366] text-black text-[11px] py-1.5">💬</a>` : ''}</div></div>`; }).join('') || '<p class="text-xs text-zinc-500 col-span-full text-center py-6">ما كاين حتى طلب.</p>';
   $('o-more').classList.toggle('hidden', list.length <= lim);
+  const pg = $('o-purge'); if (pg) { const show = oStatus === 'جديد' && list.length > 0; pg.classList.toggle('hidden', !show); pg.textContent = `🗑️ مسح هاد ${list.length} طلب "جديد" (طلبات تجريبية)`; }
+};
+window.purgeNewOrders = async () => {
+  const dsel = $('o-day').value, dpick = $('o-date').value, q = $('o-search').value.trim().toLowerCase(), ch = $('o-chan').value;
+  const list = allOrders.filter(o => o.status === 'جديد' && inDayFilter(o.createdAt, dsel, dpick) && (!ch || (ch === 'site') === (o.channel === 'الموقع')) && (!q || [o.customer, o.phone, o.city, o._id].join(' ').toLowerCase().includes(q)));
+  if (!list.length) return toast('ما كاين والو نمسح');
+  const blob = new Blob([JSON.stringify(list, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'elvon-orders-backup-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  const w = prompt(`⚠️ غادي تمسح ${list.length} طلب "جديد" نهائيا (تحمّلات نسخة احتياطية ف الداوند).\nباش تأكد كتب: مسح`);
+  if (w !== 'مسح') return toast('تلغى المسح');
+  let ok = 0, fail = 0; const gone = new Set();
+  for (const o of list) { try { if (await admin.deleteOrder(o)) { ok++; gone.add(o._id); } else fail++; } catch (e) { fail++; } }
+  allOrders = allOrders.filter(o => !gone.has(o._id));
+  audit('مسح طلبات تجريبية', `${ok} تمسحو، ${fail} فشلو`);
+  toast(`🗑️ تمسحو ${ok} طلب` + (fail ? ` • ⚠️ ${fail} فشلو` : '')); renderOrders(); renderConfirm();
 };
 window.changeOrder = async (id, st) => {
   const o = findOrder(id); if (!o || o.status === st) return;
