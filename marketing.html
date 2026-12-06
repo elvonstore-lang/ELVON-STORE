@@ -236,6 +236,17 @@
         <button onclick="loadAds()" class="btn bg-black border border-[#242429]">🔄</button>
       </div>
       <div id="ad-body" class="space-y-3"><p class="text-xs text-zinc-500">ضغط 🔄 باش تجيب الأرقام.</p></div>
+      <div class="card p-4 space-y-3 border border-[#DC0A14]/30">
+        <p class="font-black">🚀 الـAI كيصاوب ليك حملة (متوقفة حتى توافق)</p>
+        <p class="text-[11px] text-zinc-400">كتختار المنتج والميزانية، الـAI كيكتب الإعلان ويحدد الجمهور. من بعد كتوافق، والحملة كتتصاوب ف Meta <b>متوقفة</b> وما كتصرف والو حتى تضغط "فعّل".</p>
+        <div id="ln-status" class="text-[11px]"></div>
+        <div class="grid sm:grid-cols-3 gap-2">
+          <select id="ln-prod" class="inp sm:col-span-2"></select>
+          <input id="ln-budget" type="number" min="10" value="40" class="inp" placeholder="الميزانية ف النهار (MAD)">
+        </div>
+        <button onclick="lnPropose()" class="btn bg-[#DC0A14] w-full">✨ اقترح ليا حملة</button>
+        <div id="ln-plan" class="space-y-2"></div>
+      </div>
     </section>
 
     <!-- تطوير الموقع بالذكاء الاصطناعي: اقتراح فقط، والموافقة ديالك -->
@@ -1594,6 +1605,67 @@ window.loadAds = async () => {
 };
 const adsText = () => adsData ? `📣 أرقام Meta Ads الحقيقية (${adsData.preset}): صرف ${adsData.totals.spend} ${adsData.currency}، نقرات ${adsData.totals.clicks}، مشتريات ${adsData.totals.purchases}، محادثات ${adsData.totals.messages}، CPA ${adsData.totals.cpa ?? 'غير متوفر'}، ROAS ${adsData.totals.roas ?? 'غير متوفر'}. الحملات: ` + adsData.campaigns.slice(0, 8).map(c => `${c.name} (صرف ${c.spend}، نتائج ${c.purchases || c.messages}، CPA ${c.cpa ?? '—'})`).join(' | ') : '';
 
+
+// ===== إطلاق الحملات بالـAI (api/launch): اقتراح ← موافقتك ← تصاوب متوقفة ← تفعيل بتأكيد =====
+const LAUNCH = AI.replace('/api/ai', '/api/launch');
+async function lnCall(body) {
+  try { const tok = await auth.currentUser.getIdToken(); const r = await fetch(LAUNCH, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(body) }); if (r.status === 401) return { ok: false, error: 'خاصك تدخل من جديد' }; return await r.json(); }
+  catch (e) { return { ok: false, error: 'السيرفر ما جاوبش' }; }
+}
+let lnState = { plan: null, prod: null, max: 50 };
+window.lnInit = async () => {
+  const sel = $('ln-prod'); if (!sel) return;
+  const keep = sel.value; sel.innerHTML = products.filter(p => (p.stock == null || p.stock > 0)).map(p => `<option value="${esc(p.id)}">${esc(p.name)} — ${esc(p.price)} MAD</option>`).join(''); if (keep) sel.value = keep;
+  const d = await lnCall({ action: 'status' });
+  if (d.ok) { lnState.max = d.maxDailyMAD; $('ln-budget').max = d.maxDailyMAD; $('ln-status').innerHTML = d.ready ? `<span class="text-emerald-400">✅ الربط جاهز • الحد الأقصى ${d.maxDailyMAD} MAD/نهار</span>` : `<span class="text-amber-300">⚠️ ناقص ف Vercel: ${esc(d.missing.join('، '))} (تقدر تقترح الحملة، ولكن ما غاديش تصاوبها حتى تكمل)</span>`; }
+  else $('ln-status').innerHTML = `<span class="text-red-300">${esc(d.error || 'خطأ')}</span>`;
+};
+window.lnPropose = async () => {
+  const p = products.find(x => x.id === $('ln-prod').value); if (!p) return toast('اختار منتج');
+  const budget = Math.min(lnState.max, Math.max(10, Number($('ln-budget').value) || 40));
+  $('ln-plan').innerHTML = '<p class="text-xs text-zinc-400">🤖 الـAI كيفكر...</p>';
+  const d = await lnCall({ action: 'propose', budget, product: { id: p.id, name: p.name, price: p.price, cost: (cfg.costs || {})[p.id] || 0, desc: p.desc || '' }, context: { currency: 'MAD', city: 'طنجة', cod: true } });
+  if (!d.ok) { $('ln-plan').innerHTML = `<p class="text-xs text-red-300">${esc(d.error || 'خطأ')}</p>`; return; }
+  lnState.plan = d.plan; lnState.prod = p; lnRenderPlan(d.margin);
+};
+const lnRenderPlan = (margin) => {
+  const pl = lnState.plan, p = lnState.prod;
+  $('ln-plan').innerHTML = `<div class="rounded-xl bg-black p-3 space-y-2">
+    <p class="text-sm font-black">📝 الإعلان</p>
+    <label class="text-[10px] text-zinc-400">العنوان</label><input id="ln-h" class="inp" maxlength="40" value="${esc(pl.headline)}">
+    <label class="text-[10px] text-zinc-400">النص</label><textarea id="ln-t" class="inp" rows="4" maxlength="300">${esc(pl.primaryText)}</textarea>
+    <p class="text-[11px] text-zinc-300">👥 الجمهور: المغرب • ${pl.audience.ageMin}–${pl.audience.ageMax} سنة • ${pl.audience.gender === 'all' ? 'رجال ونساء' : pl.audience.gender === 'women' ? 'نساء' : 'رجال'}</p>
+    <p class="text-[11px] text-zinc-300">💰 الميزانية: <b>${pl.dailyBudgetMAD} MAD/نهار</b> (حوالي ${pl.dailyBudgetMAD * 30} MAD ف الشهر إلا بقات خدامة)</p>
+    ${margin !== null ? `<p class="text-[11px] text-zinc-400">هامش الربح ديال المنتج: ${margin}%</p>` : '<p class="text-[11px] text-amber-300">⚠️ ما حطيتيش ثمن الشرا ديال هاد المنتج (تبويب ⚙️)، ما نقدرش نحسب الربح.</p>'}
+    <p class="text-[11px] text-zinc-400">🧠 ${esc(pl.reasoning)}</p><p class="text-[11px] text-zinc-500">📊 ${esc(pl.expectations)}</p>
+    <p class="text-[10px] text-zinc-500">الصورة: أول صورة ديال المنتج. الرابط: المتجر ديالك مع تتبع الزيارات.</p>
+    <button id="ln-go" onclick="lnCreate()" class="btn bg-emerald-600 w-full">✅ وافق، صاوب الحملة (متوقفة)</button></div>`;
+};
+const lnImage = async (p) => {
+  let src = ((await admin.loadGallery(p)) || [])[0] || (p.images || [])[0]; if (!src) throw new Error('المنتج ما عندوش تصويرة');
+  if (!/^data:image\//.test(src)) { const b = await (await fetch(src)).blob(); src = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); }); }
+  return await compress(src, 1000, 0.82);
+};
+window.lnCreate = async () => {
+  const pl = lnState.plan, p = lnState.prod; if (!pl || !p) return;
+  pl.headline = $('ln-h').value.trim() || pl.headline; pl.primaryText = $('ln-t').value.trim() || pl.primaryText;
+  if (!confirm(`تصاوب الحملة ف Meta بحالة "متوقفة" (ما غاديش تصرف حتى تفعلها)؟\n${p.name} • ${pl.dailyBudgetMAD} MAD/نهار`)) return;
+  const btn = $('ln-go'); btn.disabled = true; btn.textContent = '⏳ كنصاوب ف Meta...';
+  let image; try { image = await lnImage(p); } catch (e) { btn.disabled = false; btn.textContent = '✅ وافق، صاوب الحملة (متوقفة)'; return toast('التصويرة: ' + (e.message || 'خطأ')); }
+  const d = await lnCall({ action: 'create', plan: pl, product: { id: p.id, name: p.name }, image });
+  btn.disabled = false; btn.textContent = '✅ وافق، صاوب الحملة (متوقفة)';
+  if (d.configured === false) { $('ln-plan').insertAdjacentHTML('beforeend', `<p class="text-xs text-amber-300">⚠️ ناقص ف Vercel: ${esc((d.missing || []).join('، '))}. زيدهم وRedeploy.</p>`); return; }
+  if (!d.ok) { $('ln-plan').insertAdjacentHTML('beforeend', `<p class="text-xs text-red-300">❌ ${esc(d.error || 'فشل')} ${esc(d.hint || '')}</p>`); return; }
+  audit('حملة Meta (متوقفة)', `${p.name} • ${pl.dailyBudgetMAD} MAD • ${d.ids.campaign}`);
+  $('ln-plan').innerHTML = `<div class="rounded-xl bg-black p-3 space-y-2"><p class="text-sm font-black text-emerald-400">✅ تصاوبات الحملة (متوقفة، ما صرفات والو)</p>
+    <p class="text-[11px] text-zinc-400">راجعها ف <a class="underline text-sky-300" target="_blank" rel="noopener" href="${esc(d.manager)}">Ads Manager</a> (Meta كتراجع الإعلان قبل ما يبدا).</p>
+    <div class="flex gap-2"><button onclick="lnSet('${esc(d.ids.campaign)}','ACTIVE')" class="btn bg-[#DC0A14] flex-1">▶️ فعّل (غادي يبدا يصرف)</button><button onclick="lnSet('${esc(d.ids.campaign)}','PAUSED')" class="btn bg-black border border-[#242429] flex-1">⏸️ وقف</button></div></div>`;
+};
+window.lnSet = async (id, st) => {
+  if (st === 'ACTIVE' && !confirm('⚠️ التفعيل كيبدا يصرف فلوس حقيقية من الحساب الإعلاني ديالك (ف حدود الميزانية اليومية). تأكيد؟')) return;
+  const d = await lnCall({ action: 'setStatus', campaignId: id, status: st, confirm: st === 'ACTIVE' });
+  if (d.ok) { audit('حملة Meta', `${st} • ${id}`); toast(st === 'ACTIVE' ? '▶️ تفعّلات الحملة' : '⏸️ توقفات الحملة'); } else toast('❌ ' + (d.error || 'فشل'));
+};
 // ===== التطوير: اقتراحات PR بموافقتك (api/dev) =====
 const DEV = AI.replace('/api/ai', '/api/dev');
 async function devCall(body) {
@@ -2100,7 +2172,7 @@ window.acManualTask = async () => {
   catch (e) { toast('ما تسجلاتش (الصلاحيات ولا الاتصال)'); }
 };
 
-window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'social', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads' && !adsData) loadAds(); if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'social' && !socialData) loadSocial(); if (t === 'sys') { renderInt(); loadAudit(); } };
+window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'social', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads') { if (!adsData) loadAds(); lnInit(); } if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'social' && !socialData) loadSocial(); if (t === 'sys') { renderInt(); loadAudit(); } };
 </script>
 </body>
 </html>
