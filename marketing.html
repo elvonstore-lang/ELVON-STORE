@@ -364,7 +364,7 @@
         <label class="flex items-center gap-2 text-[11px] text-zinc-400 font-bold"><input id="show-tests" type="checkbox" onchange="renderConfirm()" class="w-4 h-4 accent-[#DC0A14]"> بين حتى طلبات التجربة</label>
       </div>
       <p class="text-sm font-black">🆕 كيتسناو التأكيد</p><div id="confirm-list" class="space-y-2"></div>
-      <p class="text-sm font-black mt-3">📦 تأكدو، كيتوجدو (ملي تعطيهم للموزع كليكي "خرج")</p><div id="prep-list" class="space-y-2"></div>
+      <div class="flex flex-wrap items-center gap-2 mt-3"><p class="text-sm font-black flex-1">📦 تأكدو، كيتوجدو (ملي تعطيهم للموزع كليكي "خرج")</p><button onclick="exportShipCsv()" class="btn bg-black border border-[#242429] text-[11px] py-1.5">⬇️ تصدير CSV لشركة التوصيل</button></div><div id="prep-list" class="space-y-2"></div>
       <p class="text-sm font-black mt-3">🚚 خرجو مع التوصيل (صيفط تذكير)</p><div id="ship-list" class="space-y-2"></div>
     </section>
 
@@ -1132,6 +1132,20 @@ window.renderConfirm = () => {
   $('prep-list').innerHTML = prep.map(o => card(o, false, true)).join('') || '<p class="text-xs text-zinc-500 text-center py-4">ما كاين حتى طلب كيتوجد</p>';
   const ship = allOrders.filter(o => o.status === 'تم الشحن' && (tests || !isTest(o))).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   $('ship-list').innerHTML = ship.map(o => card(o, true)).join('') || '<p class="text-xs text-zinc-500 text-center py-4">ما كاين حتى طلب ف الطريق</p>';
+};
+
+// تصدير الطلبات المؤكدة (قيد التجهيز) كـ CSV جاهز للشركة. الأعمدة عامة: كل شركة كتبدل أسماء الأعمدة، عدّلها ف لوحتهم عند الاستيراد.
+const csvCell = (v) => { let t = String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').trim(); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+window.exportShipCsv = () => {
+  const rows = allOrders.filter(o => o.status === 'قيد التجهيز' && !isTest(o)).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  if (!rows.length) return toast('ما كاين حتى طلب مؤكد كيتوجد');
+  const bad = rows.filter(o => !okPhone(normPhone(o.phone))).length;
+  const head = ['Reference', 'Nom', 'Telephone', 'Ville', 'Adresse', 'Produit', 'Quantite', 'Montant_COD_MAD', 'Commentaire'];
+  const lines = rows.map(o => { const its = o.items || []; return [o._id, o.customer || '', '0' + normPhone(o.phone), o.city || '', o.address || '', its.map(i => i.name).join(' + '), its.reduce((s, i) => s + (Number(i.qty) || 1), 0), Number(o.total) || 0, o.note || ''].map(csvCell).join(','); });
+  const blob = new Blob(['\ufeff' + [head.join(','), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'elvon-ozon-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast(`⬇️ تصدّر ${rows.length} طلب` + (bad ? ` • ⚠️ ${bad} برقم غالط` : ''));
 };
 const findOrder = (id) => allOrders.find(o => o._id === id);
 window.waOrder = async (id, ship) => { const o = findOrder(id); const n = normPhone(o.phone); if (!okPhone(n)) return toast('الرقم ديال هاد الزبون غالط، عيط ليه ولا ألغي الطلب'); window.open(`https://wa.me/212${n}?text=${encodeURIComponent(ship ? shipMsg(o) : confirmMsg(o))}`, '_blank', 'noopener'); if (ship) { await setStatus(o, { remindedAt: Date.now() }); } else { await setStatus(o, { attempts: (o.attempts || 0) + 1, lastAttemptAt: Date.now() }); } renderConfirm(); };
