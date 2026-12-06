@@ -325,11 +325,22 @@ export function createAdmin({ db, F, getProducts, onChange = () => {}, notify = 
     const all = await Promise.all(products().map(async p => (await C.listPath(revPath(p.id))).map(r => ({ ...r, id: r.id || r._docId, productId: p.id, productName: p.name }))));
     return all.flat().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   }
+  // مسح طلب نهائيا (غير للطلبات الوهمية): كنلغيو الأول باش ترجع الكمية/العملات صحيحة، من بعد كنمسحو الطلب والتتبع ديالو
+  async function deleteOrder(o) {
+    if (!o) return false;
+    const oid = o._id || o.id;
+    if (o.status !== 'ملغي') await updateOrderStatus(o, 'ملغي');
+    const h = await phoneHash(o.phone).catch(() => '');
+    if (h) await C.deleteItem('track/' + h + '/orders', oid);
+    const ok = await C.deleteItem('orders', oid);
+    if (ok) onChange('order');
+    return ok;
+  }
   async function deleteReview(pid, id) { return C.deleteItem('track/rv_' + pid + '/orders', id); }
 
   return {
     C, STATUSES, loadStock, setReservations, foldStock, pushStockMap, scheduleStockMap,
-    updateOrderStatus, applyOrderStock, applyOrderCoins, adjustWallet, phoneHash,
+    updateOrderStatus, deleteOrder, applyOrderStock, applyOrderCoins, adjustWallet, phoneHash,
     loadGallery, saveProduct, patchProduct, deleteProduct,
     loadStoreSettings, saveStoreSettings,
     addCoinCode, toggleCoinCode, deleteCoinCode, coinCodeUses, cleanCoinCode,
