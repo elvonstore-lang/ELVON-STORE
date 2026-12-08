@@ -4849,8 +4849,8 @@ html,body{background-color:var(--v2-bg)!important}
                     </div>
 
                     <!-- المعلومات والتقييمات -->
-                    <div class="lg:col-span-4 space-y-4 order-2 lg:order-none">
-                        <div class="bg-elvon-card border border-elvon-border rounded-3xl p-4 sm:p-5 space-y-3">
+                    <div class="contents lg:block lg:col-span-4 lg:space-y-4">
+                        <div class="order-2 lg:order-none bg-elvon-card border border-elvon-border rounded-3xl p-4 sm:p-5 space-y-3">
                             <span class="inline-block px-3 py-1 rounded-full bg-[#DC0A14]/15 text-[#DC0A14] text-xs font-black">${CATEGORY_LABELS[p.category] || 'إكسسوار'}</span>
                             <h1 class="text-lg sm:text-xl font-black text-white leading-snug">${esc(p.name)}</h1>
                             <button id="rev-summary" onclick="const b=document.getElementById('reviews-box'); b.open=true; b.scrollIntoView({behavior:'smooth',block:'start'})" class="hidden items-center gap-1.5 text-xs font-black text-amber-400"></button>
@@ -4866,7 +4866,7 @@ html,body{background-color:var(--v2-bg)!important}
                                 <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed whitespace-pre-line">${esc(p.desc || '')}</p>
                             </div>
                         </div>
-                        <details id="reviews-box" class="group bg-elvon-card border border-elvon-border rounded-3xl overflow-hidden">
+                        <details id="reviews-box" class="order-4 lg:order-none group bg-elvon-card border border-elvon-border rounded-3xl overflow-hidden">
                             <summary class="list-none cursor-pointer select-none flex items-center justify-between gap-3 p-4 sm:p-5">
                                 <span class="text-base font-black text-white">تقييمات الزبناء (<span id="rev-count">${prodReviews.length}</span>)</span>
                                 <span class="w-9 h-9 rounded-xl bg-elvon-black border border-elvon-border flex items-center justify-center text-zinc-300 transition-transform group-open:rotate-180"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
@@ -4892,17 +4892,16 @@ html,body{background-color:var(--v2-bg)!important}
                     <!-- الشرا -->
                     <div class="lg:col-span-3 lg:sticky lg:top-24 order-3 lg:order-none">
                         <div class="bg-elvon-card border border-elvon-border rounded-3xl p-4 sm:p-5 space-y-3">
-                            <div>
-                                <p class="text-xs font-black text-white mb-2">الكمية</p>
-                                <div class="flex items-center justify-between bg-elvon-black border border-elvon-border rounded-xl px-2 py-1.5">
-                                    <button onclick="changeDetailQty(-1)" class="w-9 h-9 rounded-lg bg-elvon-card text-white font-black text-lg">−</button>
-                                    <span id="detail-qty-val" class="text-base font-black text-white">1</span>
-                                    <button onclick="changeDetailQty(1)" class="w-9 h-9 rounded-lg bg-elvon-card text-white font-black text-lg">+</button>
-                                </div>
-                                <p id="detail-stock-line" class="text-[11px] font-black mt-1.5"></p>
-                            </div>
+                            <p id="detail-stock-line" class="text-[11px] font-black empty:hidden"></p>
                             <div id="detail-buy-btns" class="space-y-3">
-                            <button onclick="addToCart(${jsa(p.id)}, currentDetailQty)" class="w-full py-3.5 rounded-xl bg-elvon-black hover:bg-zinc-900 border border-zinc-600 hover:border-white text-white text-sm font-black">إضافة للسلة</button>
+                            <div class="flex items-stretch gap-2">
+                                <div class="flex items-center shrink-0 bg-elvon-black border border-elvon-border rounded-xl px-1" aria-label="الكمية">
+                                    <button onclick="changeDetailQty(-1)" class="w-9 h-11 rounded-lg text-white font-black text-lg" aria-label="نقص">−</button>
+                                    <span id="detail-qty-val" class="min-w-[1.75rem] text-center text-base font-black text-white">1</span>
+                                    <button onclick="changeDetailQty(1)" class="w-9 h-11 rounded-lg text-white font-black text-lg" aria-label="زيد">+</button>
+                                </div>
+                                <button onclick="addToCart(${jsa(p.id)}, currentDetailQty)" class="flex-1 min-w-0 py-3 rounded-xl bg-elvon-black hover:bg-zinc-900 border border-zinc-600 hover:border-white text-white text-sm font-black">إضافة للسلة</button>
+                            </div>
                             <button onclick="openWhatsappOrderModal(${jsa(p.id)}, currentDetailQty, false, 'site')" class="w-full py-3.5 rounded-xl bg-[#DC0A14] hover:bg-[#B90810] text-white text-sm font-black">تأكيد الطلب من الموقع</button>
                             </div>
                         </div>
