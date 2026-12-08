@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html{touch-action:manipulation}input,select,textarea{font-size:16px!important}</style> <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#050505"> <title>ELVON GROUPE | متجر إلفون للإكسسوارات - طنجة، المغرب</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html{touch-action:manipulation}input,select,textarea{font-size:16px!important}</style> <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#F8F9FA"> <title>ELVON GROUPE | متجر إلفون للإكسسوارات - طنجة، المغرب</title>
     <meta name="description" content="متجر ELVON GROUPE في طنجة للإكسسوارات والملحقات الذكية: شواحن سريعة، سماعات لاسلكية، كفرات حماية، حوامل، ساعات ذكية وبطاريات متنقلة. الدفع عند الاستلام وتوصيل مجاني فوق 300 درهم.">
     <meta name="keywords" content="ELVON GROUPE, إكسسوارات هواتف طنجة, شواحن سريعة, سماعات لاسلكية, كفرات حماية, الدفع عند الاستلام المغرب, accessoires téléphone Tanger">
     <meta name="robots" content="index, follow">
@@ -408,6 +408,37 @@
     .eai-sugg button:hover{background:rgba(220,10,20,.1);border-color:rgba(255,59,68,.45);transform:translateY(-2px)}
     .eai-sugg b{display:block;font-size:18px;margin-bottom:4px}
     </style>
+<style id="elvon-light-theme">
+/* ===== الخطوة 2: ثيم فاتح نقي (خلفية #F8F9FA، نصوص غامقة، الأحمر غير للـCTA والتخفيضات والعناوين المهمة) ===== */
+:root{--lt-bg:#F8F9FA;--lt-surface:#FFFFFF;--lt-hover:#F1F3F5;--lt-border:#E5E7EB;--lt-text:#111827;--lt-text2:#374151;--lt-muted:#6B7280}
+html,body{background-color:var(--lt-bg)!important;color:var(--lt-text)!important}
+.glass-header{background:rgba(255,255,255,.94)!important;border-bottom:1px solid var(--lt-border)!important;box-shadow:0 1px 10px rgba(17,24,39,.05)}
+.bg-elvon-black,.bg-elvon-dark,.bg-elvon-card{background-color:var(--lt-surface)!important}
+.bg-elvon-cardHover,.hover\:bg-elvon-cardHover:hover{background-color:var(--lt-hover)!important}
+.bg-zinc-900,.bg-zinc-950,.bg-zinc-800{background-color:#F3F4F6!important}
+.border-elvon-border,.border-zinc-800,.border-zinc-700{border-color:var(--lt-border)!important}
+.divide-elvon-border>*+*{border-color:var(--lt-border)!important}
+.text-white{color:var(--lt-text)!important}
+.text-zinc-100,.text-zinc-200{color:#1F2937!important}
+.text-zinc-300{color:var(--lt-text2)!important}
+.text-zinc-400,.text-zinc-500{color:var(--lt-muted)!important}
+.placeholder-zinc-500::placeholder{color:#9CA3AF!important}
+input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-black,select.bg-elvon-black,textarea.bg-elvon-black{background:#fff!important;color:var(--lt-text)!important}
+.skel{background:linear-gradient(90deg,#EEF0F2 25%,#E3E6E9 37%,#EEF0F2 63%)!important;background-size:400% 100%!important}
+.shadow-2xl,.shadow-xl{box-shadow:0 10px 30px rgba(17,24,39,.10)!important}
+/* جزر غامقة/ملونة كتبقى بنص أبيض: الشريط الفوقاني، مساعد AI، الأزرار الملونة (مطابقة class كاملة بـ ~= باش ما ندخلوش hover: ولا الشفافيات) */
+.eai-shell,[class~="bg-[#0B0B0C]"]{color:#fff!important}
+:is(.eai-shell,[class~="bg-[#DC0A14]"],[class~="bg-[#B90810]"],[class~="bg-[#25D366]"],[class~="bg-[#0B0B0C]"],[class~="bg-black"],[class~="bg-red-500"],[class~="bg-red-600"],[class~="bg-green-500"],[class~="bg-green-600"],[class~="bg-emerald-500"],[class~="bg-emerald-600"],[class~="bg-blue-500"],[class~="bg-blue-600"],[class~="bg-orange-500"],[class~="bg-amber-500"],[class~="bg-amber-600"],[class~="from-emerald-600"],[class~="from-amber-500"],[class~="qadd"]) :is(.text-white,.text-zinc-100,.text-zinc-200),
+:is([class~="bg-[#DC0A14]"],[class~="bg-[#B90810]"],[class~="bg-[#25D366]"],[class~="bg-[#0B0B0C]"],[class~="bg-black"],[class~="bg-red-500"],[class~="bg-red-600"],[class~="bg-green-500"],[class~="bg-green-600"],[class~="bg-emerald-500"],[class~="bg-emerald-600"],[class~="bg-blue-500"],[class~="bg-blue-600"],[class~="bg-orange-500"],[class~="bg-amber-500"],[class~="bg-amber-600"],[class~="from-emerald-600"],[class~="from-amber-500"],[class~="qadd"]).text-white{color:#fff!important}
+[class*="bg-elvon-black/"],[class*="bg-elvon-card/"],[class*="bg-elvon-dark/"]{background-color:#fff!important}
+#elvon-ai-banner{background:linear-gradient(to left,#FFF1F2,#FFFFFF 70%)!important}
+#wa-modal-summary .tot{color:var(--lt-text)!important}
+:is(.eai-shell,[class*="bg-[#0B0B0C]"]) .text-zinc-300{color:#d4d4d8!important}
+:is(.eai-shell,[class*="bg-[#0B0B0C]"]) .text-zinc-400{color:#a1a1aa!important}
+.eai-shell :is(.bg-elvon-black,.bg-elvon-card,.bg-elvon-dark){background-color:#131316!important}
+.eai-shell :is(.border-elvon-border){border-color:#242429!important}
+@media (max-width:639px){#bottom-nav{background:rgba(255,255,255,.97)!important;border-top:1px solid var(--lt-border)!important;color:var(--lt-muted)!important}#bottom-nav a,#bottom-nav button{color:var(--lt-muted)!important}#bottom-nav .on{color:var(--lt-text)!important}}
+</style>
 </head>
 <body class="antialiased selection:bg-[#DC0A14] selection:text-white pb-16 sm:pb-0">
     <!-- عملة ELVON -->
