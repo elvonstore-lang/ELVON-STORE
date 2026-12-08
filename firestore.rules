@@ -31,7 +31,16 @@ service cloud.firestore {
     }
     // التخفيض: غير بكود DC_ مفعل وما سالاش، وما يفوتش النسبة ديال الكود
     function discountOk(d, sum) { return d.get('discount', 0) == 0 || (d.discount is number && d.discount > 0 && d.get('promoCode', null) is string && promoOk(d, sum)); }
-    function promoOk(d, sum) {
+    // التخفيض: كود DC_ من الإدارة، ولا كود العجلة الشخصي (wheelSpin = الدورة لي ربحاتو ف الحساب ديال الزبون، صالح 7 أيام)
+    function promoOk(d, sum) { return d.get('wheelSpin', null) is string ? wheelPromoOk(d, sum) : dcPromoOk(d, sum); }
+    function wheelPromoOk(d, sum) {
+      let sp = get(/databases/$(database)/documents/track/$('w_' + request.auth.uid)/orders/$(d.wheelSpin)).data;
+      return signedIn() && d.get('uid', '') == request.auth.uid
+        && sp.get('kind', '') == 'spin' && sp.get('code', '') == d.promoCode
+        && sp.coins in [5, 10, 15] && sp.at > request.time.toMillis() - 604800000
+        && d.discount <= sum * sp.coins / 100 + 1;
+    }
+    function dcPromoOk(d, sum) {
       let pr = get(/databases/$(database)/documents/promos/$('DC_' + d.promoCode)).data;
       return pr.get('type', '') == 'discount' && pr.get('active', false) == true
         && (pr.get('expiresAt', 0) == 0 || pr.expiresAt > request.time.toMillis())
@@ -128,7 +137,8 @@ service cloud.firestore {
               // دورة العجلة: بالتاريخ ديال دابا (ماشي دورات قديمة)، والربح ف حدود العجلة
               && (!docId.matches('S_.*') || (request.resource.data.at is int && docId == 'S_' + string(request.resource.data.at)
                     && request.resource.data.at > request.time.toMillis() - 600000 && request.resource.data.at < request.time.toMillis() + 600000
-                    && request.resource.data.coins is int && request.resource.data.coins >= 0 && request.resource.data.coins <= 50))))
+                    && request.resource.data.coins is int && request.resource.data.coins in [0, 5, 10, 15]
+                    && (!('code' in request.resource.data) || (request.resource.data.code is string && request.resource.data.code.matches('EL[A-Z0-9]{6}')))))))
         // استعمال الكود: غير بسمية الحساب ديالو
         && (!key.matches('c_.*') || (signedIn() && docId == request.auth.uid))
         // التقييم: نجوم من 1 حتى 5 وكلام قصير
