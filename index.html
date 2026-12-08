@@ -1199,7 +1199,7 @@ html,body{background-color:var(--v2-bg)!important}
                 <button onclick="closeModalById('wallet-modal')" class="w-8 h-8 rounded-lg bg-elvon-black border border-elvon-border flex items-center justify-center text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <div class="rounded-2xl p-3 text-center bg-gradient-to-br from-amber-500/15 to-[#DC0A14]/10 border border-amber-400/30">
-                <p class="text-[12px] text-zinc-300 leading-relaxed">دور العجلة مرة ف النهار وربح <b>كود خصم شخصي</b> بين <bdi dir="ltr">5%</bdi> و <bdi dir="ltr">15%</bdi>. الكود كيخدم مرة وحدة ف السلة، وصالح 7 أيام.</p>
+                <p class="text-[12px] text-zinc-300 leading-relaxed">دور العجلة مرة ف النهار وربح <b>كود خصم شخصي</b> بين <bdi dir="ltr">5%</bdi> و <bdi dir="ltr">10%</bdi>. الكود كيخدم مرة وحدة ف السلة، وصالح 7 أيام.</p>
             </div>
             <div id="wallet-result"></div>
             <div id="recaptcha-box"></div>
@@ -2718,8 +2718,8 @@ html,body{background-color:var(--v2-bg)!important}
         // قيمة من الجوائز، وبين كل دورة والأخرى 24 ساعة على الأقل.
         // الجوائز = نسبة الخصم (5% / 10% / 15%) ولا "حظ آخر". الحقل coins ف السجل = النسبة (باش يبقى متوافق مع القواعد)
         const WHEEL = [
-            { v: 5, w: 16, c: '#DC0A14' }, { v: 0, w: 15, c: '#18181b' }, { v: 10, w: 10, c: '#f59e0b' }, { v: 5, w: 16, c: '#27272a' },
-            { v: 15, w: 5, c: '#fbbf24' }, { v: 0, w: 15, c: '#18181b' }, { v: 10, w: 10, c: '#DC0A14' }, { v: 5, w: 13, c: '#27272a' }
+            { v: 5, w: 20, c: '#DC0A14' }, { v: 0, w: 22, c: '#18181b' }, { v: 10, w: 3, c: '#f59e0b' }, { v: 5, w: 20, c: '#27272a' },
+            { v: 15, w: 0, c: '#fbbf24' }, { v: 0, w: 22, c: '#18181b' }, { v: 10, w: 3, c: '#DC0A14' }, { v: 5, w: 10, c: '#27272a' }
         ];
         const WHEEL_PCTS = [5, 10, 15];
         const WHEEL_CODE_DAYS = 7;
@@ -2922,7 +2922,7 @@ html,body{background-color:var(--v2-bg)!important}
                 const tab = (m, label) => `<button onclick="walletMode=${jsa(m)}; renderWalletModal()" class="py-2 rounded-xl text-xs font-black ${walletMode === m ? 'bg-amber-400 text-black' : 'text-zinc-300 hover:text-white'}">${label}</button>`;
                 const last = loadState('elvon_last_phone', '');
                 box.innerHTML = `<div class="space-y-2.5">
-                    <div class="rounded-2xl p-2.5 bg-amber-400/10 border border-amber-400/40 text-center"><p class="text-xs font-black text-amber-200">🎡 دخل لحسابك ودور عجلة الحظ كل نهار</p><p class="text-[10px] text-zinc-300 mt-0.5">ربح كود خصم شخصي حتى <bdi dir="ltr">15%</bdi> على طلبك</p></div>
+                    <div class="rounded-2xl p-2.5 bg-amber-400/10 border border-amber-400/40 text-center"><p class="text-xs font-black text-amber-200">🎡 دخل لحسابك ودور عجلة الحظ كل نهار</p><p class="text-[10px] text-zinc-300 mt-0.5">ربح كود خصم شخصي حتى <bdi dir="ltr">10%</bdi> على طلبك</p></div>
                     <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-elvon-black border border-elvon-border">${tab('login', 'دخول لحسابي')}${tab('signup', 'حساب جديد')}</div>
                     ${isNew ? `<div><label class="block text-[11px] font-bold text-zinc-300 mb-1">الاسم</label><input id="acc-name" name="elvon-acc-name" type="text" maxlength="30" autocomplete="off" placeholder="مثال: يوسف" class="w-full bg-elvon-black border border-elvon-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"></div>` : ''}
                     <div><label class="block text-[11px] font-bold text-zinc-300 mb-1">رقم الهاتف</label>
