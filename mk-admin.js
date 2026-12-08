@@ -78,7 +78,7 @@ export function createAdmin({ db, F, getProducts, onChange = () => {}, notify = 
   function validSpins(list) {
     const ok = [];
     list.map(x => ({ ...x, at: Math.floor(Number(x.at) || 0), coins: Math.floor(Number(x.coins)) }))
-      .filter(x => String(x._docId) === 'S_' + x.at && x.at >= WHEEL_START && x.at <= Date.now() + 10 * 60000 && WHEEL_VALUES.some((v, i) => v === x.coins && WHEEL_WEIGHTS[i] > 0))
+      .filter(x => String(x._docId) === 'S_' + x.at && x.at >= WHEEL_START && x.at <= Date.now() + 10 * 60000 && [0, 1, 2, 3, 5, 10, 15].includes(x.coins))
       .sort((a, b) => a.at - b.at)
       .forEach(x => { if (!ok.length || x.at - ok[ok.length - 1].at >= WHEEL_GAP - 60000) ok.push(x); });
     return ok;

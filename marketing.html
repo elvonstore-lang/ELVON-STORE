@@ -171,7 +171,7 @@
       <button onclick="tab('team')" data-tab="team" class="tab btn border border-[#242429] shrink-0">🤖 فريق ELVON AI <span id="radar-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
       <button onclick="tab('thanks')" data-tab="thanks" class="tab btn border border-[#242429]">🙏 الشكر <span id="thanks-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
       <button onclick="tab('history')" data-tab="history" class="tab btn border border-[#242429]">📊 الحملات</button>
-      <button onclick="tab('coins')" data-tab="coins" class="tab btn border border-[#242429] shrink-0">🪙 العملات</button>
+      <button onclick="tab('coins')" data-tab="coins" class="tab btn border border-[#242429] shrink-0">🎡 العجلة والأكواد</button>
       <button onclick="tab('customers')" data-tab="customers" class="tab btn border border-[#242429] shrink-0">👥 الزبناء</button>
       <button onclick="tab('admin')" data-tab="admin" class="tab btn border border-[#242429] shrink-0">🏪 المتجر</button>
       <button onclick="tab('sys')" data-tab="sys" class="tab btn border border-[#242429] shrink-0">🔌 الربط والسجل</button>
@@ -424,8 +424,8 @@
         </div>
         <button onclick="saveStore()" class="btn bg-emerald-600 w-full">💾 سجل الإعدادات</button>
       </div>
-      <div class="card p-4 space-y-3">
-        <p class="font-black">🪙 أكواد عملات ELVON</p>
+      <div class="card p-4 space-y-3 hidden">
+        <p class="font-black">🪙 أكواد عملات ELVON (متوقفة)</p>
         <p class="text-[11px] text-zinc-400">كود كتعطيه للزبون، كيدخلو ف الموقع وكياخد العملات. الكود كيتخبا مشفر.</p>
         <div class="grid grid-cols-3 gap-2">
           <input id="cc-code" dir="ltr" class="inp uppercase" placeholder="ELVON28X" maxlength="24">
@@ -534,17 +534,17 @@
     </section>
 
     <!-- الزبناء -->
-    <!-- العملات: الحسابات والرصيد -->
+    <!-- عجلة الحظ: الحسابات وأكواد الخصم ديالهم -->
     <section id="t-coins" class="hidden space-y-3">
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="coin-kpis"></div>
       <div class="card p-4 flex flex-wrap gap-2 items-center">
         <input id="coin-search" class="inp flex-1 min-w-[180px]" placeholder="قلب بالسمية ولا الهاتف..." oninput="renderCoins()">
-        <select id="coin-filter" class="inp w-auto" onchange="renderCoins()"><option value="">كاع الحسابات</option><option value="has">غير لي عندهم عملات</option></select>
+        <select id="coin-filter" class="inp w-auto" onchange="renderCoins()"><option value="">كاع الحسابات</option><option value="has">غير لي عندهم كود صالح</option></select>
         <button onclick="loadCoins(true)" class="btn bg-black border border-[#242429]">🔄 تحديث</button>
         <button onclick="exportCoins()" class="btn bg-black border border-[#242429]">⬇️ CSV</button>
       </div>
       <div class="card overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-zinc-400 text-[11px] border-b border-[#242429]">
-        <th class="text-right p-3">الحساب</th><th class="text-right p-3">الهاتف</th><th class="p-3">الرصيد 🪙</th><th class="p-3">محجوز</th><th class="p-3">🎡 العجلة</th><th class="p-3">🎟️ الأكواد</th><th class="p-3">آخر دورة</th><th class="p-3">تسجل</th><th class="p-3"></th></tr></thead>
+        <th class="text-right p-3">الحساب</th><th class="text-right p-3">الهاتف</th><th class="p-3">🎡 الدورات</th><th class="p-3">🎟️ أكواد صالحة</th><th class="p-3">✅ تستعملو</th><th class="text-right p-3">الأكواد</th><th class="p-3">آخر دورة</th><th class="p-3">تسجل</th></tr></thead>
         <tbody id="coin-rows"><tr><td colspan="9" class="p-4 text-zinc-500">كنحمل...</td></tr></tbody></table></div>
     </section>
 
@@ -586,8 +586,8 @@
       <input id="pm-old" type="number" min="0" step="0.5" inputmode="decimal" class="inp" placeholder="الثمن القديم (اختياري)">
       <input id="pm-stock" type="number" min="0" inputmode="numeric" class="inp" placeholder="المخزون">
       <select id="pm-deal" class="inp"><option value="none">عادي</option><option value="lightning">عرض برق ⚡</option><option value="clearance">تصفية 🔥</option></select>
-      <input id="pm-coins" type="number" min="0" inputmode="numeric" class="inp" placeholder="ثمن بالعملات (0=لا)">
-      <input id="pm-earn" type="number" min="0" inputmode="numeric" class="inp" placeholder="عملات كيربح الزبون">
+      <input id="pm-coins" type="hidden">
+      <input id="pm-earn" type="hidden">
     </div>
     <textarea id="pm-desc" rows="3" class="inp" placeholder="الوصف والمواصفات"></textarea>
     <label class="flex items-center gap-2 text-[12px] font-black text-emerald-300"><input type="checkbox" id="pm-free" class="w-4 h-4 accent-emerald-500"> 🚚 التوصيل فابور لهاد المنتج</label>
@@ -615,7 +615,7 @@ const toast = (t) => { const e = $('toast'); e.textContent = t; e.classList.remo
 const CAT = { chargers: 'شواحن وكابلات', audio: 'سماعات', protection: 'كفرات وحماية', watches: 'ساعات', powerbanks: 'باور بانك', holders: 'حوامل وستاندات', car: 'إكسسوارات السيارات' };
 let products = [], customers = [], picked = [], drafts = [], campaigns = [], allOrders = [], currentCampaign = null, meetings = [], cfg = { costs: {} }, reviewsSum = null, shop = {};
 const compress = (src, max, q) => new Promise(res => { const im = new Image(); im.onload = () => { const r = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * r)); c.height = Math.max(1, Math.round(im.height * r)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', q)); }; im.onerror = () => res(src); im.src = src; });
-const admin = (await import('./mk-admin.js?v=3')).createAdmin({
+const admin = (await import('./mk-admin.js?v=4')).createAdmin({
   db, F: { doc, getDoc, setDoc, getDocs, deleteDoc, collection }, getProducts: () => products, notify: toast, compress,
   onChange: () => { try { renderProducts(); renderDashboard(); renderNotifs(); renderOrders(); renderConfirm(); } catch (e) {} }
 });
@@ -1252,7 +1252,6 @@ function radarScan() {
   if (tampered.length) add('security', 'أمين', 3, `${tampered.length} طلب فيه ثمن أقل بزاف من الثمن ديال المنتج`, tampered.slice(0, 3).map(o => o.id || o._id).join('، ') + ' — يقدر يكون ثمن قديم ولا تلاعب. قارن قبل ما تأكد.');
   const wal = Object.entries(extra.settings).filter(([k]) => k.startsWith('wal_')).map(([k, v]) => ({ uid: k.slice(4), bal: Number(v.balance) || 0 }));
   const rich = wal.filter(w => w.bal >= 150);
-  if (rich.length) add('security', 'كريم', 2, `${rich.length} حساب عندو 150 عملة ولا كثر`, rich.slice(0, 3).map(w => (extra.accounts?.['ACCT_' + w.uid]?.name || w.uid.slice(0, 6)) + ': ' + w.bal).join('، ') + ' — العجلة كتعطي 1-3 ف النهار، تأكد من الأكواد اللي استعمل.');
   const dcs = extra.promos.filter(x => x._id.startsWith('DC_'));
   const bigDc = dcs.filter(x => x.active && Number(x.percent) >= 40 && (!x.expiresAt || x.expiresAt > now));
   if (bigDc.length) add('security', 'كريم', 3, `كود تخفيض كبير مفعل: ${bigDc.map(x => x._id.slice(3) + ' -' + x.percent + '%').join('، ')}`, 'إلا تسرب ف شي مجموعة كيخسرك. وقفو من "الحملات" إلا ما بقاش لازم.', { l: 'الحملات', f: "tab('history')" });
@@ -1300,7 +1299,6 @@ function radarScan() {
   if (returned.length) add('aftersales', 'زينب', 2, `${returned.length} طلب ترجع من بعد ما خرج`, `كل واحد كيخسرك التوصيل والرجوع${cfg.returnCost ? ' (تقريبا ' + (Number(cfg.deliveryCost || 0) + Number(cfg.returnCost || 0)) * returned.length + ' درهم)' : ''}.`);
   if (reviewsSum && reviewsSum.low.length) add('aftersales', 'سفيان', 3, `${reviewsSum.low.length} تقييم ضعيف (3★ ولا أقل)`, reviewsSum.low.slice(0, 2).join(' | ') + ' — عيط للزبون، اعتذر وقترح استبدال. الجواب العلني كيبني الثقة.');
   const noCoins = real.filter(o => o.status === 'تم التسليم' && o.uid && Number(o.coinsEarn) > 0 && !o.coinsEarnedApplied);
-  if (noCoins.length) add('aftersales', 'هبة', 3, `${noCoins.length} زبون ما تزادوش ليه العملات ديال الطلب`, noCoins.slice(0, 3).map(o => o.customer || '?').join('، ') + ' — بدل الحالة ل "تم التسليم" من لوحة التحكم (ماشي من شي بلاصة أخرى) باش تتزاد العملات.');
   const th = thanksList().length;
   if (th) add('aftersales', 'هبة', 1, `${th} زبون توصل وما شكرتيهش`, 'رسالة الشكر كتجيب التقييمات وكتخليهم يسجلو الرقم (للـ Broadcast).', { l: 'الشكر', f: "tab('thanks')" });
   // ---------- 📣 التسويق ----------
@@ -1521,64 +1519,50 @@ window.renderProducts = () => {
     </div></div>`;
   }).join('') || '<p class="text-xs text-zinc-500 col-span-full">ما لقيت حتى منتج.</p>';
 };
-// ===== العملات: كل حساب ورصيدو (settings/wal_ + العجلة + الأكواد) =====
+// ===== عجلة الحظ: كل حساب، الدورات وأكواد الخصم لي ربح (track/w_<uid>/orders/S_*) =====
 let COINS = null, coinsBusy = false;
 const fmtD = (t) => t ? new Date(t).toLocaleDateString('fr-MA') : '—';
+const WHEEL_LIFE = 7 * 864e5;
 window.loadCoins = async (force) => {
   if (coinsBusy || (COINS && !force)) { renderCoins(); return; }
-  coinsBusy = true; $('coin-rows').innerHTML = '<tr><td colspan="9" class="p-4 text-zinc-500">كنحسب الرصيد ديال كل حساب...</td></tr>';
-  try {
-    const st = await getDocs(collection(db, 'settings')); extra.settings = {}; st.forEach(d => { extra.settings[d.id] = d.data(); });
-  } catch (e) {}
+  coinsBusy = true; $('coin-rows').innerHTML = '<tr><td colspan="8" class="p-4 text-zinc-500">كنجيب الحسابات والأكواد...</td></tr>';
   const acc = extra.accounts || {}, uids = new Set(Object.values(acc).map(a => a.uid).filter(Boolean));
-  Object.keys(extra.settings).filter(k => k.startsWith('wal_')).forEach(k => uids.add(k.slice(4)));
-  const byOrd = {}; (allOrders || []).forEach(o => { if (!o.uid) return; uids.add(o.uid); const b = byOrd[o.uid] || (byOrd[o.uid] = { name: '', phone: '', first: 0, reserved: 0 });
-    if (!b.name && o.accountName) b.name = o.accountName; if (!b.phone && o.phone) b.phone = String(o.phone); if (o.createdAt && (!b.first || o.createdAt < b.first)) b.first = o.createdAt;
-    if (o.status !== 'ملغي' && Number(o.coinsUsed) > 0 && !o.coinsSpentApplied) b.reserved += Math.floor(Number(o.coinsUsed)); });
-  const list = [...uids], out = [];
+  const byOrd = {}, usedCodes = new Set();
+  (allOrders || []).forEach(o => { if (o.promoCode && o.status !== 'ملغي') usedCodes.add(String(o.promoCode)); if (!o.uid) return; uids.add(o.uid); const b = byOrd[o.uid] || (byOrd[o.uid] = { name: '', phone: '', first: 0 });
+    if (!b.name && o.accountName) b.name = o.accountName; if (!b.phone && o.phone) b.phone = String(o.phone); if (o.createdAt && (!b.first || o.createdAt < b.first)) b.first = o.createdAt; });
+  const list = [...uids], out = [], now = Date.now();
   for (let i = 0; i < list.length; i += 6) {
     await Promise.all(list.slice(i, i + 6).map(async uid => {
       const o = byOrd[uid] || {}, a0 = acc['ACCT_' + uid] || {}, a = { name: a0.name || o.name, phone: a0.phone || o.phone, createdAt: a0.createdAt || o.first };
-      const main = Math.floor(Number((extra.settings['wal_' + uid] || {}).balance) || 0);
       let games = []; try { games = (await admin.cloudWalletItems(uid)).games; } catch (e) {}
-      const spins = games.filter(g => g.kind === 'spin'), codes = games.filter(g => g.kind !== 'spin');
-      const spinC = spins.reduce((s, g) => s + (Number(g.coins) || 0), 0), codeC = codes.reduce((s, g) => s + (Number(g.coins) || 0), 0);
-      out.push({ uid, name: a.name || '—', phone: a.phone ? (String(a.phone).length === 9 ? '0' + a.phone : String(a.phone)) : '', created: a.createdAt || 0, main, spinC, codeC, spins: spins.length, codes: codes.length,
-        lastSpin: spins.reduce((m, g) => Math.max(m, Number(g.at) || 0), 0), total: Math.max(0, main + spinC + codeC), reserved: o.reserved || 0 });
-      const r = out[out.length - 1]; r.balance = Math.max(0, r.total - r.reserved);
+      const spins = games.filter(g => g.kind === 'spin');
+      const codes = spins.filter(g => g.code && Number(g.coins) > 0).map(g => ({ code: String(g.code), pct: Number(g.coins), at: Number(g.at) || 0, used: usedCodes.has(String(g.code)) }))
+        .map(c => ({ ...c, ok: !c.used && c.at + WHEEL_LIFE > now })).sort((x, y) => y.at - x.at);
+      out.push({ uid, name: a.name || '—', phone: a.phone ? (String(a.phone).length === 9 ? '0' + a.phone : String(a.phone)) : '', created: a.createdAt || 0,
+        spins: spins.length, codes, valid: codes.filter(c => c.ok).length, used: codes.filter(c => c.used).length, lastSpin: spins.reduce((m, g) => Math.max(m, Number(g.at) || 0), 0) });
     }));
   }
-  COINS = out.sort((a, b) => b.balance - a.balance); coinsBusy = false; renderCoins();
+  COINS = out.sort((a, b) => b.valid - a.valid || b.lastSpin - a.lastSpin); coinsBusy = false; renderCoins();
 };
 window.renderCoins = () => {
   if (!COINS) return;
   const q = $('coin-search').value.trim().toLowerCase(), f = $('coin-filter').value;
-  const rows = COINS.filter(c => (!f || c.balance > 0) && (!q || c.name.toLowerCase().includes(q) || c.phone.includes(q)));
-  const tot = COINS.reduce((s, c) => s + c.total, 0), withC = COINS.filter(c => c.balance > 0).length, wk = Date.now() - 7 * 864e5;
+  const rows = COINS.filter(c => (!f || c.valid > 0) && (!q || c.name.toLowerCase().includes(q) || c.phone.includes(q) || c.codes.some(k => k.code.toLowerCase().includes(q))));
+  const wk = Date.now() - 7 * 864e5;
   const kpi = (l, v, c) => `<div class="card p-4"><p class="text-[11px] text-zinc-400">${l}</p><p class="text-2xl font-black ${c}">${v}</p></div>`;
-  $('coin-kpis').innerHTML = kpi('الحسابات', COINS.length, 'text-white') + kpi('عندهم عملات', withC, 'text-amber-300') + kpi('مجموع العملات عند الزبناء', tot, 'text-amber-400') + kpi('دورو العجلة هاد السيمانة', COINS.filter(c => c.lastSpin > wk).length, 'text-emerald-400');
+  $('coin-kpis').innerHTML = kpi('الحسابات', COINS.length, 'text-white') + kpi('أكواد صالحة دابا', COINS.reduce((s, c) => s + c.valid, 0), 'text-emerald-400') + kpi('أكواد تستعملو ف طلبات', COINS.reduce((s, c) => s + c.used, 0), 'text-amber-300') + kpi('دورو العجلة هاد السيمانة', COINS.filter(c => c.lastSpin > wk).length, 'text-sky-300');
+  const chip = k => `<span dir="ltr" class="inline-block rounded px-1.5 py-0.5 mx-0.5 text-[10px] font-black ${k.used ? 'bg-amber-500/20 text-amber-300' : k.ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-zinc-800 text-zinc-500 line-through'}" title="${k.used ? 'تستعمل' : k.ok ? 'صالح' : 'سالا'}">${esc(k.code)} −${k.pct}%</span>`;
   $('coin-rows').innerHTML = rows.map(c => `<tr class="border-b border-[#242429] text-center">
     <td class="p-3 text-right font-black">${esc(c.name)}</td>
     <td class="p-3 text-right">${c.phone ? `<a class="text-emerald-400" target="_blank" rel="noopener" href="https://wa.me/212${esc(String(c.phone).replace(/^0/, ''))}">${esc(c.phone)}</a>` : '—'}</td>
-    <td class="p-3 font-black text-amber-300 text-sm">${c.balance}</td><td class="p-3 text-zinc-400">${c.reserved || '—'}</td>
-    <td class="p-3">${c.spinC} <span class="text-zinc-500">(${c.spins}×)</span></td>
-    <td class="p-3">${c.codeC} <span class="text-zinc-500">(${c.codes})</span></td>
-    <td class="p-3 text-zinc-400">${fmtD(c.lastSpin)}</td><td class="p-3 text-zinc-400">${fmtD(c.created)}</td>
-    <td class="p-3"><button onclick="coinAdjust('${esc(c.uid)}')" class="btn bg-black border border-[#242429] text-[10px] py-1">± تعديل</button></td></tr>`).join('') || '<tr><td colspan="9" class="p-4 text-zinc-500">ما كاين حتى حساب.</td></tr>';
-};
-window.coinAdjust = async (uid) => {
-  const c = (COINS || []).find(x => x.uid === uid); if (!c) return;
-  const v = prompt(`${c.name} عندو ${c.balance} عملة${c.reserved ? ` (+${c.reserved} محجوزين)` : ''}.\nكتب شحال تزيد (مثلا 20) ولا تنقص (مثلا -20):`); if (v == null) return;
-  const d = Math.trunc(Number(v)); if (!d) return;
-  const r = await admin.adjustWallet(uid, d);
-  if (!r.ok) { toast('ما تسجلش، عاود'); return; }
-  audit('تعديل عملات', `${c.name} ${d > 0 ? '+' : ''}${d} → ${r.after}`); toast(`الرصيد الجديد: ${r.after} ✅`);
-  c.main += d; c.total = r.after; c.balance = Math.max(0, r.after - c.reserved); renderCoins();
+    <td class="p-3">${c.spins}</td><td class="p-3 font-black text-emerald-400">${c.valid || '—'}</td><td class="p-3 text-amber-300">${c.used || '—'}</td>
+    <td class="p-3 text-right">${c.codes.slice(0, 4).map(chip).join('') || '<span class="text-zinc-600">—</span>'}</td>
+    <td class="p-3 text-zinc-400">${fmtD(c.lastSpin)}</td><td class="p-3 text-zinc-400">${fmtD(c.created)}</td></tr>`).join('') || '<tr><td colspan="8" class="p-4 text-zinc-500">ما كاين حتى حساب.</td></tr>';
 };
 window.exportCoins = () => {
   if (!COINS) return;
-  const csv = 'name,phone,available,reserved,wheel,codes,spins,last_spin,created\n' + COINS.map(c => [c.name, c.phone, c.balance, c.reserved, c.spinC, c.codeC, c.spins, fmtD(c.lastSpin), fmtD(c.created)].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = 'elvon-coins.csv'; a.click();
+  const csv = 'name,phone,spins,valid_codes,used_codes,codes,last_spin,created\n' + COINS.map(c => [c.name, c.phone, c.spins, c.valid, c.used, c.codes.map(k => k.code + ' ' + k.pct + '%' + (k.used ? ' used' : k.ok ? '' : ' expired')).join(' | '), fmtD(c.lastSpin), fmtD(c.created)].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'elvon-wheel-codes.csv'; a.click();
 };
 // ===== الوصف الجديد (Copywriting): القديم كيتحفظ ف descOld باش يرجع =====
 let COPY = null;
@@ -2006,7 +1990,7 @@ window.closeProduct = () => { $('pm').classList.add('hidden'); $('pm').classList
 window.submitProduct = async () => {
   const b = $('pm-save'); b.disabled = true; b.textContent = '... كنسجل';
   const r = await admin.saveProduct({ id: $('pm-id').value || undefined, name: $('pm-name').value, brand: $('pm-brand').value, category: $('pm-cat').value, deal: $('pm-deal').value,
-    price: $('pm-price').value, oldPrice: $('pm-old').value, stock: $('pm-stock').value, desc: $('pm-desc').value, coins: $('pm-coins').value, coinsEarn: $('pm-earn').value, freeShip: $('pm-free').checked, images: pmImgs });
+    price: $('pm-price').value, oldPrice: $('pm-old').value, stock: $('pm-stock').value, desc: $('pm-desc').value, coins: 0, coinsEarn: 0, freeShip: $('pm-free').checked, images: pmImgs });
   b.disabled = false; b.textContent = '💾 سجل المنتج';
   if (!r.ok) return toast('⚠️ ' + r.error);
   admin.C.bump(); closeProduct(); toast('✅ تسجل المنتج'); audit('منتج', $('pm-name').value);
