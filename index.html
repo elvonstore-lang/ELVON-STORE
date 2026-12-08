@@ -196,6 +196,7 @@
                 const id = pathArr[pathArr.length - 1], parent = pathArr.slice(0, -1).map(encodeURIComponent).join('/');
                 const f = {}; Object.entries(fields).forEach(([k, v]) => { f[k] = Number.isInteger(v) ? { integerValue: String(v) } : typeof v === 'number' ? { doubleValue: v } : typeof v === 'boolean' ? { booleanValue: v } : { stringValue: String(v) }; });
                 const r = await fetch(`https://firestore.googleapis.com/v1/projects/${ELVON_FIREBASE_CONFIG.projectId}/databases/(default)/documents/${parent}?documentId=${encodeURIComponent(id)}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ fields: f }) });
+                if (!(r.ok || r.status === 409)) { let m = ''; try { m = ((await r.json()).error || {}).status || ''; } catch (e) {} this.lastWriteError = 'rest-' + r.status + (m ? '-' + m : ''); }
                 return r.ok || r.status === 409;
             },
             async signUpAccount(name, phone, pass) {
@@ -265,8 +266,9 @@
                 if (!this.ready) return false;
                 try {
                     await setDoc(doc(this.db, ...pathArr), JSON.parse(JSON.stringify(payload)), { merge: true });
+                    this.lastWriteError = null;
                     return true;
-                } catch (err) { return false; }
+                } catch (err) { this.lastWriteError = (err && (err.code || err.message)) || 'unknown'; return false; }
             },
             async listPath(pathArr) {
                 if (!this.ready) return [];
@@ -2798,7 +2800,9 @@ html,body{background-color:var(--v2-bg)!important}
                 const w = await tmo(fetchWallet(), 15000);
                 if (w === '__timeout' || !w) { wheelBusy = false; renderWalletModal('الكونيكسيون ضعيفة، عاود بركا على "دور العجلة"'); return; }
                 if (w.nextSpinAt && w.nextSpinAt > Date.now()) { wheelBusy = false; renderWalletModal('ديجا دورتي العجلة، رجع من بعد'); return; }
-                const idx = pickWheelIndex(), coins = WHEEL[idx].v, at = Date.now(), code = coins ? newWheelCode() : '';
+                // الوقت ديال السيرفر (إلا كانت ساعة التيليفون غالطة، القواعد كيرفضو الدورة)
+                let skew = 0; try { const hr = await tmo(fetch('sw.js?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' }), 5000); const sd = hr && hr.headers && Date.parse(hr.headers.get('date')); if (sd) { const sk = sd - Date.now(); if (Math.abs(sk) > 60000) skew = sk; } } catch (e) {}
+                const idx = pickWheelIndex(), coins = WHEEL[idx].v, at = Math.round(Date.now() + skew), code = coins ? newWheelCode() : '';
                 let ok = false;
                 if (window.ElvonCloud?.ready) {
                     const rec = { kind: 'spin', coins, at, status: 'جديد', ...(code ? { code } : {}) }, path = WP.order(acc.uid, 'S_' + at);
@@ -2806,7 +2810,7 @@ html,body{background-color:var(--v2-bg)!important}
                     if (ok !== true) { try { ok = await tmo(window.ElvonCloud.restCreate(path, rec), 12000) === true; } catch (e) { ok = false; } }
                 }
                 else { const all = loadState('elvon_redeems_v1', {}); (all[acc.uid] = all[acc.uid] || []).push({ _docId: 'S_' + at, kind: 'spin', coins, at, code }); saveState('elvon_redeems_v1', all); ok = true; }
-                if (!ok) { wheelBusy = false; renderWalletModal('ما قدرناش ندورو العجلة دابا، عاود من بعد شوية'); return; }
+                if (!ok) { wheelBusy = false; renderWalletModal('ما قدرناش ندورو العجلة دابا، عاود من بعد شوية (' + (window.ElvonCloud?.lastWriteError || 'no-cloud') + (skew ? ' • ⏱' + Math.round(skew / 60000) + 'min' : '') + ')'); return; }
                 if (btn) btn.textContent = 'العجلة كدور... 🤞';
                 const disc = document.getElementById('wheel-disc');
                 const step = 360 / WHEEL.length, jitter = (Math.random() - 0.5) * step * 0.6;
