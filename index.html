@@ -461,6 +461,15 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
 @media (max-width:639px){#bottom-nav{background:rgba(255,255,255,.97)!important;border-top:1px solid var(--lt-border)!important;color:var(--lt-muted)!important}#bottom-nav a,#bottom-nav button{color:var(--lt-muted)!important}#bottom-nav .on{color:var(--lt-text)!important}}
 </style>
 <style id="elvon-v2">
+#promo-banner{display:flex;align-items:center;gap:.75rem;padding:.75rem .9rem;border-radius:1rem;background:linear-gradient(90deg,#DC0A14,#ff5a1f);color:#fff;box-shadow:0 8px 22px rgba(220,10,20,.25)}
+#promo-banner.hidden{display:none}
+#promo-banner .pb-ic{font-size:1.75rem;line-height:1}
+#promo-banner .pb-tx{flex:1;min-width:0}
+#promo-banner .pb-t{font-size:1rem;font-weight:900;color:#fff!important}
+#promo-banner .pb-s{font-size:.72rem;font-weight:700;color:#ffe4e4!important}
+#promo-banner .pb-tm{display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,.22);border-radius:.75rem;padding:.3rem .6rem;font-size:.62rem;font-weight:800;color:#fff!important}
+#promo-banner .pb-tm b{font-size:.95rem;font-variant-numeric:tabular-nums;color:#fff!important}
+
 /* ===== ELVON v2: تصميم ماركت بلايس عصري (هوية ELVON: أبيض/رمادي فاتح + الأحمر ديالنا للأثمنة والـCTA) ===== */
 :root{--v2-bg:#F2F3F5;--v2-ink:#111827;--v2-mute:#6B7280;--v2-line:#E5E7EB;--v2-red:#DC0A14;--v2-green:#0F7A3D}
 html,body{background-color:var(--v2-bg)!important}
@@ -706,6 +715,9 @@ html,body{background-color:var(--v2-bg)!important}
     <!-- واجهة المتجر (الهواتف الذكية والإكسسوارات) -->
     <!-- ===================================================================== -->
     <main id="store-view" class="fade-panel max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 space-y-6 sm:space-y-8">
+
+        <!-- بانر كود الخصم المفعل (عجلة الحظ) -->
+        <div id="promo-banner" class="hidden" role="status"></div>
 
         <!-- قسم العروض الحصرية وعروض البرق (24 ساعة) -->
         <section id="deals-banner-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -1201,7 +1213,7 @@ html,body{background-color:var(--v2-bg)!important}
                 <button onclick="closeModalById('wallet-modal')" class="w-8 h-8 rounded-lg bg-elvon-black border border-elvon-border flex items-center justify-center text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <div class="rounded-2xl p-3 text-center bg-gradient-to-br from-amber-500/15 to-[#DC0A14]/10 border border-amber-400/30">
-                <p class="text-[12px] text-zinc-300 leading-relaxed">دور العجلة مرة ف النهار وربح <b>كود خصم شخصي</b> بين <bdi dir="ltr">5%</bdi> و <bdi dir="ltr">10%</bdi>. الكود كيخدم مرة وحدة ف السلة، وصالح 7 أيام.</p>
+                <p class="text-[12px] text-zinc-300 leading-relaxed">دور العجلة مرة ف النهار وربح <b>كود خصم شخصي</b> بين <bdi dir="ltr">5%</bdi> و <bdi dir="ltr">10%</bdi>. الكود كيخدم مرة وحدة ف السلة، وصالح <b>24 ساعة</b> بس.</p>
             </div>
             <div id="wallet-result"></div>
             <div id="recaptcha-box"></div>
@@ -1629,7 +1641,9 @@ html,body{background-color:var(--v2-bg)!important}
         let aiChatHistory = [];
         let reviews = [];
         let promos = [];
-        let activePromo = null; // كوبونات الخصم تحيدو، العملات هي لي بقات
+        let activePromo = null; // كود الخصم المفعل (كود DC_ ولا كود العجلة)
+        // كود العجلة لي ضغط عليه الزبون "استعمل" كيبقى مفعل حتى يسالي الوقت ديالو (24 ساعة) ولا يتستعمل
+        try { const s = JSON.parse(localStorage.getItem('elvon_wheel_promo') || 'null'); if (s && s.until > Date.now()) activePromo = { code: s.code, percent: s.pct, campaign: 'wheel', spin: s.spin }; } catch (e) {}
         let currentLang = 'ar';
         let settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
         let activeCategory = 'all';
@@ -2724,7 +2738,7 @@ html,body{background-color:var(--v2-bg)!important}
             { v: 15, w: 0, c: '#fbbf24' }, { v: 0, w: 22, c: '#18181b' }, { v: 10, w: 3, c: '#DC0A14' }, { v: 5, w: 10, c: '#27272a' }
         ];
         const WHEEL_PCTS = [5, 10, 15];
-        const WHEEL_CODE_DAYS = 7;
+        const WHEEL_CODE_DAYS = 1; // الكود صالح 24 ساعة، من بعد كيمشي وكتعاود تدور
         function newWheelCode() {
             const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(6));
             return 'EL' + [...r].map(b => A[b % A.length]).join('');
@@ -2861,12 +2875,29 @@ html,body{background-color:var(--v2-bg)!important}
             let w = null; try { walletCacheClear(); w = await fetchWallet(); } catch (e) {}
             return w ? (w.codes.find(c => c.code === code) || null) : null;
         }
-        function useWheelCode(code) {
+        async function useWheelCode(code) {
             closeModalById('wallet-modal');
+            const wc = await findWheelCode(code);
+            if (wc && wc.ok) { activePromo = { code, percent: wc.pct, campaign: 'wheel', spin: wc.spin }; try { localStorage.setItem('elvon_wheel_promo', JSON.stringify({ code, pct: wc.pct, spin: wc.spin, until: wc.until })); } catch (e) {} renderPromoBanner(); updateCartUI(); try { switchView('store'); const b = document.getElementById('promo-banner'); b && b.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
             ['cart', 'wa'].forEach(x => { const i = document.getElementById(x + '-promo'); if (i) i.value = code; });
             try { navigator.clipboard && navigator.clipboard.writeText(code).catch(() => {}); } catch (e) {}
             if (cart.length) { toggleCartDrawer(true); applyDiscountCode('cart'); }
-            else showToast(`الكود ${code} تنسخ ✓ اختار منتج وحطو ف خانة "كود تخفيض" قبل تأكيد الطلب`);
+            else showToast(`✓ الكود ${code} مفعل: الخصم كيتطبق أوتوماتيكيا ف السلة`);
+        }
+        // البانر ديال الخصم فوق المنتجات (كود العجلة المفعل) + العد التنازلي
+        let promoTick = null;
+        function renderPromoBanner() {
+            const el = document.getElementById('promo-banner'); if (!el) return;
+            let st = null; try { st = JSON.parse(localStorage.getItem('elvon_wheel_promo') || 'null'); } catch (e) {}
+            if (!activePromo || activePromo.campaign !== 'wheel' || !st || st.code !== activePromo.code || st.until <= Date.now()) {
+                if (st && (!activePromo || st.until <= Date.now())) { try { localStorage.removeItem('elvon_wheel_promo'); } catch (e) {} if (activePromo && activePromo.campaign === 'wheel' && st.until <= Date.now()) { activePromo = null; try { updateCartUI(); } catch (e) {} } }
+                el.classList.add('hidden'); clearInterval(promoTick); promoTick = null; return;
+            }
+            const left = st.until - Date.now(), h = Math.floor(left / 3600000), m = Math.floor(left / 60000) % 60, sec = Math.floor(left / 1000) % 60;
+            const two = n => String(n).padStart(2, '0');
+            el.innerHTML = `<div class="pb-ic">🎟️</div><div class="pb-tx"><p class="pb-t">عندك خصم <bdi dir="ltr">${st.pct}%</bdi> على الطلب ديالك</p><p class="pb-s">الكود <bdi dir="ltr">${esc(st.code)}</bdi> مفعل • كيتطبق أوتوماتيكيا ف السلة</p></div><div class="pb-tm"><span>باقي</span><b dir="ltr">${two(h)}:${two(m)}:${two(sec)}</b></div>`;
+            el.classList.remove('hidden');
+            if (!promoTick) promoTick = setInterval(renderPromoBanner, 1000);
         }
         function setCoinBadge(w) {
             const b = document.getElementById('coin-badge');
@@ -2944,7 +2975,7 @@ html,body{background-color:var(--v2-bg)!important}
             if (seq !== walletRenderSeq) return;
             if (!w) { box.innerHTML = `<div class="py-6 text-center space-y-3"><p class="text-xs text-red-300 font-bold">ما قدرناش نحملو الحساب دابا.</p><button onclick="renderWalletModal()" class="px-5 py-2.5 rounded-xl bg-amber-400 text-black text-xs font-black">عاود جرب</button></div>`; return; }
             setCoinBadge(w);
-            const fmtD = t => new Date(t).toLocaleDateString('ar-MA', { day: 'numeric', month: 'numeric' });
+            const fmtD = t => new Date(t).toLocaleString('ar-MA', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
             const codeRow = c => `<div class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 border ${c.ok ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-elvon-border bg-elvon-black opacity-60'}">
                     <div class="min-w-0"><p class="text-sm font-black text-white tracking-wider" dir="ltr">${esc(c.code)}</p><p class="text-[10px] font-bold text-zinc-400">خصم ${c.pct}% • ${c.used ? 'تستعمل' : c.ok ? 'صالح حتى ' + fmtD(c.until) : 'سالا الوقت ديالو'}</p></div>
                     ${c.ok ? `<button onclick="useWheelCode(${jsa(c.code)})" class="shrink-0 px-3 py-2 rounded-lg bg-[#DC0A14] text-white text-xs font-black">استعملو</button>` : ''}
@@ -3991,7 +4022,7 @@ html,body{background-color:var(--v2-bg)!important}
             const pct = Math.floor(Number(d && d.percent) || 0);
             const wc = (!d && /^EL[A-Z0-9]{6}$/.test(code)) ? await findWheelCode(code) : null;
             if (wc) {
-                if (wc.ok) { activePromo = { code, percent: wc.pct, campaign: 'wheel', spin: wc.spin }; say(`✓ تطبق كود العجلة ${code}: تخفيض ${wc.pct}%`, true); }
+                if (wc.ok) { activePromo = { code, percent: wc.pct, campaign: 'wheel', spin: wc.spin }; try { localStorage.setItem('elvon_wheel_promo', JSON.stringify({ code, pct: wc.pct, spin: wc.spin, until: wc.until })); } catch (e) {} say(`✓ تطبق كود العجلة ${code}: تخفيض ${wc.pct}%`, true); }
                 else { activePromo = null; say(wc.used ? 'هاد الكود ديجا تستعمل' : 'هاد الكود سالا الوقت ديالو', false); }
             } else if (!d && /^EL[A-Z0-9]{6}$/.test(code) && !currentAccount()) {
                 activePromo = null; say('هاد كود العجلة: دخل لحسابك (🎡 عجلة الحظ) باش تستعملو', false);
@@ -4053,6 +4084,7 @@ html,body{background-color:var(--v2-bg)!important}
         }
 
         function updateCartUI() {
+            try { renderPromoBanner(); if (activePromo && activePromo.campaign === 'wheel') ['cart', 'wa'].forEach(x => { const i = document.getElementById(x + '-promo'); if (i && !i.value) i.value = activePromo.code; }); } catch (e) {}
             const badge = document.getElementById('cart-count-badge');
             const container = document.getElementById('cart-items-container');
             const subEl = document.getElementById('cart-subtotal');
