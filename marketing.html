@@ -171,6 +171,7 @@
       <button onclick="tab('team')" data-tab="team" class="tab btn border border-[#242429] shrink-0">🤖 فريق ELVON AI <span id="radar-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
       <button onclick="tab('thanks')" data-tab="thanks" class="tab btn border border-[#242429]">🙏 الشكر <span id="thanks-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
       <button onclick="tab('history')" data-tab="history" class="tab btn border border-[#242429]">📊 الحملات</button>
+      <button onclick="tab('coins')" data-tab="coins" class="tab btn border border-[#242429] shrink-0">🪙 العملات</button>
       <button onclick="tab('customers')" data-tab="customers" class="tab btn border border-[#242429] shrink-0">👥 الزبناء</button>
       <button onclick="tab('admin')" data-tab="admin" class="tab btn border border-[#242429] shrink-0">🏪 المتجر</button>
       <button onclick="tab('sys')" data-tab="sys" class="tab btn border border-[#242429] shrink-0">🔌 الربط والسجل</button>
@@ -533,6 +534,20 @@
     </section>
 
     <!-- الزبناء -->
+    <!-- العملات: الحسابات والرصيد -->
+    <section id="t-coins" class="hidden space-y-3">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="coin-kpis"></div>
+      <div class="card p-4 flex flex-wrap gap-2 items-center">
+        <input id="coin-search" class="inp flex-1 min-w-[180px]" placeholder="قلب بالسمية ولا الهاتف..." oninput="renderCoins()">
+        <select id="coin-filter" class="inp w-auto" onchange="renderCoins()"><option value="has">غير لي عندهم عملات</option><option value="">كاع الحسابات</option></select>
+        <button onclick="loadCoins(true)" class="btn bg-black border border-[#242429]">🔄 تحديث</button>
+        <button onclick="exportCoins()" class="btn bg-black border border-[#242429]">⬇️ CSV</button>
+      </div>
+      <div class="card overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-zinc-400 text-[11px] border-b border-[#242429]">
+        <th class="text-right p-3">الحساب</th><th class="text-right p-3">الهاتف</th><th class="p-3">الرصيد 🪙</th><th class="p-3">🎡 العجلة</th><th class="p-3">🎟️ الأكواد</th><th class="p-3">آخر دورة</th><th class="p-3">تسجل</th><th class="p-3"></th></tr></thead>
+        <tbody id="coin-rows"><tr><td colspan="8" class="p-4 text-zinc-500">كنحمل...</td></tr></tbody></table></div>
+    </section>
+
     <section id="t-customers" class="hidden space-y-3">
       <div class="card p-4 space-y-2">
         <p class="font-black">➕ زيد زبون بيدك</p>
@@ -600,7 +615,7 @@ const toast = (t) => { const e = $('toast'); e.textContent = t; e.classList.remo
 const CAT = { chargers: 'شواحن وكابلات', audio: 'سماعات', protection: 'كفرات وحماية', watches: 'ساعات', powerbanks: 'باور بانك', holders: 'حوامل وستاندات', car: 'إكسسوارات السيارات' };
 let products = [], customers = [], picked = [], drafts = [], campaigns = [], allOrders = [], currentCampaign = null, meetings = [], cfg = { costs: {} }, reviewsSum = null, shop = {};
 const compress = (src, max, q) => new Promise(res => { const im = new Image(); im.onload = () => { const r = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * r)); c.height = Math.max(1, Math.round(im.height * r)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', q)); }; im.onerror = () => res(src); im.src = src; });
-const admin = (await import('./mk-admin.js?v=2')).createAdmin({
+const admin = (await import('./mk-admin.js?v=3')).createAdmin({
   db, F: { doc, getDoc, setDoc, getDocs, deleteDoc, collection }, getProducts: () => products, notify: toast, compress,
   onChange: () => { try { renderProducts(); renderDashboard(); renderNotifs(); renderOrders(); renderConfirm(); } catch (e) {} }
 });
@@ -1506,6 +1521,60 @@ window.renderProducts = () => {
     </div></div>`;
   }).join('') || '<p class="text-xs text-zinc-500 col-span-full">ما لقيت حتى منتج.</p>';
 };
+// ===== العملات: كل حساب ورصيدو (settings/wal_ + العجلة + الأكواد) =====
+let COINS = null, coinsBusy = false;
+const fmtD = (t) => t ? new Date(t).toLocaleDateString('fr-MA') : '—';
+window.loadCoins = async (force) => {
+  if (coinsBusy || (COINS && !force)) { renderCoins(); return; }
+  coinsBusy = true; $('coin-rows').innerHTML = '<tr><td colspan="8" class="p-4 text-zinc-500">كنحسب الرصيد ديال كل حساب...</td></tr>';
+  try {
+    const st = await getDocs(collection(db, 'settings')); extra.settings = {}; st.forEach(d => { extra.settings[d.id] = d.data(); });
+  } catch (e) {}
+  const acc = extra.accounts || {}, uids = new Set(Object.values(acc).map(a => a.uid).filter(Boolean));
+  Object.keys(extra.settings).filter(k => k.startsWith('wal_')).forEach(k => uids.add(k.slice(4)));
+  const list = [...uids], out = [];
+  for (let i = 0; i < list.length; i += 6) {
+    await Promise.all(list.slice(i, i + 6).map(async uid => {
+      const a = acc['ACCT_' + uid] || {}, main = Math.floor(Number((extra.settings['wal_' + uid] || {}).balance) || 0);
+      let games = []; try { games = (await admin.cloudWalletItems(uid)).games; } catch (e) {}
+      const spins = games.filter(g => g.kind === 'spin'), codes = games.filter(g => g.kind !== 'spin');
+      const spinC = spins.reduce((s, g) => s + (Number(g.coins) || 0), 0), codeC = codes.reduce((s, g) => s + (Number(g.coins) || 0), 0);
+      out.push({ uid, name: a.name || '—', phone: a.phone ? (String(a.phone).length === 9 ? '0' + a.phone : String(a.phone)) : '', created: a.createdAt || 0, main, spinC, codeC, spins: spins.length, codes: codes.length,
+        lastSpin: spins.reduce((m, g) => Math.max(m, Number(g.at) || 0), 0), balance: Math.max(0, main + spinC + codeC) });
+    }));
+  }
+  COINS = out.sort((a, b) => b.balance - a.balance); coinsBusy = false; renderCoins();
+};
+window.renderCoins = () => {
+  if (!COINS) return;
+  const q = $('coin-search').value.trim().toLowerCase(), f = $('coin-filter').value;
+  const rows = COINS.filter(c => (!f || c.balance > 0) && (!q || c.name.toLowerCase().includes(q) || c.phone.includes(q)));
+  const tot = COINS.reduce((s, c) => s + c.balance, 0), withC = COINS.filter(c => c.balance > 0).length, wk = Date.now() - 7 * 864e5;
+  const kpi = (l, v, c) => `<div class="card p-4"><p class="text-[11px] text-zinc-400">${l}</p><p class="text-2xl font-black ${c}">${v}</p></div>`;
+  $('coin-kpis').innerHTML = kpi('الحسابات', COINS.length, 'text-white') + kpi('عندهم عملات', withC, 'text-amber-300') + kpi('مجموع العملات عند الزبناء', tot, 'text-amber-400') + kpi('دورو العجلة هاد السيمانة', COINS.filter(c => c.lastSpin > wk).length, 'text-emerald-400');
+  $('coin-rows').innerHTML = rows.map(c => `<tr class="border-b border-[#242429] text-center">
+    <td class="p-3 text-right font-black">${esc(c.name)}</td>
+    <td class="p-3 text-right">${c.phone ? `<a class="text-emerald-400" target="_blank" rel="noopener" href="https://wa.me/212${esc(String(c.phone).replace(/^0/, ''))}">${esc(c.phone)}</a>` : '—'}</td>
+    <td class="p-3 font-black text-amber-300 text-sm">${c.balance}</td>
+    <td class="p-3">${c.spinC} <span class="text-zinc-500">(${c.spins}×)</span></td>
+    <td class="p-3">${c.codeC} <span class="text-zinc-500">(${c.codes})</span></td>
+    <td class="p-3 text-zinc-400">${fmtD(c.lastSpin)}</td><td class="p-3 text-zinc-400">${fmtD(c.created)}</td>
+    <td class="p-3"><button onclick="coinAdjust('${esc(c.uid)}')" class="btn bg-black border border-[#242429] text-[10px] py-1">± تعديل</button></td></tr>`).join('') || '<tr><td colspan="8" class="p-4 text-zinc-500">ما كاين حتى حساب.</td></tr>';
+};
+window.coinAdjust = async (uid) => {
+  const c = (COINS || []).find(x => x.uid === uid); if (!c) return;
+  const v = prompt(`${c.name} عندو ${c.balance} عملة.\nكتب شحال تزيد (مثلا 20) ولا تنقص (مثلا -20):`); if (v == null) return;
+  const d = Math.trunc(Number(v)); if (!d) return;
+  const r = await admin.adjustWallet(uid, d);
+  if (!r.ok) { toast('ما تسجلش، عاود'); return; }
+  audit('تعديل عملات', `${c.name} ${d > 0 ? '+' : ''}${d} → ${r.after}`); toast(`الرصيد الجديد: ${r.after} ✅`);
+  c.main += d; c.balance = r.after; renderCoins();
+};
+window.exportCoins = () => {
+  if (!COINS) return;
+  const csv = 'name,phone,balance,wheel,codes,spins,last_spin,created\n' + COINS.map(c => [c.name, c.phone, c.balance, c.spinC, c.codeC, c.spins, fmtD(c.lastSpin), fmtD(c.created)].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = 'elvon-coins.csv'; a.click();
+};
 // ===== الوصف الجديد (Copywriting): القديم كيتحفظ ف descOld باش يرجع =====
 let COPY = null;
 window.copyReview = async () => {
@@ -2204,7 +2273,7 @@ window.acManualTask = async () => {
   catch (e) { toast('ما تسجلاتش (الصلاحيات ولا الاتصال)'); }
 };
 
-window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'social', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads') { if (!adsData) loadAds(); lnInit(); } if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'social' && !socialData) loadSocial(); if (t === 'sys') { renderInt(); loadAudit(); } };
+window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'social', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'coins', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'coins') loadCoins(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads') { if (!adsData) loadAds(); lnInit(); } if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'social' && !socialData) loadSocial(); if (t === 'sys') { renderInt(); loadAudit(); } };
 </script>
 </body>
 </html>
