@@ -8,7 +8,8 @@ const REPO = () => process.env.GITHUB_REPO || 'elvonstore-lang/ELVON-STORE';
 const ALLOWED_FILES = ['index.html', 'marketing.html', 'mk-admin.js', 'elvon-ai-boost.js'];
 const MAX_CHANGE = 6000, MAX_EDITS = 8;
 const FORBIDDEN = [/\beval\s*\(/, /new Function\s*\(/, /document\.cookie/, /AIza[0-9A-Za-z_-]{30,}/, /\bghp_[0-9A-Za-z]{20,}/, /github_pat_/, /<script[^>]+src=["']https?:\/\/(?!(www\.gstatic\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.googleapis\.com))/i];
-const GROQ_MODELS = [process.env.GROQ_MODEL, 'openai/gpt-oss-120b', 'llama-3.3-70b-versatile'].filter(Boolean);
+const GROQ_MODELS = [process.env.GROQ_MODEL, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'].filter(Boolean);
+const GEMINI_MODELS = [process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-2.0-flash'].filter(Boolean);
 
 async function verifyAdmin(idToken) {
   if (!idToken) return false;
@@ -40,7 +41,7 @@ function validateEdits(content, edits) {
   if (size > MAX_CHANGE) return { ok: false, error: 'التعديل كبير بزاف (' + size + ' حرف). قسمو لطلبات صغار' };
   return { ok: true, content: out, size };
 }
-function windows(content, keywords, per = 28, cap = 14000) {
+function windows(content, keywords, per = 28, cap = 9000) {
   const lines = content.split('\n'), hits = new Set();
   const kws = (keywords || []).map(k => String(k).toLowerCase()).filter(k => k.length >= 3).slice(0, 8);
   lines.forEach((l, i) => { const L = l.toLowerCase(); if (kws.some(k => L.includes(k))) hits.add(i); });
@@ -57,17 +58,30 @@ function windows(content, keywords, per = 28, cap = 14000) {
 const parseJson = (t) => { try { const m = String(t).match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : null; } catch { return null; } };
 
 async function llm(system, user) {
-  const key = process.env.GROQ_API_KEY; if (!key) throw new Error('GROQ_API_KEY غير موجود ف Vercel');
-  let err = '';
-  for (const model of GROQ_MODELS) {
+  const key = process.env.GROQ_API_KEY, gkey = process.env.GEMINI_API_KEY;
+  if (!key && !gkey) throw new Error('GROQ_API_KEY غير موجود ف Vercel');
+  const errs = [], maxT = Number(process.env.LLM_MAX_TOKENS) || 2500;
+  if (key) for (const model of GROQ_MODELS) {
     try {
-      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model, temperature: 0.2, max_tokens: Number(process.env.LLM_MAX_TOKENS) || 3500, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }), signal: AbortSignal.timeout(40000) });
+      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model, temperature: 0.2, max_tokens: maxT, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) { err = (d.error && d.error.message) || 'HTTP ' + r.status; continue; }
-      return d.choices[0].message.content;
-    } catch (e) { err = String(e.message || e); }
+      if (!r.ok) { errs.push(model + ': ' + ((d.error && d.error.message) || 'HTTP ' + r.status).slice(0, 90)); continue; }
+      const t = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+      if (t) return t; errs.push(model + ': جواب خاوي');
+    } catch (e) { errs.push(model + ': ' + String(e.message || e).slice(0, 90)); }
   }
-  throw new Error('الذكاء الاصطناعي ما جاوبش: ' + err.slice(0, 120));
+  // احتياط: Gemini (نفس المفتاح ديال ELVON AI إلا كان)
+  if (gkey) for (const model of GEMINI_MODELS) {
+    try {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gkey }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 4096 } }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { errs.push(model + ': ' + ((d.error && d.error.message) || 'HTTP ' + r.status).slice(0, 90)); continue; }
+      const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
+      const t = parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();
+      if (t) return t; errs.push(model + ': جواب خاوي');
+    } catch (e) { errs.push(model + ': ' + String(e.message || e).slice(0, 90)); }
+  }
+  throw new Error('الذكاء الاصطناعي ما جاوبش: ' + errs.join(' | ').slice(0, 400));
 }
 
 async function gh(path, opt = {}) {
