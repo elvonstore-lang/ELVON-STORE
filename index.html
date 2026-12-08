@@ -86,7 +86,7 @@
     <script type="module">
         // Firebase كيتحمل ف الخلفية (الموقع ما كيتسناهش باش يبان)، وإلا فشل التحميل كنعاودو أوتوماتيكيا
         let initializeApp, getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged;
-        let getFirestore, doc, setDoc, getDoc, deleteDoc, onSnapshot, collection, getDocs;
+        let getFirestore, initializeFirestore, doc, setDoc, getDoc, deleteDoc, onSnapshot, collection, getDocs;
         const FB_BASE = 'https://www.gstatic.com/firebasejs/11.6.1/';
         const fbTimeout = (ms) => new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms));
         async function loadFirebaseSdk() {
@@ -95,7 +95,7 @@
                     const [A, Au, F] = await Promise.race([Promise.all([import(FB_BASE + 'firebase-app.js'), import(FB_BASE + 'firebase-auth.js'), import(FB_BASE + 'firebase-firestore.js')]), fbTimeout(25000)]);
                     ({ initializeApp } = A);
                     ({ getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged } = Au);
-                    ({ getFirestore, doc, setDoc, getDoc, deleteDoc, onSnapshot, collection, getDocs } = F);
+                    ({ getFirestore, initializeFirestore, doc, setDoc, getDoc, deleteDoc, onSnapshot, collection, getDocs } = F);
                     return true;
                 } catch (e) { await new Promise(r => setTimeout(r, 1200 * (attempt + 1))); }
             }
@@ -129,7 +129,11 @@
                     const app = initializeApp(ELVON_FIREBASE_CONFIG);
                     this.auth = getAuth(app);
                     this.auth.languageCode = 'ar';
-                    this.db = getFirestore(app);
+                    // iPhone والمتصفحات ديال Instagram/Facebook/TikTok كيتبلوكاو مع الاتصال العادي ديال Firestore: كنفرضو long-polling
+                    const ua = navigator.userAgent || '';
+                    const lp = /iPhone|iPad|iPod|Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Snapchat|; wv\)/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+                    try { this.db = initializeFirestore(app, lp ? { experimentalForceLongPolling: true } : { experimentalAutoDetectLongPolling: true }); }
+                    catch (e) { this.db = getFirestore(app); }
                     this.ready = true;
                     // الحساب ديال الزبون كيترجع من الذاكرة ديال التيليفون: كنتسناو حتى يتعرف عليه
                     this._authP = new Promise(res => {
@@ -181,8 +185,18 @@
             async _ensureWallet(u, name, n) {
                 try {
                     // سجل الحساب (المدير وحده كيقراه) ف نفس مجموعة الطلبات
-                    await setDoc(doc(this.db, 'orders', 'ACCT_' + u.uid), { type: 'account', uid: u.uid, name: String(name || u.displayName || '').trim() || 'زبون ELVON', phone: n, status: 'حساب', createdAt: Date.now() });
-                } catch (e) { /* الرصيد كيتصاوب من بعد */ }
+                    await Promise.race([setDoc(doc(this.db, 'orders', 'ACCT_' + u.uid), { type: 'account', uid: u.uid, name: String(name || u.displayName || '').trim() || 'زبون ELVON', phone: n, status: 'حساب', createdAt: Date.now() }), fbTimeout(12000)]);
+                    return 'ok';
+                } catch (e) { return (e && e.code === 'permission-denied') ? 'exists' : 'fail'; } // permission-denied = السجل ديجا كاين
+            },
+            // كتابة مباشرة عبر REST (احتياط إلا بقات الكتابة العادية معلقة ف شي تيليفونات)
+            async restCreate(pathArr, fields) {
+                const u = this.auth && this.auth.currentUser; if (!u) return false;
+                const tok = await u.getIdToken();
+                const id = pathArr[pathArr.length - 1], parent = pathArr.slice(0, -1).map(encodeURIComponent).join('/');
+                const f = {}; Object.entries(fields).forEach(([k, v]) => { f[k] = Number.isInteger(v) ? { integerValue: String(v) } : typeof v === 'number' ? { doubleValue: v } : typeof v === 'boolean' ? { booleanValue: v } : { stringValue: String(v) }; });
+                const r = await fetch(`https://firestore.googleapis.com/v1/projects/${ELVON_FIREBASE_CONFIG.projectId}/databases/(default)/documents/${parent}?documentId=${encodeURIComponent(id)}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ fields: f }) });
+                return r.ok || r.status === 409;
             },
             async signUpAccount(name, phone, pass) {
                 try {
@@ -575,8 +589,9 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                         </div>
                     </div>
 
-                    <button onclick="openWalletModal()" class="hidden sm:flex relative h-10 min-w-10 px-1.5 items-center justify-center gap-1 rounded-xl bg-elvon-card hover:bg-elvon-cardHover border border-amber-400/40 text-white transition-all" title="عملات ELVON" aria-label="عملات ELVON">
+                    <button onclick="openWalletModal()" class="hidden sm:flex relative h-10 min-w-10 px-2 items-center justify-center gap-1 rounded-xl bg-elvon-card hover:bg-elvon-cardHover border border-amber-400/40 text-white transition-all" title="عملات ELVON" aria-label="عملات ELVON">
                         <svg class="w-7 h-7 drop-shadow" viewBox="0 0 100 100" aria-hidden="true"><use href="#ECOIN"/></svg>
+                        <span class="hidden md:inline text-xs font-black text-zinc-200 pl-1">🎡 عجلة الحظ</span>
                         <span id="coin-badge" class="hidden text-xs font-black text-amber-300 pl-0.5"></span>
                     </button>
 
@@ -2712,11 +2727,17 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
             wheelBusy = true;
             try {
                 walletCacheClear();
-                const w = await fetchWallet();
+                const tmo = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r('__timeout'), ms))]);
+                const w = await tmo(fetchWallet(), 15000);
+                if (w === '__timeout' || !w) { wheelBusy = false; renderWalletModal('الكونيكسيون ضعيفة، عاود بركا على "دور العجلة"'); return; }
                 if (w.nextSpinAt && w.nextSpinAt > Date.now()) { wheelBusy = false; renderWalletModal('ديجا دورتي العجلة، رجع من بعد'); return; }
                 const idx = pickWheelIndex(), coins = WHEEL[idx].v, at = Date.now();
                 let ok = false;
-                if (window.ElvonCloud?.ready) ok = await window.ElvonCloud.setPath(WP.order(acc.uid, 'S_' + at), { kind: 'spin', coins, at, status: 'جديد' });
+                if (window.ElvonCloud?.ready) {
+                    const rec = { kind: 'spin', coins, at, status: 'جديد' }, path = WP.order(acc.uid, 'S_' + at);
+                    ok = await tmo(window.ElvonCloud.setPath(path, rec), 9000);
+                    if (ok !== true) { try { ok = await tmo(window.ElvonCloud.restCreate(path, rec), 12000) === true; } catch (e) { ok = false; } }
+                }
                 else { const all = loadState('elvon_redeems_v1', {}); (all[acc.uid] = all[acc.uid] || []).push({ _docId: 'S_' + at, kind: 'spin', coins, at }); saveState('elvon_redeems_v1', all); ok = true; }
                 if (!ok) { wheelBusy = false; renderWalletModal('ما قدرناش ندورو العجلة دابا، عاود من بعد شوية'); return; }
                 if (btn) btn.textContent = 'العجلة كدور... 🤞';
@@ -2774,11 +2795,11 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
         async function ensureAccountRecord() {
             const C = window.ElvonCloud, acc = currentAccount();
             if (!C?.ready || !acc || !C.auth?.currentUser) return;
-            const flag = 'elvon_acct_rec_' + acc.uid;
+            const flag = 'elvon_acct_rec2_' + acc.uid;
             if (loadState(flag, false)) return;
-            // كنكتبو السجل غير إلا ما كانش (إلا كان، السيرفر كيرفض التعديل وهادشي عادي)
-            try { await C._ensureWallet(C.auth.currentUser, acc.name, acc.phone); } catch (e) {}
-            saveState(flag, true);
+            // كنكتبو السجل غير إلا ما كانش (إلا كان، السيرفر كيرفض التعديل وهادشي عادي). إلا فشل، كنعاودو ف الزيارة الجاية
+            let r = 'fail'; try { r = await C._ensureWallet(C.auth.currentUser, acc.name, acc.phone); } catch (e) {}
+            if (r !== 'fail') saveState(flag, true);
         }
         window.onElvonAuthChange = () => { setTimeout(ensureAccountRecord, 1500); walletCacheClear(); refreshCoinBadge(); refreshCoinBoxes(); const m = document.getElementById('wallet-modal'); if (m && !m.classList.contains('hidden')) renderWalletModal(); };
         function coinsToUse() { return 0; } // الخلاص بالعملات ولا غير ف متجر العملات
