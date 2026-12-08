@@ -6,7 +6,7 @@ const FB_KEY = 'AIzaSyDcDjOPHkKFTQ2mc-GDWllqo7QfzjzAV64';
 const ORIGINS = ['https://elvonstore-lang.github.io', 'https://elvon-store.vercel.app'];
 const REPO = () => process.env.GITHUB_REPO || 'elvonstore-lang/ELVON-STORE';
 const ALLOWED_FILES = ['index.html', 'marketing.html', 'mk-admin.js', 'elvon-ai-boost.js'];
-const MAX_CHANGE = 6000, MAX_EDITS = 8;
+const MAX_CHANGE = 12000, MAX_EDITS = 12;
 const FORBIDDEN = [/\beval\s*\(/, /new Function\s*\(/, /document\.cookie/, /AIza[0-9A-Za-z_-]{30,}/, /\bghp_[0-9A-Za-z]{20,}/, /github_pat_/, /<script[^>]+src=["']https?:\/\/(?!(www\.gstatic\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.googleapis\.com))/i];
 const GROQ_MODELS = [process.env.GROQ_MODEL, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'].filter(Boolean);
 const GEMINI_MODELS = [process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-2.0-flash'].filter(Boolean);
@@ -105,7 +105,7 @@ async function propose(body) {
   const quoted = (request.match(/["«“'](.{3,60}?)["»”']/g) || []).map(q => q.slice(1, -1));
   const ctx = windows(content, [...quoted, ...((kw && kw.keywords) || request.split(/\s+/))]);
   if (!ctx) return { ok: false, error: 'ما لقيتش الجزء المعني ف ' + file + '. بدل الملف ولا وضح الطلب' };
-  const sys = 'نتا مطور حذر ف متجر ELVON (HTML/JS). كتجاوب غير بـ JSON: {"title":"عنوان قصير","why":"علاش بالدارجة","edits":[{"old":"نص حرفي كامل كيتلقى مرة وحدة ف الملف","new":"النص الجديد"}]}. القواعد: old خاصو ينسخ حرفيا من الكود لي عطيتك (ماشي تلخيص) وطولو 12 حرف على الأقل وكيتلقى مرة وحدة (ديما زيد السطر كامل ولا الوسم HTML كامل لي فيه النص، ماشي غير الكلمة)؛ إلا النص كيتكرر ف بزاف ديال البلايص، دير تعديل منفصل لكل بلاصة بسياق فريد؛ تعديلات صغيرة وآمنة؛ ما تلمسش الأمان ولا الأسرار ولا الطلبات ولا المدفوعات؛ ما تزيدش مكتبات خارجية؛ حافظ على التوازن ديال الأقواس.';
+  const sys = 'نتا مطور حذر ف متجر ELVON (HTML/JS). كتجاوب غير بـ JSON: {"title":"عنوان قصير","why":"علاش بالدارجة","edits":[{"old":"نص حرفي كامل كيتلقى مرة وحدة ف الملف","new":"النص الجديد"}]}. القواعد: old خاصو ينسخ حرفيا من الكود لي عطيتك (ماشي تلخيص) وطولو 12 حرف على الأقل وكيتلقى مرة وحدة (ديما زيد السطر كامل ولا الوسم HTML كامل لي فيه النص، ماشي غير الكلمة)؛ إلا النص كيتكرر ف بزاف ديال البلايص، دير تعديل منفصل لكل بلاصة بسياق فريد؛ تعديلات صغيرة وآمنة؛ ما تلمسش الأمان ولا الأسرار ولا الطلبات ولا المدفوعات؛ ما تزيدش مكتبات خارجية؛ الستايل: استعمل غير classes ديال Tailwind لي ديجا كاينين ف الكود ولا style="..." مباشر (ملف tw.css مبني مسبقا وما كيتبدلش)؛ حافظ على التوازن ديال الأقواس.';
   // كنعطيو للذكاء الاصطناعي حتى 3 فرص: إلا التعديل ترفض، كنرجعو ليه السبب باش يصلحو
   let out = null, v = { ok: false, error: '' }, feedback = '';
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -121,6 +121,13 @@ async function propose(body) {
   await gh('/git/refs', { method: 'POST', body: JSON.stringify({ ref: 'refs/heads/' + branch, sha: ref.object.sha }) });
   const title = String(out.title || request).slice(0, 80);
   await gh('/contents/' + file, { method: 'PUT', body: JSON.stringify({ message: 'AI: ' + title, content: b64(v.content), sha: meta.sha, branch }) });
+  // نسخة جديدة ديال الكاش (sw.js) باش الزبناء يشوفو التبديل ديريكت من بعد الموافقة، بلا ما يبقاو على النسخة القديمة
+  try {
+    const sw = await gh('/contents/sw.js?ref=' + branch);
+    const swTxt = Buffer.from(sw.content, 'base64').toString('utf8');
+    const bumped = swTxt.replace(/(elvon-static-v)(\d+)/, (m, a, n) => a + (Number(n) + 1));
+    if (bumped !== swTxt) await gh('/contents/sw.js', { method: 'PUT', body: JSON.stringify({ message: 'AI: cache bump', content: b64(bumped), sha: sw.sha, branch }) });
+  } catch {}
   const pr = await gh('/pulls', { method: 'POST', body: JSON.stringify({ title: '🤖 ' + title, head: branch, base: 'main', body: `**الطلب:** ${request}\n\n**علاش:** ${String(out.why || '').slice(0, 600)}\n\nاقتراح من وكيل ELVON AI. ما كيتدمج حتى كتوافق عليه المدير ف ELVON Marketing.` }) });
   return { ok: true, number: pr.number, url: pr.html_url, title };
 }

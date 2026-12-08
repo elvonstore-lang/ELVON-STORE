@@ -1783,10 +1783,10 @@ window.devList = async () => {
     <div class="flex gap-2"><button onclick="devDecide(${p.number}, true)" class="btn bg-emerald-600 flex-1">✅ وافق وانشر</button><button onclick="devDecide(${p.number}, false)" class="btn bg-black border border-red-500/40 text-red-300">❌ رفض</button><a target="_blank" rel="noopener" href="${esc(p.url)}" class="btn bg-black border border-[#242429]">GitHub</a></div></div>`).join('') || '<p class="text-xs text-zinc-500">ما كاين حتى اقتراح.</p>';
 };
 window.devDecide = async (n, merge) => {
-  if (merge && !confirm('توافق؟ التعديل غادي يتنشر ف الموقع من بعد دقيقتين.')) return;
+  if (merge && !confirm('توافق؟ التعديل غادي يتنشر مباشرة ف الموقع (حوالي دقيقة).')) return;
   const d = await devCall({ action: merge ? 'merge' : 'close', number: n });
   if (!d.ok) return toast('⚠️ ' + d.error);
-  audit(merge ? 'موافقة تطوير' : 'رفض تطوير', '#' + n); toast(merge ? '✅ تدمج، غادي يبان ف الموقع بعد دقايق' : 'تحذف الاقتراح'); devList();
+  audit(merge ? 'موافقة تطوير' : 'رفض تطوير', '#' + n); toast(merge ? '✅ تنشر! كيبان ف الموقع من بعد حوالي دقيقة (الزبناء كياخدو النسخة الجديدة أوتوماتيكيا)' : 'تحذف الاقتراح'); devList();
 };
 
 // ===== الزيارات والسلة المتروكة (من sessions الحقيقية) =====
