@@ -317,7 +317,9 @@
         <select id="p-sort" class="inp w-auto" onchange="renderProducts()"><option value="sold">الأكثر مبيعاً</option><option value="stock">الأقل مخزون</option><option value="price">الثمن</option><option value="name">الاسم</option></select>
         <button onclick="editProduct()" class="btn bg-[#DC0A14]">➕ منتج جديد</button>
         <button onclick="exportProducts()" class="btn bg-black border border-[#242429]">⬇️ CSV</button>
+        <button onclick="copyReview()" class="btn bg-amber-500 text-black">✍️ الوصف الجديد</button>
       </div>
+      <div id="copy-panel" class="hidden card p-4 space-y-3"></div>
       <p id="p-count" class="text-[11px] text-zinc-400"></p>
       <div id="p-list" class="grid sm:grid-cols-2 gap-3"></div>
     </section>
@@ -1503,6 +1505,36 @@ window.renderProducts = () => {
       <div class="flex gap-2 pt-1"><button onclick="editProduct('${x.id}')" class="btn bg-black border border-[#242429] text-[11px] py-1.5 flex-1">✏️ تعديل كامل</button><button onclick="delProduct('${x.id}')" class="btn bg-black border border-red-500/40 text-red-300 text-[11px] py-1.5">🗑️</button></div>
     </div></div>`;
   }).join('') || '<p class="text-xs text-zinc-500 col-span-full">ما لقيت حتى منتج.</p>';
+};
+// ===== الوصف الجديد (Copywriting): القديم كيتحفظ ف descOld باش يرجع =====
+let COPY = null;
+window.copyReview = async () => {
+  const box = $('copy-panel'); box.classList.remove('hidden'); box.innerHTML = '<p class="text-xs text-zinc-400">كنجيب الوصف الجديد...</p>';
+  try { COPY = await (await fetch('data/copy-v1.json?v=' + Date.now(), { cache: 'no-store' })).json(); } catch (e) { box.innerHTML = '<p class="text-xs text-red-400">ما قدرتش نجيب الملف.</p>'; return; }
+  const rows = products.filter(x => COPY[x.id]);
+  const todo = rows.filter(x => (x.desc || '') !== COPY[x.id]), done = rows.filter(x => (x.desc || '') === COPY[x.id]);
+  const pre = 'whitespace-pre-line text-[11px] leading-relaxed rounded-lg p-2 border border-[#242429]';
+  box.innerHTML = `<div class="flex flex-wrap items-center gap-2 justify-between">
+      <p class="text-sm font-black">✍️ الوصف الجديد: ${todo.length} باقي • ${done.length} مطبّق</p>
+      <div class="flex gap-2"><label class="text-[11px] font-bold flex items-center gap-1"><input type="checkbox" checked onchange="document.querySelectorAll('.cp-ck').forEach(c=>c.checked=this.checked)"> الكل</label>
+      <button onclick="copyApply()" class="btn bg-[#DC0A14] text-[11px] py-1.5">✅ طبّق المختارين</button>
+      <button onclick="$('copy-panel').classList.add('hidden')" class="btn bg-black border border-[#242429] text-[11px] py-1.5">سد</button></div></div>
+    <div class="space-y-3 max-h-[70vh] overflow-y-auto">${todo.map(x => `<div class="border border-[#242429] rounded-xl p-3 space-y-2">
+      <label class="flex items-center gap-2 text-xs font-black"><input type="checkbox" class="cp-ck w-4 h-4" value="${esc(x.id)}" checked> ${esc(x.name)}</label>
+      <div class="grid sm:grid-cols-2 gap-2"><div><p class="text-[10px] text-zinc-500 mb-1">القديم</p><p class="${pre} text-zinc-400">${esc(x.desc || '—')}</p></div>
+      <div><p class="text-[10px] text-emerald-400 mb-1">الجديد</p><p class="${pre} text-white bg-emerald-500/5">${esc(COPY[x.id])}</p></div></div></div>`).join('')}
+    ${done.length ? `<p class="text-[11px] font-black text-zinc-400 pt-2">مطبّقين (تقدر ترجع القديم):</p>` + done.map(x => `<div class="flex items-center justify-between gap-2 text-[11px] border border-[#242429] rounded-lg px-3 py-2"><span class="truncate">${esc(x.name)}</span>${x.descOld != null ? `<button onclick="copyUndo('${esc(x.id)}')" class="btn bg-black border border-[#242429] text-[10px] py-1">↩️ رجّع القديم</button>` : ''}</div>`).join('') : ''}</div>`;
+};
+window.copyApply = async () => {
+  const ids = [...document.querySelectorAll('.cp-ck:checked')].map(c => c.value);
+  if (!ids.length || !confirm(`نطبّق الوصف الجديد على ${ids.length} منتج؟ (القديم كيتحفظ)`)) return;
+  let ok = 0;
+  for (const id of ids) { const x = products.find(p => p.id === id); if (!x || !COPY[id]) continue; if (await admin.patchProduct(id, { desc: COPY[id], descOld: x.descOld != null ? x.descOld : (x.desc || '') })) ok++; }
+  audit('وصف جديد', ok + ' منتج'); toast(`تطبّق على ${ok}/${ids.length} ✅`); copyReview();
+};
+window.copyUndo = async (id) => {
+  const x = products.find(p => p.id === id); if (!x || x.descOld == null) return;
+  if (await admin.patchProduct(id, { desc: x.descOld })) { audit('رجوع للوصف القديم', id); toast('رجع القديم ✅'); copyReview(); }
 };
 window.saveProduct = async (id, patch) => { // تعديل سريع (ثمن، مخزون، توصيل فابور)
   const ok = await admin.patchProduct(id, patch);
