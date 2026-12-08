@@ -2106,12 +2106,12 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                     <div onclick="openProductDetail(${jsa(p.id)})" class="group cursor-pointer bg-elvon-black border border-elvon-border hover:border-elvon-red rounded-xl p-2 transition-all">
                         <div class="relative aspect-square rounded-lg overflow-hidden bg-zinc-900 mb-1.5">
                             <img src="${esc(img)}" data-pid="${esc(p.id)}" alt="${esc(p.name)}" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300${img === PIXEL ? ' skel' : ''}">
-                            ${discount > 0 ? `<span class="absolute top-1 right-1 ${badgeColor} text-white text-[10px] font-black px-1.5 py-0.5 rounded">-${discount}%</span>` : ''}
+                            ${discount > 0 ? `<span class="absolute top-1 right-1 bg-[#DC0A14] text-white text-[10px] font-black px-1.5 py-0.5 rounded-full shadow">-${discount}%</span>` : ''}
                         </div>
-                        <p class="text-[11px] font-bold text-zinc-200 truncate">${esc(p.name)}</p>
+                        <p class="text-[11px] font-bold text-zinc-200 leading-snug break-words">${esc(p.name)}</p>
                         <div class="flex items-baseline gap-1 mt-0.5">
                             <span class="text-xs sm:text-sm font-black text-elvon-red">${p.price} MAD</span>
-                            ${p.oldPrice ? `<span class="text-[10px] text-zinc-500 line-through">${p.oldPrice}</span>` : ''}
+                            ${p.oldPrice ? `<span class="text-[10px] font-semibold text-zinc-400 line-through">${p.oldPrice}</span>` : ''}
                         </div>
                     </div>
                 `;
@@ -2393,7 +2393,7 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                                 <img src="${esc(img)}" data-pid="${esc(p.id)}" alt="${esc(p.name)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300${img === PIXEL ? ' skel' : ''}">
                                 <div class="absolute top-2 right-2 flex flex-col gap-1">
                                     ${dealBadge}
-                                    ${discount > 0 ? `<span class="bg-black/85 border border-[#DC0A14]/50 text-[#DC0A14] text-[10px] font-black px-1.5 py-0.5 rounded-md">-${discount}%</span>` : ''}
+                                    ${discount > 0 ? `<span class="bg-[#DC0A14] text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow-md">-${discount}%</span>` : ''}
                                 </div>
                                 ${stockLeft(p) <= 0 ? `<div class="absolute inset-0 bg-black/55 flex items-center justify-center"><span class="bg-red-600 text-white text-[11px] font-black px-3 py-1 rounded-full">نفد المخزون</span></div>` : ''}
                             </div>
@@ -2402,12 +2402,12 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                                     <span class="text-[10px] font-bold text-zinc-400">${CATEGORY_LABELS[p.category] || 'إكسسوار'}</span>
                                     ${p.brand ? `<span class="text-[10px] font-extrabold text-zinc-500">${esc(p.brand)}</span>` : ''}
                                 </div>
-                                <h3 onclick="openProductDetail(${jsa(p.id)})" class="text-xs sm:text-sm font-extrabold text-white line-clamp-2 cursor-pointer hover:text-[#DC0A14] transition-colors min-h-[2.4rem]">
+                                <h3 onclick="openProductDetail(${jsa(p.id)})" class="text-xs sm:text-sm font-extrabold text-white leading-snug break-words cursor-pointer hover:text-[#DC0A14] transition-colors">
                                     ${esc(p.name)}
                                 </h3>
                                 <div class="flex items-baseline gap-1.5 pt-1">
-                                    <span class="text-sm sm:text-base font-black text-[#DC0A14]">${p.price} MAD</span>
-                                    ${p.oldPrice ? `<span class="text-[11px] text-zinc-500 line-through">${p.oldPrice} MAD</span>` : ''}
+                                    <span class="text-base sm:text-lg font-black text-[#DC0A14]">${p.price} MAD</span>
+                                    ${p.oldPrice ? `<span class="text-[11px] font-semibold text-zinc-400 line-through">${p.oldPrice} MAD</span>` : ''}
                                     ${p.freeShip ? `<span class="text-[10px] font-black text-emerald-400">🚚 توصيل فابور</span>` : ''}
                                 </div>
                                 ${stockLineHtml(p) ? `<p class="text-[10px] font-black">${stockLineHtml(p)}</p>` : ''}
@@ -2910,7 +2910,7 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                 return `<div class="bg-elvon-black/70 border border-amber-400/25 rounded-2xl overflow-hidden flex flex-col">
                     <img src="${esc(img)}" alt="${esc(p.name)}" class="w-full aspect-square object-cover cursor-pointer" onclick="openProductDetail(${jsa(p.id)})">
                     <div class="p-2.5 flex-1 flex flex-col gap-1.5">
-                        <p class="text-[11px] sm:text-xs font-black text-white line-clamp-2 leading-snug">${esc(p.name)}</p>
+                        <p class="text-[11px] sm:text-xs font-black text-white leading-snug break-words">${esc(p.name)}</p>
                         <p class="flex items-center gap-1 text-amber-300 font-black text-sm"><svg class="w-4 h-4" viewBox="0 0 100 100" aria-hidden="true"><use href="#ECOIN"/></svg>${Math.floor(p.coins)} عملة</p>
                         <button onclick="buyWithCoins(${jsa(p.id)})" ${out ? 'disabled' : ''} class="mt-auto py-2 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-black text-[11px] font-black">${out ? 'نفد المخزون' : 'بدل بالعملات'}</button>
                     </div></div>`;
@@ -3616,7 +3616,7 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                                 <div class="flex items-center gap-2.5">
                                     <img src="${esc(img)}" alt="" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-elvon-border">
                                     <div class="min-w-0 flex-1">
-                                        <p class="text-xs font-black text-white line-clamp-2">${esc(p.name)}</p>
+                                        <p class="text-xs font-black text-white break-words">${esc(p.name)}</p>
                                         <p class="text-xs font-black text-[#DC0A14] mt-0.5">${esc(p.price)} MAD ${p.oldPrice > p.price ? `<span class="text-[10px] text-zinc-500 line-through font-bold">${esc(p.oldPrice)}</span>` : ''}</p>
                                         <p class="text-[10px] ${Number(p.stock) <= 5 ? 'text-amber-400' : 'text-emerald-400'} font-bold">${Number(p.stock) <= 5 ? 'آخر القطع: ' + esc(p.stock) : 'متوفر'}</p>
                                     </div>
