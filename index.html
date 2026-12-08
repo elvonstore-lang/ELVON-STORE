@@ -434,6 +434,8 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
 :is(.eai-shell,[class~="bg-[#DC0A14]"],[class~="bg-[#B90810]"],[class~="bg-[#25D366]"],[class~="bg-[#0B0B0C]"],[class~="bg-black"],[class~="bg-red-500"],[class~="bg-red-600"],[class~="bg-green-500"],[class~="bg-green-600"],[class~="bg-emerald-500"],[class~="bg-emerald-600"],[class~="bg-blue-500"],[class~="bg-blue-600"],[class~="bg-orange-500"],[class~="bg-amber-500"],[class~="bg-amber-600"],[class~="from-emerald-600"],[class~="from-amber-500"],[class~="qadd"]) :is(.text-white,.text-zinc-100,.text-zinc-200),
 :is([class~="bg-[#DC0A14]"],[class~="bg-[#B90810]"],[class~="bg-[#25D366]"],[class~="bg-[#0B0B0C]"],[class~="bg-black"],[class~="bg-red-500"],[class~="bg-red-600"],[class~="bg-green-500"],[class~="bg-green-600"],[class~="bg-emerald-500"],[class~="bg-emerald-600"],[class~="bg-blue-500"],[class~="bg-blue-600"],[class~="bg-orange-500"],[class~="bg-amber-500"],[class~="bg-amber-600"],[class~="from-emerald-600"],[class~="from-amber-500"],[class~="qadd"]).text-white{color:#fff!important}
 [class*="bg-elvon-black/"],[class*="bg-elvon-card/"],[class*="bg-elvon-dark/"]{background-color:#fff!important}
+.text-amber-200,.text-amber-300{color:#B45309!important}
+.eai-shell .text-amber-200,.eai-shell .text-amber-300{color:#FCD34D!important}
 #elvon-ai-banner{background:linear-gradient(to left,#FFF1F2,#FFFFFF 70%)!important}
 #wa-modal-summary .tot{color:var(--lt-text)!important}
 :is(.eai-shell,[class*="bg-[#0B0B0C]"]) .text-zinc-300{color:#d4d4d8!important}
@@ -499,7 +501,7 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
         <button onclick="bnCats()" aria-label="الأقسام"><span class="ic">🧭</span>الأقسام</button>
         <button onclick="toggleCartDrawer(true)" aria-label="السلة"><span class="ic">🛒</span>السلة<span id="bn-cart-badge" class="bdg hidden">0</span></button>
         <button onclick="openElvonAiModal()" aria-label="ELVON AI"><span class="ic">✨</span>مساعد AI</button>
-        <a href="https://wa.me/212780077716" target="_blank" rel="noopener noreferrer" aria-label="واتساب"><span class="ic">💬</span>واتساب</a>
+        <button onclick="openWalletModal()" aria-label="عجلة الحظ"><span class="ic">🎡</span>عجلة الحظ</button>
     </nav>
 
     <!-- شريط المزايا العلوي (أسود هادئ بدل الأحمر الصارخ) -->
@@ -573,7 +575,7 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                         </div>
                     </div>
 
-                    <button onclick="openWalletModal()" class="hidden relative h-10 min-w-10 px-1.5 items-center justify-center gap-1 rounded-xl bg-elvon-card hover:bg-elvon-cardHover border border-amber-400/40 text-white transition-all" title="عملات ELVON" aria-label="عملات ELVON">
+                    <button onclick="openWalletModal()" class="hidden sm:flex relative h-10 min-w-10 px-1.5 items-center justify-center gap-1 rounded-xl bg-elvon-card hover:bg-elvon-cardHover border border-amber-400/40 text-white transition-all" title="عملات ELVON" aria-label="عملات ELVON">
                         <svg class="w-7 h-7 drop-shadow" viewBox="0 0 100 100" aria-hidden="true"><use href="#ECOIN"/></svg>
                         <span id="coin-badge" class="hidden text-xs font-black text-amber-300 pl-0.5"></span>
                     </button>
