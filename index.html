@@ -3719,7 +3719,7 @@ html,body{background-color:var(--v2-bg)!important}
             const words = (s) => aiNorm(s).replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(w => w.length >= 3);
             const stop = new Set(['شاحن', 'سريع', 'كابل', 'سماعات', 'لاسلكيه', 'لجميع', 'هواتف', 'حمايه', 'with', 'for', 'the', 'and', 'مع', 'بقدره', 'موديل', 'تقنيه', 'منفذ']);
             return products.filter(p => p && p.name && Number(p.stock) > 0).map(p => {
-                if (tn.includes(aiNorm(p.name))) return [p, 99];
+                const pn = aiNorm(p.name); if (pn.replace(/\s/g, '').length >= 4 && tn.includes(pn)) return [p, 99];
                 const key = words(p.name + ' ' + (p.brand || '')).filter(w => !stop.has(w) && /[a-z0-9]/.test(w) || (w.length >= 5 && !stop.has(w)));
                 const hits = key.filter(w => tn.includes(w)).length;
                 return [p, hits >= 2 ? hits : (hits === 1 && key.some(w => /[a-z]{3,}\d|\d{2,}[a-z]|^[a-z]{4,}$/.test(w) && tn.includes(w)) ? 1 : 0)];

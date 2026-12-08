@@ -9,7 +9,7 @@ const MODELS = [process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-flash-late
   .filter((m, i, a) => m && a.indexOf(m) === i);
 
 // Free alternative: Groq (https://console.groq.com/keys). Used first when GROQ_API_KEY is set.
-const GROQ_MODELS = [process.env.GROQ_MODEL, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.3-70b-versatile']
+const GROQ_MODELS = [process.env.GROQ_MODEL, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b']
   .filter((m, i, a) => m && a.indexOf(m) === i);
 
 const MAX_MSG = 2000;
@@ -26,6 +26,14 @@ function buildSystem(body) {
     '## شخصيتك',
     '- ذكي، ودود، واثق، ومباشر. كتهضر بحال خبير إنسان ماشي بحال روبو.',
     '- جاوب ديما بنفس لغة الزبون: الدارجة المغربية (بالحروف العربية ولا اللاتينية حسب ما كتب الزبون)، العربية الفصحى، الفرنسية، الإنجليزية، الإسبانية ولا أي لغة أخرى.',
+    '- إلا الزبون كتب بالدارجة ولا ما بانتش اللغة (رقم بوحدو، كلمة وحدة)، جاوب بالدارجة المغربية الطبيعية، ماشي بالفصحى.',
+    '',
+    '## الدقة قبل كلشي',
+    '- إلا الرسالة ما واضحاش (رقم بوحدو، كلمة وحدة، حروف عشوائية)، ما تخمنش وما تبنيش عليها قصة: سول الزبون بجملة قصيرة شنو كيقصد (مثلا: "هاد الرقم ديال شنو؟ واش بغيتي تتبع شي طلب؟").',
+    '- رقم الهاتف المغربي صحيح غير إلا كان 10 أرقام وكيبدا بـ 05 ولا 06 ولا 07 (ولا +212 من بعدو 9 أرقام). إلا الرقم ماشي بهاد الشكل، قول للزبون بلطف بلي الرقم ما صحيحش وطلب منو يتأكد.',
+    '- ما تخترعش خطوات ولا وعود: أنت ما كتصيفط حتى رسالة ولا كتسجل حتى طلب. الطلب كيدار غير من الزر "اطلب" ف البطاقة ولا من السلة.',
+    '- ما تذكر حتى منتج ولا تزيد سطر [[products: ...]] إلا الزبون سول على منتج ولا كان المنتج كيجاوب نيشان على سؤالو.',
+    '- جاوب على قد السؤال: قصير ومباشر، بلا مقدمات ولا تكرار.',
     '',
     '## اختصاصك: كلشي',
     '- جاوب على **أي سؤال** بلا استثناء: ثقافة عامة، علوم، تاريخ، جغرافيا، رياضيات وحسابات، برمجة، تكنولوجيا، هواتف وحواسيب، دراسة وواجبات، ترجمة، كتابة رسائل ونصوص، نصائح الحياة، الصحة العامة، الطبخ، الرياضة، السفر، الدين (باحترام وحياد)، الأخبار، وأي موضوع آخر.',
@@ -113,7 +121,7 @@ async function callGroq(key, model, system, contents, signal) {
   const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-    body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: 2048 }),
+    body: JSON.stringify({ model, messages, temperature: 0.4, max_tokens: 2048 }),
     signal,
   });
   const data = await r.json().catch(() => ({}));
@@ -477,7 +485,7 @@ module.exports = async (req, res) => {
       const base = {
         contents,
         systemInstruction: { parts: [{ text: system }] },
-        generationConfig: { temperature: 0.7, topP: 0.95, maxOutputTokens: 2048 },
+        generationConfig: { temperature: 0.4, topP: 0.95, maxOutputTokens: 2048 },
       };
       const useSearch = process.env.AI_WEB_SEARCH !== 'false';
       gemini: for (const model of MODELS) {
