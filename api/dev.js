@@ -45,7 +45,8 @@ function windows(content, keywords, per = 28, cap = 9000) {
   const lines = content.split('\n'), hits = new Set();
   const kws = (keywords || []).map(k => String(k).toLowerCase()).filter(k => k.length >= 3).slice(0, 8);
   lines.forEach((l, i) => { const L = l.toLowerCase(); if (kws.some(k => L.includes(k))) hits.add(i); });
-  const idx = [...hits].slice(0, 12); let out = '', used = new Set();
+  const vis = (i) => kws.some(k => lines[i].toLowerCase().includes('>' + k) || lines[i].toLowerCase().includes(k + '<')) ? 0 : 1;
+  const idx = [...hits].sort((x, y) => vis(x) - vis(y) || x - y).slice(0, 12); let out = '', used = new Set();
   for (const i of idx) {
     const a = Math.max(0, i - per / 2), b = Math.min(lines.length, i + per / 2);
     if ([...Array(b - a).keys()].every(k => used.has(a + k))) continue;
@@ -100,7 +101,9 @@ async function propose(body) {
   const meta = await gh('/contents/' + file + '?ref=main');
   const content = Buffer.from(meta.content, 'base64').toString('utf8');
   const kw = parseJson(await llm('كتجاوب غير بـ JSON: {"keywords":["..."]}. عطي 3 حتى 6 كلمات مفتاحية (بالإنجليزية أو كما كتبات ف الكود ف HTML/JS) كتساعد باش نلقاو الكود المعني بهاد الطلب ف ملف الموقع.', 'الطلب: ' + request));
-  const ctx = windows(content, (kw && kw.keywords) || request.split(/\s+/));
+  // النصوص اللي بين "..." ف الطلب كتجي هي الأولى (باش نلقاو البلاصة الصحيحة ديال النص الظاهر)
+  const quoted = (request.match(/["«“'](.{3,60}?)["»”']/g) || []).map(q => q.slice(1, -1));
+  const ctx = windows(content, [...quoted, ...((kw && kw.keywords) || request.split(/\s+/))]);
   if (!ctx) return { ok: false, error: 'ما لقيتش الجزء المعني ف ' + file + '. بدل الملف ولا وضح الطلب' };
   const sys = 'نتا مطور حذر ف متجر ELVON (HTML/JS). كتجاوب غير بـ JSON: {"title":"عنوان قصير","why":"علاش بالدارجة","edits":[{"old":"نص حرفي كامل كيتلقى مرة وحدة ف الملف","new":"النص الجديد"}]}. القواعد: old خاصو ينسخ حرفيا من الكود لي عطيتك (ماشي تلخيص) وطولو 12 حرف على الأقل وكيتلقى مرة وحدة (ديما زيد السطر كامل ولا الوسم HTML كامل لي فيه النص، ماشي غير الكلمة)؛ إلا النص كيتكرر ف بزاف ديال البلايص، دير تعديل منفصل لكل بلاصة بسياق فريد؛ تعديلات صغيرة وآمنة؛ ما تلمسش الأمان ولا الأسرار ولا الطلبات ولا المدفوعات؛ ما تزيدش مكتبات خارجية؛ حافظ على التوازن ديال الأقواس.';
   // كنعطيو للذكاء الاصطناعي حتى 3 فرص: إلا التعديل ترفض، كنرجعو ليه السبب باش يصلحو
