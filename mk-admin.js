@@ -340,7 +340,7 @@ export function createAdmin({ db, F, getProducts, onChange = () => {}, notify = 
 
   return {
     C, STATUSES, loadStock, setReservations, foldStock, pushStockMap, scheduleStockMap,
-    updateOrderStatus, deleteOrder, applyOrderStock, applyOrderCoins, adjustWallet, phoneHash,
+    updateOrderStatus, deleteOrder, applyOrderStock, applyOrderCoins, adjustWallet, phoneHash, cloudWalletItems,
     loadGallery, saveProduct, patchProduct, deleteProduct,
     loadStoreSettings, saveStoreSettings,
     addCoinCode, toggleCoinCode, deleteCoinCode, coinCodeUses, cleanCoinCode,
