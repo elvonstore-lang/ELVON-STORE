@@ -468,20 +468,21 @@
         <a href="https://wa.me/212780077716" target="_blank" rel="noopener noreferrer" aria-label="واتساب"><span class="ic">💬</span>واتساب</a>
     </nav>
 
-    <!-- شريط المزايا العلوي -->
-    <div class="bg-gradient-to-l from-[#99070E] via-[#DC0A14] to-[#99070E] text-white text-[11px] sm:text-xs font-extrabold py-1.5 px-3">
-        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 overflow-x-auto no-scrollbar whitespace-nowrap">
+    <!-- شريط المزايا العلوي (أسود هادئ بدل الأحمر الصارخ) -->
+    <div class="bg-[#0B0B0C] text-zinc-100 border-b border-white/10 text-[11px] sm:text-xs font-bold tracking-wide py-1.5 px-3">
+        <div class="max-w-7xl mx-auto flex items-center justify-center sm:justify-between gap-2 overflow-x-auto no-scrollbar whitespace-nowrap">
             <div class="flex items-center gap-1.5">
-                <i data-lucide="truck" class="w-3.5 h-3.5 shrink-0"></i>
-                <span data-i18n="topTrustBar">الدفع عند الاستلام (COD) • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب</span>
+                <i data-lucide="truck" class="w-3.5 h-3.5 shrink-0 text-zinc-400"></i>
+                <span class="hidden sm:inline" data-i18n="topTrustBar">الدفع عند الاستلام (COD) • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب</span>
+                <span class="sm:hidden" data-i18n="topTrustBarShort">الدفع عند الاستلام • توصيل مجاني فوق 300 درهم</span>
             </div>
-            <span class="opacity-50">|</span>
-            <div class="flex items-center gap-2">
+            <span class="hidden sm:inline text-white/25">|</span>
+            <div class="hidden sm:flex items-center gap-2 text-zinc-300">
                 <button onclick="openTrackOrderModal()" class="hover:underline flex items-center gap-1">
                     <i data-lucide="package-check" class="w-3.5 h-3.5"></i>
                     <span data-i18n="trackOrderBtn">تتبع الطلب</span>
                 </button>
-                <span class="opacity-50">|</span>
+                <span class="text-white/25">|</span>
                 <a href="#support-section" onclick="switchView('store')" class="hidden sm:flex items-center gap-1 hover:underline">
                     <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
                     <span data-i18n="storeLocationLink">طنجة، المغرب</span>
@@ -493,20 +494,20 @@
     <!-- الهيدر الرئيسي الزجاجي -->
     <header class="sticky top-0 z-40 glass-header border-b border-elvon-border">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 gap-2 sm:gap-3">
-                <!-- الشعار -->
+            <div dir="ltr" class="flex items-center justify-between h-16 gap-2 sm:gap-4">
+                <!-- الشعار (يسار) -->
                 <div onclick="switchView('store'); resetFilters(); window.scrollTo({top:0, behavior:'smooth'})" class="flex items-center gap-2.5 cursor-pointer shrink-0 group">
                     <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-black border border-[#DC0A14]/70 flex items-center justify-center p-1 shadow-md shadow-[#DC0A14]/25 group-hover:border-[#DC0A14] transition-all">
                         <img src="logo-mark.png" alt="ELVON GROUPE" width="44" height="44" class="w-full h-full object-contain rounded-lg">
                     </div>
-                    <div class="hidden sm:block leading-tight">
+                    <div dir="rtl" class="hidden sm:block leading-tight text-left">
                         <div class="text-sm font-black tracking-wide text-white">ELVON <span class="text-[#DC0A14]">GROUPE</span></div>
                         <div class="text-[10px] text-zinc-400 font-bold" data-i18n="citySubtitle">طنجة، المغرب • الهواتف والإكسسوارات</div>
                     </div>
                 </div>
 
-                <!-- شريط البحث الذكي -->
-                <div id="search-wrap" class="relative flex-1 max-w-xl">
+                <!-- شريط البحث الذكي (وسط) -->
+                <div id="search-wrap" dir="rtl" class="relative flex-1 max-w-xl mx-auto">
                     <input type="text" id="main-search-input" placeholder="ابحث عن هاتف، شاحن، سماعة، كفر، ساعة ذكية..."
                            oninput="handleSearchInput(this.value)" onfocus="renderSearchSuggestions()" onkeydown="if(event.key==='Enter'){commitSearch()}" autocomplete="off" enterkeyhint="search"
                            class="w-full bg-elvon-card text-white placeholder-zinc-500 text-xs sm:text-sm rounded-full pr-4 pl-11 h-10 border border-elvon-border focus:outline-none focus:border-[#DC0A14] transition-all">
@@ -516,9 +517,9 @@
                     <div id="search-suggest" class="hidden absolute top-full right-0 left-0 min-w-[300px] mt-2 bg-elvon-card border border-elvon-border rounded-2xl shadow-2xl overflow-hidden z-50 max-h-80 overflow-y-auto"></div>
                 </div>
 
-                <!-- اللغة، المفضلة، ELVON AI والسلة -->
+                <!-- السلة (يمين). اللغة/العملات/AI مخبيين من الهيدر (باقيين ف الكود باش ما يتكسرش JS) -->
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <div class="relative" id="lang-menu-wrap">
+                    <div class="relative hidden" id="lang-menu-wrap" dir="rtl">
                         <button onclick="toggleLangMenu(event)" class="h-10 px-2.5 rounded-xl bg-elvon-card hover:bg-elvon-cardHover border border-elvon-border text-xs font-black text-white transition-all flex items-center gap-1.5" title="اللغة" aria-label="اللغة">
                             <span class="w-5 h-5 rounded-full overflow-hidden flex shrink-0 ring-1 ring-white/20"><svg viewBox="0 0 30 20" class="w-full h-full object-cover scale-150" aria-hidden="true"><rect width="30" height="20" fill="#C1272D"/><path d="M15 5.2l1.15 3.55h3.73l-3.02 2.19 1.15 3.55L15 12.3l-3.01 2.19 1.15-3.55-3.02-2.19h3.73z" fill="none" stroke="#006233" stroke-width=".9"/></svg></span>
                             <span id="lang-toggle-btn" class="hidden sm:inline">العربية</span>
@@ -538,19 +539,19 @@
                         </div>
                     </div>
 
-                    <button onclick="openWalletModal()" class="relative h-10 min-w-10 px-1.5 flex items-center justify-center gap-1 rounded-xl bg-elvon-card hover:bg-elvon-cardHover border border-amber-400/40 text-white transition-all" title="عملات ELVON" aria-label="عملات ELVON">
+                    <button onclick="openWalletModal()" class="hidden relative h-10 min-w-10 px-1.5 items-center justify-center gap-1 rounded-xl bg-elvon-card hover:bg-elvon-cardHover border border-amber-400/40 text-white transition-all" title="عملات ELVON" aria-label="عملات ELVON">
                         <svg class="w-7 h-7 drop-shadow" viewBox="0 0 100 100" aria-hidden="true"><use href="#ECOIN"/></svg>
                         <span id="coin-badge" class="hidden text-xs font-black text-amber-300 pl-0.5"></span>
                     </button>
 
-                    <button onclick="openElvonAiModal()" class="hidden sm:flex h-10 px-3 items-center gap-1.5 rounded-xl bg-elvon-card hover:bg-elvon-cardHover border border-[#DC0A14]/50 text-white text-xs font-black transition-all" title="ELVON AI مساعد التسوق الذكي">
+                    <button onclick="openElvonAiModal()" class="hidden h-10 px-3 items-center gap-1.5 rounded-xl bg-elvon-card hover:bg-elvon-cardHover border border-[#DC0A14]/50 text-white text-xs font-black transition-all" title="ELVON AI مساعد التسوق الذكي">
                         <i data-lucide="sparkles" class="w-4 h-4 text-[#DC0A14]"></i>
                         <span>ELVON AI</span>
                     </button>
 
                     <button onclick="toggleCartDrawer(true)" class="relative w-10 h-10 flex items-center justify-center rounded-xl bg-[#DC0A14] hover:bg-[#B90810] text-white elvon-shadow transition-all active:scale-95" title="السلة" aria-label="السلة">
                         <i data-lucide="shopping-cart" class="w-5 h-5"></i>
-                        <span id="cart-count-badge" class="absolute -top-1.5 -left-1.5 bg-white text-black text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
+                        <span id="cart-count-badge" class="absolute -top-1.5 -right-1.5 bg-white text-black text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
                     </button>
                 </div>
             </div>
@@ -1106,6 +1107,7 @@
         const I18N_DICT = {
             ar: {
                 topTrustBar: 'الدفع عند الاستلام (COD) • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب',
+                topTrustBarShort: 'الدفع عند الاستلام • توصيل مجاني فوق 300 درهم',
                 trackOrderBtn: 'تتبع الطلب',
                 storeLocationLink: 'طنجة، المغرب',
                 citySubtitle: 'طنجة، المغرب',
@@ -1135,6 +1137,7 @@
             },
             fr: {
                 topTrustBar: 'Paiement à la livraison (COD) • Livraison gratuite dès 300 MAD • Confirmation rapide WhatsApp',
+                topTrustBarShort: 'Paiement à la livraison • Livraison gratuite dès 300 MAD',
                 trackOrderBtn: 'Suivi commande',
                 storeLocationLink: 'Tanger, Maroc',
                 citySubtitle: 'Tanger, Maroc',
@@ -1164,6 +1167,7 @@
             },
             en: {
                 topTrustBar: 'Cash on delivery (COD) • Free delivery over 300 MAD • Quick WhatsApp confirmation',
+                topTrustBarShort: 'Cash on delivery • Free delivery over 300 MAD',
                 trackOrderBtn: 'Track order',
                 storeLocationLink: 'Tangier, Morocco',
                 citySubtitle: 'Tangier, Morocco',
