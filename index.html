@@ -347,7 +347,10 @@
         .qadd:active { transform:scale(.96); background:#B90810; }
         .qadd.done { background:#16a34a; }
         @media (max-width: 639px) {
-            #floating-btns { display:none !important; }
+            #floating-btns { bottom:calc(4.4rem + env(safe-area-inset-bottom)) !important; left:.85rem !important; }
+            #floating-btns > button { display:none !important; }
+            body:has(#product-view:not(.hidden)) #floating-btns { display:none !important; }
+            #floating-wa-btn { width:3.25rem; height:3.25rem; box-shadow:0 6px 18px rgba(37,211,102,.45); }
             #bottom-nav { display:grid; grid-template-columns:repeat(5,1fr); position:fixed; bottom:0; inset-inline:0; z-index:40; background:rgba(8,8,10,.96); backdrop-filter:blur(12px); border-top:1px solid #242429; padding:.3rem .25rem calc(.3rem + env(safe-area-inset-bottom)); }
             body.sticky-on #bottom-nav { display:none; }
             #bottom-nav a, #bottom-nav button { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.1rem; min-height:48px; color:#a1a1aa; font-size:.66rem; font-weight:800; border-radius:.75rem; }
@@ -1898,7 +1901,7 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
             updateCartUI();
             initAiChatWelcome();
             // السحابة كتتصل ف الخلفية، والموقع كيبان دغيا
-            if (window.ElvonCloud) window.ElvonCloud.init().then(onCloud); else onCloud(false);
+            if (window.ElvonCloud) window.ElvonCloud.init().then(ok => { onCloud(ok); if (ok) loadRatingIndex(); }); else onCloud(false);
 
             document.addEventListener('click', (e) => {
                 const wrap = document.getElementById('search-wrap');
@@ -2405,6 +2408,7 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                                 <h3 onclick="openProductDetail(${jsa(p.id)})" class="text-xs sm:text-sm font-extrabold text-white leading-snug break-words cursor-pointer hover:text-[#DC0A14] transition-colors">
                                     ${esc(p.name)}
                                 </h3>
+                                <div data-rpid="${esc(p.id)}" class="empty:hidden">${ratingBadge(p.id)}</div>
                                 <div class="flex items-baseline gap-1.5 pt-1">
                                     <span class="text-base sm:text-lg font-black text-[#DC0A14]">${p.price} MAD</span>
                                     ${p.oldPrice ? `<span class="text-[11px] font-semibold text-zinc-400 line-through">${p.oldPrice} MAD</span>` : ''}
@@ -3732,6 +3736,37 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
 
 
 
+        // ===== فهرس التقييمات الحقيقية (track/rv_all) باش تبان النجوم على البطاقات بقراية وحدة =====
+        let ratingIdx = null;
+        const RV_ALL = ['track', 'rv_all', 'orders'];
+        function ratingBadge(pid) {
+            const r = ratingIdx && ratingIdx[pid];
+            if (!r || !r.n) return '';
+            return `<span class="inline-flex items-center gap-1 text-[11px] font-black text-amber-500"><span>★</span><span class="text-zinc-300">${(r.sum / r.n).toFixed(1)}</span><span class="text-zinc-400 font-bold">(${r.n})</span></span>`;
+        }
+        function paintRatings() {
+            document.querySelectorAll('[data-rpid]').forEach(el => { el.innerHTML = ratingBadge(el.dataset.rpid); });
+        }
+        async function loadRatingIndex() {
+            if (!window.ElvonCloud?.ready) return;
+            const list = await window.ElvonCloud.listPath(RV_ALL);
+            const idx = {};
+            list.forEach(r => { if (!r.pid || r.hidden) return; const x = idx[r.pid] || (idx[r.pid] = { sum: 0, n: 0 }); x.sum += Math.max(1, Math.min(5, Number(r.rating) || 5)); x.n++; });
+            ratingIdx = idx; paintRatings();
+        }
+        // التقييمات القدام لي ماكانوش ف الفهرس كيتزادو مرة وحدة
+        function syncRatingIndex(pid, list) {
+            if (!ratingIdx || !window.ElvonCloud?.ready) return;
+            const known = (ratingIdx[pid] && ratingIdx[pid].n) || 0;
+            if (list.length <= known) return;
+            list.forEach(r => window.ElvonCloud.setPath([...RV_ALL, String(r.id)], { status: 'جديد', pid, rating: Math.max(1, Math.min(5, Number(r.rating) || 5)), createdAt: r.createdAt || Date.now() }));
+            ratingIdx[pid] = { sum: list.reduce((a, r) => a + Math.max(1, Math.min(5, Number(r.rating) || 5)), 0), n: list.length }; paintRatings();
+        }
+        function openReviewFor(pid) {
+            document.querySelectorAll('[id$="-modal"]').forEach(m => { m.classList.add('hidden'); m.classList.remove('flex'); });
+            openProductDetail(pid);
+            setTimeout(() => { const b = document.getElementById('reviews-box'); if (b) { b.open = true; b.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('rev-author')?.focus(); } }, 450);
+        }
         // ===== تقييمات الزبناء: كيتحفظو ف السحابة (track/rv_<المنتج>/orders) باش يشوفهم الكل والمدير =====
         const revPath = (pid) => ['track', 'rv_' + pid, 'orders'];
         function reviewsListHtml(list) {
@@ -3754,6 +3789,7 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
             const box = document.getElementById('rev-list'), cnt = document.getElementById('rev-count');
             if (box) box.innerHTML = reviewsListHtml(list);
             if (cnt) cnt.textContent = list.length;
+            syncRatingIndex(pid, list);
             const sum = document.getElementById('rev-summary');
             if (sum && currentDetailId === pid) {
                 const avg = list.length ? list.reduce((a, r) => a + Math.max(1, Math.min(5, Number(r.rating) || 5)), 0) / list.length : 0;
@@ -3771,6 +3807,8 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
             if (window.ElvonCloud?.ready) {
                 const ok = await window.ElvonCloud.setPath([...revPath(productId), rec.id], { status: 'جديد', author, rating, comment, date: rec.date, createdAt: rec.createdAt });
                 if (!ok) { showToast('ما قدرناش ننشرو التقييم، عاود من بعد'); return; }
+                window.ElvonCloud.setPath([...RV_ALL, rec.id], { status: 'جديد', pid: productId, rating, createdAt: rec.createdAt });
+                if (ratingIdx) { const x = ratingIdx[productId] || (ratingIdx[productId] = { sum: 0, n: 0 }); x.sum += rating; x.n++; paintRatings(); }
             } else {
                 reviews.unshift(rec);
                 saveState('elvon_acc_reviews_v1', reviews);
@@ -4145,6 +4183,7 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                     <p class="text-zinc-300 text-xs">${esc(ORDER_STATUS_HINT[o.status] || '')}</p>
                     <p class="text-zinc-400">${esc((o.items || []).map(i => `${i.name} ×${i.qty}`).join('، '))}</p>
                     <p class="text-white font-black pt-1 border-t border-elvon-border">الإجمالي (COD): ${esc(o.total)} MAD</p>
+                    ${o.status === 'تم التسليم' ? (o.items || []).map(i => products.find(p => p.name === i.name)).filter(Boolean).map(p => `<button type="button" onclick="openReviewFor(${jsa(p.id)})" class="w-full mt-1 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black">⭐ قيّم: ${esc(p.name.slice(0, 40))}</button>`).join('') : ''}
                 </div>
             `).join('');
         }
@@ -4737,7 +4776,11 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                     <!-- الشرا -->
                     <div class="lg:col-span-3 lg:sticky lg:top-24 order-2 lg:order-none">
                         <div class="bg-elvon-card border border-elvon-border rounded-3xl p-4 sm:p-5 space-y-3">
-                            <div class="grid grid-cols-2 gap-x-2 gap-y-2"><div class="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-zinc-300"><span class="text-emerald-400">✓</span><span>الدفع عند الاستلام</span></div><div class="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-zinc-300"><span class="text-emerald-400">✓</span><span>توصيل لجميع مدن المغرب</span></div><div class="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-zinc-300"><span class="text-emerald-400">✓</span><span>استبدال خلال 48 ساعة</span></div><div class="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-zinc-300"><span class="text-emerald-400">✓</span><span>ضمان جودة المنتوج</span></div><div class="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-zinc-300"><span class="text-emerald-400">✓</span><span>توصيل سريع</span></div></div>
+                            <div class="grid grid-cols-3 gap-2 text-center">
+                                <div class="rounded-xl bg-zinc-900 border border-elvon-border p-2"><div class="text-xl leading-none">💵</div><p class="text-[10px] sm:text-[11px] font-black text-white mt-1 leading-tight">الدفع عند الاستلام</p></div>
+                                <div class="rounded-xl bg-zinc-900 border border-elvon-border p-2"><div class="text-xl leading-none">🚚</div><p class="text-[10px] sm:text-[11px] font-black text-white mt-1 leading-tight">توصيل سريع لكل المدن</p></div>
+                                <div class="rounded-xl bg-zinc-900 border border-elvon-border p-2"><div class="text-xl leading-none">🛡️</div><p class="text-[10px] sm:text-[11px] font-black text-white mt-1 leading-tight">ضمان الجودة • استبدال 48س</p></div>
+                            </div>
                             <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-2.5 space-y-1.5">
                                 <p class="text-[11px] sm:text-xs font-black text-emerald-300">🚚 <span id="detail-eta"></span></p>
                                 <label class="flex items-center gap-1.5 text-[10px] font-bold text-zinc-400">المدينة ديالك:
