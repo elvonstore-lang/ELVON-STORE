@@ -1743,7 +1743,7 @@ html,body{background-color:var(--v2-bg)!important}
             const p = products.find(x => x.id === currentDetailId);
             if (!p) return;
             const left = stockLeft(p);
-            line.innerHTML = left === Infinity ? '' : (left <= 0 ? '❌ نفد المخزون دابا' : `📦 متوفر ف المخزون: ${left} ${left === 1 ? 'قطعة' : 'قطع'}`);
+            line.innerHTML = left <= 0 ? '❌ نفد المخزون دابا' : ''; // العدد ديال المخزون ما بقاش كيبان، غير إلا سالا
             line.className = 'text-[11px] font-black mt-1.5 ' + (left <= 0 ? 'text-red-400' : left <= 5 ? 'text-amber-400' : 'text-emerald-400');
             const btns = document.getElementById('detail-buy-btns');
             if (btns) btns.classList.toggle('stock-out', left <= 0);
