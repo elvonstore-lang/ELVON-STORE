@@ -102,10 +102,16 @@ async function propose(body) {
   const kw = parseJson(await llm('كتجاوب غير بـ JSON: {"keywords":["..."]}. عطي 3 حتى 6 كلمات مفتاحية (بالإنجليزية أو كما كتبات ف الكود ف HTML/JS) كتساعد باش نلقاو الكود المعني بهاد الطلب ف ملف الموقع.', 'الطلب: ' + request));
   const ctx = windows(content, (kw && kw.keywords) || request.split(/\s+/));
   if (!ctx) return { ok: false, error: 'ما لقيتش الجزء المعني ف ' + file + '. بدل الملف ولا وضح الطلب' };
-  const sys = 'نتا مطور حذر ف متجر ELVON (HTML/JS). كتجاوب غير بـ JSON: {"title":"عنوان قصير","why":"علاش بالدارجة","edits":[{"old":"نص حرفي كامل كيتلقى مرة وحدة ف الملف","new":"النص الجديد"}]}. القواعد: old خاصو ينسخ حرفيا من الكود لي عطيتك (ماشي تلخيص) وطولو 12 حرف على الأقل وكيتلقى مرة وحدة؛ تعديلات صغيرة وآمنة؛ ما تلمسش الأمان ولا الأسرار ولا الطلبات ولا المدفوعات؛ ما تزيدش مكتبات خارجية؛ حافظ على التوازن ديال الأقواس.';
-  const out = parseJson(await llm(sys, `الملف: ${file}\nالطلب: ${request}\n\nمقاطع من الملف:\n${ctx}`));
-  if (!out) return { ok: false, error: 'الذكاء الاصطناعي رجع جواب غير مفهوم، عاود' };
-  const v = validateEdits(content, out.edits);
+  const sys = 'نتا مطور حذر ف متجر ELVON (HTML/JS). كتجاوب غير بـ JSON: {"title":"عنوان قصير","why":"علاش بالدارجة","edits":[{"old":"نص حرفي كامل كيتلقى مرة وحدة ف الملف","new":"النص الجديد"}]}. القواعد: old خاصو ينسخ حرفيا من الكود لي عطيتك (ماشي تلخيص) وطولو 12 حرف على الأقل وكيتلقى مرة وحدة (ديما زيد السطر كامل ولا الوسم HTML كامل لي فيه النص، ماشي غير الكلمة)؛ إلا النص كيتكرر ف بزاف ديال البلايص، دير تعديل منفصل لكل بلاصة بسياق فريد؛ تعديلات صغيرة وآمنة؛ ما تلمسش الأمان ولا الأسرار ولا الطلبات ولا المدفوعات؛ ما تزيدش مكتبات خارجية؛ حافظ على التوازن ديال الأقواس.';
+  // كنعطيو للذكاء الاصطناعي حتى 3 فرص: إلا التعديل ترفض، كنرجعو ليه السبب باش يصلحو
+  let out = null, v = { ok: false, error: '' }, feedback = '';
+  for (let attempt = 0; attempt < 3; attempt++) {
+    out = parseJson(await llm(sys, `الملف: ${file}\nالطلب: ${request}\n\nمقاطع من الملف:\n${ctx}${feedback}`));
+    if (!out) { v = { ok: false, error: 'جواب غير مفهوم' }; feedback = '\n\nالمحاولة اللي فاتت ما كانتش JSON صحيح. جاوب غير بـ JSON.'; continue; }
+    v = validateEdits(content, out.edits);
+    if (v.ok) break;
+    feedback = `\n\nالمحاولة اللي فاتت ترفضات: ${v.error}. صلحها: خلي old أطول (زيد السطر كامل ولا الوسم HTML لي فيه النص) باش يكون فريد ويتلقى مرة وحدة بالضبط، ونسخو حرفيا من المقاطع.`;
+  }
   if (!v.ok) return { ok: false, error: 'التعديل المقترح مرفوض: ' + v.error };
   const ref = await gh('/git/ref/heads/main');
   const branch = 'ai/' + Date.now().toString(36);
@@ -154,4 +160,4 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: 'action' });
   } catch (e) { return res.status(200).json({ ok: false, error: String(e.message || e).split(process.env.GITHUB_TOKEN).join('***').slice(0, 220) }); }
 };
-Object.assign(module.exports, { validateEdits, windows, bracketDelta, llm, verifyAdmin, parseJson });
+Object.assign(module.exports, { validateEdits, windows, bracketDelta, llm, verifyAdmin, parseJson, propose });
