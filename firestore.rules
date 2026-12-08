@@ -31,13 +31,13 @@ service cloud.firestore {
     }
     // التخفيض: غير بكود DC_ مفعل وما سالاش، وما يفوتش النسبة ديال الكود
     function discountOk(d, sum) { return d.get('discount', 0) == 0 || (d.discount is number && d.discount > 0 && d.get('promoCode', null) is string && promoOk(d, sum)); }
-    // التخفيض: كود DC_ من الإدارة، ولا كود العجلة الشخصي (wheelSpin = الدورة لي ربحاتو ف الحساب ديال الزبون، صالح 7 أيام)
+    // التخفيض: كود DC_ من الإدارة، ولا كود العجلة الشخصي (wheelSpin = الدورة لي ربحاتو ف الحساب ديال الزبون، صالح 24 ساعة)
     function promoOk(d, sum) { return d.get('wheelSpin', null) is string ? wheelPromoOk(d, sum) : dcPromoOk(d, sum); }
     function wheelPromoOk(d, sum) {
       let sp = get(/databases/$(database)/documents/track/$('w_' + request.auth.uid)/orders/$(d.wheelSpin)).data;
       return signedIn() && d.get('uid', '') == request.auth.uid
         && sp.get('kind', '') == 'spin' && sp.get('code', '') == d.promoCode
-        && sp.coins in [5, 10, 15] && sp.at > request.time.toMillis() - 604800000
+        && sp.coins in [5, 10, 15] && sp.at > request.time.toMillis() - 86400000
         && d.discount <= sum * sp.coins / 100 + 1;
     }
     function dcPromoOk(d, sum) {
