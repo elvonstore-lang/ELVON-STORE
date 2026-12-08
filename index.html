@@ -458,6 +458,100 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
 .eai-shell :is(.border-elvon-border){border-color:#242429!important}
 @media (max-width:639px){#bottom-nav{background:rgba(255,255,255,.97)!important;border-top:1px solid var(--lt-border)!important;color:var(--lt-muted)!important}#bottom-nav a,#bottom-nav button{color:var(--lt-muted)!important}#bottom-nav .on{color:var(--lt-text)!important}}
 </style>
+<style id="elvon-v2">
+/* ===== ELVON v2: تصميم ماركت بلايس عصري (هوية ELVON: أبيض/رمادي فاتح + الأحمر ديالنا للأثمنة والـCTA) ===== */
+:root{--v2-bg:#F2F3F5;--v2-ink:#111827;--v2-mute:#6B7280;--v2-line:#E5E7EB;--v2-red:#DC0A14;--v2-green:#0F7A3D}
+html,body{background-color:var(--v2-bg)!important}
+.ev-benefits{background:#fff;border-bottom:1px solid var(--v2-line);color:var(--v2-green);font-size:12px;font-weight:800}
+.ev-benefits .ck{display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
+.ev-benefits .ck.hidden{display:none}@media(min-width:640px){.ev-benefits .ck.hidden{display:inline-flex}}
+.pc .pp,.pc .po,.dmini .dp,.dmini .do,.v2-off,.pc .chip{unicode-bidi:isolate}
+.pc .pi .v2-off{position:absolute;top:6px;left:6px}
+.dmini .dp,.dmini .do{text-align:right}
+.ev-benefits .ck svg{width:14px;height:14px;flex:none}
+.glass-header{background:#fff!important;backdrop-filter:none!important;box-shadow:0 1px 0 var(--v2-line)!important}
+#main-search-input{background:#fff!important;border:2px solid var(--v2-ink)!important;height:42px!important;font-weight:600}
+#main-search-input:focus{border-color:var(--v2-red)!important}
+#search-wrap .sbtn{position:absolute;left:3px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:999px;background:var(--v2-ink);color:#fff;display:flex;align-items:center;justify-content:center}
+#search-wrap .sbtn:hover{background:#000}
+.hcart{position:relative;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:999px;color:var(--v2-ink)}
+.hcart:hover{background:#F3F4F6}
+.hcart #cart-count-badge{position:absolute;top:0;right:-2px;background:var(--v2-red)!important;color:#fff!important;font-size:11px;font-weight:900;min-width:19px;height:19px;padding:0 4px;border-radius:999px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+/* أقسام دوائر */
+#category-pills{gap:.35rem!important;padding:.25rem 0 .35rem;align-items:flex-start!important}
+.cat-tile{flex:none;width:76px;display:flex!important;flex-direction:column;align-items:center;gap:.3rem;background:none!important;border:0!important;padding:0!important;min-height:0!important;cursor:pointer}
+.cat-tile .ct-ic{width:58px;height:58px;border-radius:999px;background:#fff;border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 1px 3px rgba(17,24,39,.08);transition:border-color .15s,transform .15s}
+.cat-tile .ct-ic svg{width:30px;height:30px}
+.cat-tile .ct-lb{font-size:11px;font-weight:800;color:#374151;line-height:1.2;text-align:center;max-width:76px}
+.cat-tile:active .ct-ic{transform:scale(.94)}
+.cat-tile.on .ct-ic{border-color:var(--v2-red)}
+.cat-tile.on .ct-lb{color:var(--v2-red)}
+.cat-tile.hidden{display:none!important}
+.ev-h2{font-size:16px;font-weight:900;color:var(--v2-ink);display:flex;align-items:center;gap:.4rem}
+/* عروض: صفوف أفقية */
+.deal-box{background:#fff;border-radius:14px;padding:12px}
+.deal-row{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
+.deal-row::-webkit-scrollbar{display:none}
+.dmini{flex:none;width:31%;min-width:104px;max-width:150px;scroll-snap-align:start;cursor:pointer}
+.dmini .di{position:relative;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:#F3F4F6}
+.dmini .di img{width:100%;height:100%;object-fit:cover}
+.dmini .dp{font-size:15px;font-weight:900;color:var(--v2-red);margin-top:4px;line-height:1.1}
+.dmini .dp small{font-size:10px;margin-inline-start:2px}
+.dmini .do{font-size:10.5px;color:#9CA3AF;text-decoration:line-through;font-weight:600}
+.v2-off{display:inline-block;background:var(--v2-red);color:#fff;font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:6px;line-height:1.5}
+.dmini .v2-off{position:absolute;top:5px;right:5px}
+/* كارطة المنتج */
+#store-products-grid{gap:8px!important}
+@media (min-width:640px){#store-products-grid{gap:12px!important}}
+.pc{background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;position:relative;transition:box-shadow .2s,transform .2s}
+.pc:hover{box-shadow:0 8px 24px rgba(17,24,39,.10);transform:translateY(-2px)}
+.pc .pi{position:relative;aspect-ratio:1/1;background:#F3F4F6;overflow:hidden}
+.pc .pi img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.pc:hover .pi img{transform:scale(1.04)}
+.pc .ptags{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.pc .ptag{font-size:10px;font-weight:900;padding:2px 7px;border-radius:6px;background:var(--v2-ink);color:#fff}
+.pc .ptag.l{background:var(--v2-red)}
+.pc .pout{position:absolute;inset:0;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center}
+.pc .pout span{background:var(--v2-ink);color:#fff;font-size:11px;font-weight:900;padding:4px 12px;border-radius:999px}
+.pc .pb{padding:8px 9px 10px;display:flex;flex-direction:column;gap:3px;flex:1}
+.pc .pt{font-size:13px;font-weight:700;color:var(--v2-ink);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+.pc .pr{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-top:auto;padding-inline-end:40px;min-height:36px}
+.pc .pp{font-size:19px;font-weight:900;color:var(--v2-red);line-height:1;letter-spacing:-.3px}
+.pc .pp small{font-size:11px;font-weight:900;margin-inline-start:2px}
+.pc .po{font-size:11px;color:#9CA3AF;text-decoration:line-through;font-weight:600}
+.pc .pm{display:flex;flex-wrap:wrap;gap:4px;min-height:0}
+.pc .pm:empty{display:none}
+.pc .chip{font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:5px;line-height:1.6}
+.pc .chip.ship{color:var(--v2-green);background:#ECFDF3}
+.pc .chip.low{color:#B45309;background:#FFFBEB}
+.pc .chip.coin{color:#92400E;background:#FEF3C7}
+.pc .chip.earn{color:var(--v2-green);background:#ECFDF3}
+.pc .padd{position:absolute;left:8px;bottom:9px;width:34px;height:34px;border-radius:999px;border:1.5px solid var(--v2-ink);background:#fff;color:var(--v2-ink);display:flex;align-items:center;justify-content:center;transition:transform .12s,background .15s}
+.pc .padd svg{width:17px;height:17px}
+.pc .padd:active{transform:scale(.9)}
+.pc .padd.done{background:var(--v2-green);border-color:var(--v2-green);color:#fff}
+.pc .padd .n{font-size:12px;font-weight:900}
+.pc [data-rpid] span{font-size:11px}
+/* بانر AI صغير ف التيليفون */
+@media (max-width:639px){#elvon-ai-banner{padding:12px!important;border-radius:14px!important}#elvon-ai-banner h2{font-size:14px!important}#elvon-ai-banner p,#elvon-ai-banner .ai-pre{display:none!important}}
+/* صفحة المنتج */
+#product-view .pdp-benefits{display:flex;flex-wrap:wrap;gap:6px 12px;color:var(--v2-green);font-size:12px;font-weight:800}
+#product-view .pdp-benefits span{display:inline-flex;align-items:center;gap:4px}
+#detail-main-img{touch-action:pan-y}
+#detail-img-count{background:rgba(17,24,39,.72)!important;color:#fff!important;font-size:12px!important;padding:2px 10px!important}
+#detail-eta{color:var(--v2-green)}#product-view .text-emerald-300{color:var(--v2-green)!important}
+#sticky-price{unicode-bidi:isolate}
+@media (max-width:639px){
+ #product-view{padding-top:0!important}
+ #product-view .pdp-gal{margin:0 -12px;border:0!important;border-radius:0!important;padding:0 0 10px!important}
+ #product-view .pdp-main{border:0!important;border-radius:0!important}
+ #product-view .pdp-gal .sm\:hidden{padding:0 12px}
+}
+#sticky-buy{background:#fff!important;border-top:1px solid var(--v2-line)!important;box-shadow:0 -6px 20px rgba(17,24,39,.08)}
+#sticky-buy #sticky-cart{background:#fff!important;border:1.5px solid var(--v2-ink)!important;color:var(--v2-ink)!important;border-radius:999px!important;height:46px!important;width:auto!important;padding:0 16px;font-size:14px!important;font-weight:900}
+#sticky-buy #sticky-order{border-radius:999px!important;height:46px!important;box-shadow:none!important}
+</style>
+
 </head>
 <body class="antialiased selection:bg-[#DC0A14] selection:text-white pb-16 sm:pb-0">
     <!-- عملة ELVON -->
@@ -518,25 +612,17 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
         <button onclick="openWalletModal()" aria-label="عجلة الحظ"><span class="ic">🎡</span>عجلة الحظ</button>
     </nav>
 
-    <!-- شريط المزايا العلوي (أسود هادئ بدل الأحمر الصارخ) -->
-    <div class="bg-[#0B0B0C] text-zinc-100 border-b border-white/10 text-[11px] sm:text-xs font-bold tracking-wide py-1.5 px-3">
-        <div class="max-w-7xl mx-auto flex items-center justify-center sm:justify-between gap-2 overflow-x-auto no-scrollbar whitespace-nowrap">
-            <div class="flex items-center gap-1.5">
-                <i data-lucide="truck" class="w-3.5 h-3.5 shrink-0 text-zinc-400"></i>
-                <span class="hidden sm:inline" data-i18n="topTrustBar">الدفع عند الاستلام (COD) • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب</span>
-                <span class="sm:hidden" data-i18n="topTrustBarShort">الدفع عند الاستلام • توصيل مجاني فوق 300 درهم</span>
+    <!-- شريط المزايا (v2) -->
+    <div class="ev-benefits py-1.5 px-3">
+        <div class="max-w-7xl mx-auto flex items-center justify-center sm:justify-between gap-4 overflow-x-auto no-scrollbar">
+            <div class="flex items-center gap-4">
+                <span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>الدفع عند الاستلام</span>
+                <span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>توصيل فابور فوق 300 درهم</span>
+                <span class="ck hidden sm:inline-flex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>الاستبدال أو الإرجاع خلال 48 ساعة</span>
             </div>
-            <span class="hidden sm:inline text-white/25">|</span>
-            <div class="hidden sm:flex items-center gap-2 text-zinc-300">
-                <button onclick="openTrackOrderModal()" class="hover:underline flex items-center gap-1">
-                    <i data-lucide="package-check" class="w-3.5 h-3.5"></i>
-                    <span data-i18n="trackOrderBtn">تتبع الطلب</span>
-                </button>
-                <span class="text-white/25">|</span>
-                <a href="#support-section" onclick="switchView('store')" class="hidden sm:flex items-center gap-1 hover:underline">
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
-                    <span data-i18n="storeLocationLink">طنجة، المغرب</span>
-                </a>
+            <div class="hidden sm:flex items-center gap-3 text-zinc-600">
+                <button onclick="openTrackOrderModal()" class="hover:underline">📦 تتبع الطلب</button>
+                <a href="#support-section" onclick="switchView('store')" class="hover:underline">📍 طنجة، المغرب</a>
             </div>
         </div>
     </div>
@@ -561,7 +647,7 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                     <input type="text" id="main-search-input" placeholder="ابحث عن هاتف، شاحن، سماعة، كفر، ساعة ذكية..."
                            oninput="handleSearchInput(this.value)" onfocus="renderSearchSuggestions()" onkeydown="if(event.key==='Enter'){commitSearch()}" autocomplete="off" enterkeyhint="search"
                            class="w-full bg-elvon-card text-white placeholder-zinc-500 text-xs sm:text-sm rounded-full pr-4 pl-11 h-10 border border-elvon-border focus:outline-none focus:border-[#DC0A14] transition-all">
-                    <button onclick="commitSearch()" class="absolute left-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#DC0A14] hover:bg-[#B90810] text-white flex items-center justify-center transition-colors" title="بحث" aria-label="بحث">
+                    <button onclick="commitSearch()" class="sbtn" title="بحث" aria-label="بحث">
                         <i data-lucide="search" class="w-4 h-4"></i>
                     </button>
                     <div id="search-suggest" class="hidden absolute top-full right-0 left-0 min-w-[300px] mt-2 bg-elvon-card border border-elvon-border rounded-2xl shadow-2xl overflow-hidden z-50 max-h-80 overflow-y-auto"></div>
@@ -600,9 +686,9 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                         <span>ELVON AI</span>
                     </button>
 
-                    <button onclick="toggleCartDrawer(true)" class="relative w-10 h-10 flex items-center justify-center rounded-xl bg-[#DC0A14] hover:bg-[#B90810] text-white elvon-shadow transition-all active:scale-95" title="السلة" aria-label="السلة">
-                        <i data-lucide="shopping-cart" class="w-5 h-5"></i>
-                        <span id="cart-count-badge" class="absolute -top-1.5 -right-1.5 bg-white text-black text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
+                    <button onclick="toggleCartDrawer(true)" class="hcart" title="السلة" aria-label="السلة">
+                        <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.6a1.6 1.6 0 0 0 1.6 1.3h8.7a1.6 1.6 0 0 0 1.6-1.2L21.5 8H6.2"/></svg>
+                        <span id="cart-count-badge">0</span>
                     </button>
                 </div>
             </div>
@@ -615,8 +701,8 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
     <main id="store-view" class="fade-panel max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 space-y-6 sm:space-y-8">
 
         <!-- قسم العروض الحصرية وعروض البرق (24 ساعة) -->
-        <section id="deals-banner-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="bg-elvon-card border border-elvon-border rounded-2xl p-3.5 sm:p-4">
+        <section id="deals-banner-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="deal-box">
                 <div class="flex items-center justify-between mb-3">
                     <div class="flex items-center gap-2">
                         <span class="flex items-center gap-1 text-[#DC0A14] font-black text-sm sm:text-base">
@@ -630,10 +716,10 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                         <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
-                <div id="lightning-deals-row" class="grid grid-cols-3 gap-2.5"></div>
+                <div id="lightning-deals-row" class="deal-row"></div>
             </div>
 
-            <div class="bg-elvon-card border border-elvon-border rounded-2xl p-3.5 sm:p-4">
+            <div class="deal-box">
                 <div class="flex items-center justify-between mb-3">
                     <div class="flex items-center gap-2">
                         <span class="flex items-center gap-1 text-white font-black text-sm sm:text-base">
@@ -647,7 +733,7 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                         <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
-                <div id="clearance-deals-row" class="grid grid-cols-3 gap-2.5"></div>
+                <div id="clearance-deals-row" class="deal-row"></div>
             </div>
         </section>
 
@@ -662,10 +748,10 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                 <p class="text-xs sm:text-sm text-zinc-300">اسأل ELVON AI بالعربية، الدارجة المغربية، الفرنسية أو الإنجليزية وسيقترح عليك المنتجات المتوفرة فعلياً في متجرنا.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <button onclick="askAiPreset('بغيت سماعات مزيانة للألعاب بثمن أقل من 300 درهم')" class="px-3 py-2 rounded-xl bg-elvon-black hover:bg-zinc-900 border border-elvon-border text-xs font-bold text-zinc-200 transition-colors">
+                <button onclick="askAiPreset('بغيت سماعات مزيانة للألعاب بثمن أقل من 300 درهم')" class="ai-pre px-3 py-2 rounded-xl bg-elvon-black hover:bg-zinc-900 border border-elvon-border text-xs font-bold text-zinc-200 transition-colors">
                     🎧 سماعات أقل من 300 درهم
                 </button>
-                <button onclick="askAiPreset('شنو أحسن شاحن سريع متوفر عندكم؟')" class="px-3 py-2 rounded-xl bg-elvon-black hover:bg-zinc-900 border border-elvon-border text-xs font-bold text-zinc-200 transition-colors">
+                <button onclick="askAiPreset('شنو أحسن شاحن سريع متوفر عندكم؟')" class="ai-pre px-3 py-2 rounded-xl bg-elvon-black hover:bg-zinc-900 border border-elvon-border text-xs font-bold text-zinc-200 transition-colors">
                     ⚡ أحسن شاحن سريع
                 </button>
                 <button onclick="openElvonAiModal()" class="px-4 py-2.5 rounded-xl bg-[#DC0A14] hover:bg-[#B90810] text-white text-xs sm:text-sm font-black flex items-center gap-2 elvon-shadow">
@@ -708,15 +794,15 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
             </div>
 
             <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-                <button onclick="selectCategory('all')" data-cat="all" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-black bg-[#DC0A14] text-white shrink-0 transition-all">الكل</button>
-                <button onclick="selectCategory('coins')" data-cat="coins" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-elvon-card text-zinc-300 border border-elvon-border hover:border-[#DC0A14] shrink-0 transition-all inline-flex items-center gap-1.5"><svg class="w-4 h-4" viewBox="0 0 100 100" aria-hidden="true"><use href="#ECOIN"/></svg>عملات ELVON</button>
-                <button onclick="selectCategory('new')" data-cat="new" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-elvon-card text-zinc-300 border border-elvon-border hover:border-[#DC0A14] shrink-0 transition-all">✨ وصل حديثاً</button>
-                <button onclick="selectCategory('chargers')" data-cat="chargers" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-elvon-card text-zinc-300 border border-elvon-border hover:border-[#DC0A14] shrink-0 transition-all">⚡ شواحن وكابلات</button>
-                <button onclick="selectCategory('audio')" data-cat="audio" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-elvon-card text-zinc-300 border border-elvon-border hover:border-[#DC0A14] shrink-0 transition-all">🎧 سماعات وإيربودز</button>
-                <button onclick="selectCategory('protection')" data-cat="protection" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-elvon-card text-zinc-300 border border-elvon-border hover:border-[#DC0A14] shrink-0 transition-all">🛡️ كفرات وحماية</button>
-                <button onclick="selectCategory('watches')" data-cat="watches" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-elvon-card text-zinc-300 border border-elvon-border hover:border-[#DC0A14] shrink-0 transition-all">⌚ ساعات ذكية</button>
-                <button onclick="selectCategory('powerbanks')" data-cat="powerbanks" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-elvon-card text-zinc-300 border border-elvon-border hover:border-[#DC0A14] shrink-0 transition-all">🔋 بطاريات متنقلة</button>
-                <button onclick="selectCategory('car')" data-cat="car" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-elvon-card text-zinc-300 border border-elvon-border hover:border-[#DC0A14] shrink-0 transition-all">🚗 إكسسوارات السيارات</button>
+                <button onclick="selectCategory('all')" data-cat="all" class="cat-pill cat-tile on"><span class="ct-ic">🛍️</span><span class="ct-lb">الكل</span></button>
+                <button onclick="selectCategory('coins')" data-cat="coins" class="cat-pill cat-tile"><span class="ct-ic"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ECOIN"/></svg></span><span class="ct-lb">عملات ELVON</span></button>
+                <button onclick="selectCategory('new')" data-cat="new" class="cat-pill cat-tile"><span class="ct-ic">✨</span><span class="ct-lb">جديد</span></button>
+                <button onclick="selectCategory('chargers')" data-cat="chargers" class="cat-pill cat-tile"><span class="ct-ic">⚡</span><span class="ct-lb">شواحن</span></button>
+                <button onclick="selectCategory('audio')" data-cat="audio" class="cat-pill cat-tile"><span class="ct-ic">🎧</span><span class="ct-lb">سماعات</span></button>
+                <button onclick="selectCategory('protection')" data-cat="protection" class="cat-pill cat-tile"><span class="ct-ic">🛡️</span><span class="ct-lb">كفرات وحماية</span></button>
+                <button onclick="selectCategory('watches')" data-cat="watches" class="cat-pill cat-tile"><span class="ct-ic">⌚</span><span class="ct-lb">ساعات ذكية</span></button>
+                <button onclick="selectCategory('powerbanks')" data-cat="powerbanks" class="cat-pill cat-tile"><span class="ct-ic">🔋</span><span class="ct-lb">باور بانك</span></button>
+                <button onclick="selectCategory('car')" data-cat="car" class="cat-pill cat-tile"><span class="ct-ic">🚗</span><span class="ct-lb">للطوموبيل</span></button>
 
             </div>
             <div id="compat-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -732,7 +818,7 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
         <!-- شبكة المنتجات -->
         <section>
             <p id="search-loose-note" class="hidden text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 mb-3"></p>
-            <div id="store-products-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"></div>
+            <div id="store-products-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"></div>
 
             <div id="empty-search-state" class="hidden text-center py-14 bg-elvon-card border border-elvon-border rounded-3xl">
                 <i data-lucide="package-search" class="w-12 h-12 text-zinc-600 mx-auto mb-3"></i>
@@ -1014,8 +1100,8 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
     <div id="sticky-buy" class="sm:hidden fixed bottom-0 inset-x-0 z-[45] hidden px-3 pt-2 pb-3 bg-elvon-black/95 border-t border-elvon-border backdrop-blur">
         <div class="flex items-center gap-2">
             <div class="min-w-0 flex-1"><p id="sticky-name" class="text-[11px] font-bold text-zinc-400 truncate"></p><p id="sticky-price" class="text-base font-black text-[#DC0A14]"></p></div>
-            <button id="sticky-cart" class="shrink-0 w-11 h-11 rounded-xl bg-elvon-card border border-zinc-600 text-white text-lg" aria-label="إضافة للسلة">🛒</button>
-            <button id="sticky-order" class="shrink-0 px-5 h-12 rounded-xl bg-[#DC0A14] text-white text-base font-black shadow-lg shadow-red-900/40">اطلب دابا 🛒</button>
+            <button id="sticky-cart" class="shrink-0" aria-label="إضافة للسلة">زيد للسلة</button>
+            <button id="sticky-order" class="shrink-0 px-5 h-12 rounded-xl bg-[#DC0A14] text-white text-base font-black shadow-lg shadow-red-900/40">اطلب دابا</button>
         </div>
     </div>
 
@@ -2115,30 +2201,22 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
             const lRow = document.getElementById('lightning-deals-row');
             const cRow = document.getElementById('clearance-deals-row');
 
-            const lItems = products.filter(p => p.deal === 'lightning').slice(0, 3);
-            const cItems = products.filter(p => p.deal === 'clearance').slice(0, 3);
+            const lItems = products.filter(p => p.deal === 'lightning').slice(0, 12);
+            const cItems = products.filter(p => p.deal === 'clearance').slice(0, 12);
 
             if (!products.length && catalogLoading) { lRow.innerHTML = cRow.innerHTML = skelMini(3); return; }
-            const renderMiniCard = (p, badgeColor) => {
+            const renderMiniCard = (p) => {
                 const img = productImg(p);
                 const discount = p.oldPrice && p.oldPrice > p.price ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
-                return `
-                    <div onclick="openProductDetail(${jsa(p.id)})" class="group cursor-pointer bg-elvon-black border border-elvon-border hover:border-elvon-red rounded-xl p-2 transition-all">
-                        <div class="relative aspect-square rounded-lg overflow-hidden bg-zinc-900 mb-1.5">
-                            <img src="${esc(img)}" data-pid="${esc(p.id)}" alt="${esc(p.name)}" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300${img === PIXEL ? ' skel' : ''}">
-                            ${discount > 0 ? `<span class="absolute top-1 right-1 bg-[#DC0A14] text-white text-[10px] font-black px-1.5 py-0.5 rounded-full shadow">-${discount}%</span>` : ''}
-                        </div>
-                        <p class="text-[11px] font-bold text-zinc-200 leading-snug break-words">${esc(p.name)}</p>
-                        <div class="flex items-baseline gap-1 mt-0.5">
-                            <span class="text-xs sm:text-sm font-black text-elvon-red">${p.price} MAD</span>
-                            ${p.oldPrice ? `<span class="text-[10px] font-semibold text-zinc-400 line-through">${p.oldPrice}</span>` : ''}
-                        </div>
-                    </div>
-                `;
+                return `<div onclick="openProductDetail(${jsa(p.id)})" class="dmini" title="${esc(p.name)}">
+                        <div class="di"><img src="${esc(img)}" data-pid="${esc(p.id)}" alt="${esc(p.name)}" decoding="async" loading="lazy" class="${img === PIXEL ? 'skel' : ''}">${discount > 0 ? `<span class="v2-off" dir="ltr">-${discount}%</span>` : ''}</div>
+                        <div class="dp" dir="ltr">${p.price}<small>DH</small></div>
+                        ${p.oldPrice > p.price ? `<div class="do" dir="ltr">${p.oldPrice} DH</div>` : ''}
+                    </div>`;
             };
 
-            lRow.innerHTML = lItems.length ? lItems.map(p => renderMiniCard(p, 'bg-elvon-red')).join('') : '<p class="col-span-3 text-xs text-zinc-500 py-4 text-center">لا توجد عروض برق حالياً</p>';
-            cRow.innerHTML = cItems.length ? cItems.map(p => renderMiniCard(p, 'bg-amber-600')).join('') : '<p class="col-span-3 text-xs text-zinc-500 py-4 text-center">لا توجد تخفيضات تصفية حالياً</p>';
+            lRow.innerHTML = lItems.length ? lItems.map(p => renderMiniCard(p)).join('') : '<p class="w-full text-xs text-zinc-500 py-4 text-center">لا توجد عروض برق حالياً</p>';
+            cRow.innerHTML = cItems.length ? cItems.map(p => renderMiniCard(p)).join('') : '<p class="w-full text-xs text-zinc-500 py-4 text-center">لا توجد تخفيضات تصفية حالياً</p>';
         }
 
         // =====================================================================
@@ -2264,23 +2342,14 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
         function selectCategory(cat) {
             activeCategory = cat;
             activeDealFilter = 'all';
-            document.querySelectorAll('.cat-pill').forEach(btn => {
-                const coinPill = btn.dataset.cat === 'coins' ? ' inline-flex items-center gap-1.5' : '';
-                if (btn.dataset.cat === cat) {
-                    btn.className = 'cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-black shrink-0 transition-all' + (cat === 'coins' ? ' bg-amber-400 text-black' : ' bg-[#DC0A14] text-white') + coinPill;
-                } else {
-                    btn.className = 'cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-elvon-card text-zinc-300 border border-elvon-border hover:border-[#DC0A14] shrink-0 transition-all' + coinPill;
-                }
-            });
+            document.querySelectorAll('.cat-pill').forEach(btn => btn.classList.toggle('on', btn.dataset.cat === cat));
             renderStoreProducts();
         }
 
         function filterByDeal(dealType) {
             activeDealFilter = dealType;
             activeCategory = 'all';
-            document.querySelectorAll('.cat-pill').forEach(btn => {
-                btn.className = 'cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-elvon-card text-zinc-300 border border-elvon-border hover:border-elvon-red shrink-0 transition-all';
-            });
+            document.querySelectorAll('.cat-pill').forEach(btn => btn.classList.remove('on'));
             renderStoreProducts();
             scrollToId('store-products-grid');
         }
@@ -2398,48 +2467,39 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                 gridObserver.disconnect(); gridObserver.observe(box);
             }
         }
+        const CART_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.6a1.6 1.6 0 0 0 1.6 1.3h8.7a1.6 1.6 0 0 0 1.6-1.2L21.5 8H6.2"/><path d="M13 9v4M11 11h4"/></svg>';
         function productCardHtml(p) {
                 const img = productImg(p);
                 const discount = p.oldPrice && p.oldPrice > p.price ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
-                const dealBadge = p.deal === 'lightning'
-                    ? `<span class="bg-[#DC0A14] text-white text-[10px] font-black px-2 py-0.5 rounded-md">⚡ برق</span>`
-                    : (p.deal === 'clearance' ? `<span class="bg-zinc-900 border border-[#DC0A14]/60 text-[#DC0A14] text-[10px] font-black px-2 py-0.5 rounded-md">🔥 تصفية</span>` : '');
-                const isFav = wishlist.includes(p.id);
-
+                const left = stockLeft(p);
+                const dealTag = p.deal === 'lightning' ? '<span class="ptag l">⚡ عرض البرق</span>' : (p.deal === 'clearance' ? '<span class="ptag">🔥 تصفية</span>' : '');
+                // غير معلومات حقيقية: المخزون الحقيقي، التوصيل الحقيقي، العملات
+                const chips = [
+                    p.freeShip ? '<span class="chip ship">توصيل فابور</span>' : '',
+                    left > 0 && left <= 5 ? `<span class="chip low">باقي غير ${left}</span>` : '',
+                    Number(p.coins) > 0 ? `<span class="chip coin">🪙 ${Number(p.coins)} عملة</span>` : '',
+                    Number(p.coinsEarn) > 0 ? `<span class="chip earn">تربح ${Number(p.coinsEarn)} 🪙</span>` : ''
+                ].join('');
                 return `
-                    <article onclick="openProductDetail(${jsa(p.id)})" class="product-card bg-elvon-card border border-elvon-border hover:border-[#DC0A14]/60 rounded-2xl overflow-hidden flex flex-col justify-between cursor-pointer transition-colors">
-                        <div>
-                            <div onclick="openProductDetail(${jsa(p.id)})" class="relative aspect-square bg-zinc-900 overflow-hidden cursor-pointer group">
-                                <img src="${esc(img)}" data-pid="${esc(p.id)}" alt="${esc(p.name)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300${img === PIXEL ? ' skel' : ''}">
-                                <div class="absolute top-2 right-2 flex flex-col gap-1">
-                                    ${dealBadge}
-                                    ${discount > 0 ? `<span class="bg-[#DC0A14] text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow-md">-${discount}%</span>` : ''}
-                                </div>
-                                ${stockLeft(p) <= 0 ? `<div class="absolute inset-0 bg-black/55 flex items-center justify-center"><span class="bg-red-600 text-white text-[11px] font-black px-3 py-1 rounded-full">نفد المخزون</span></div>` : ''}
-                            </div>
-                            <div class="p-3 space-y-1">
-                                <div class="flex items-center justify-between gap-1">
-                                    <span class="text-[10px] font-bold text-zinc-400">${CATEGORY_LABELS[p.category] || 'إكسسوار'}</span>
-                                    ${p.brand ? `<span class="text-[10px] font-extrabold text-zinc-500">${esc(p.brand)}</span>` : ''}
-                                </div>
-                                <h3 onclick="openProductDetail(${jsa(p.id)})" class="text-xs sm:text-sm font-extrabold text-white leading-snug break-words cursor-pointer hover:text-[#DC0A14] transition-colors">
-                                    ${esc(p.name)}
-                                </h3>
-                                <div data-rpid="${esc(p.id)}" class="empty:hidden">${ratingBadge(p.id)}</div>
-                                <div class="flex items-baseline gap-1.5 pt-1">
-                                    <span class="text-base sm:text-lg font-black text-[#DC0A14]">${p.price} MAD</span>
-                                    ${p.oldPrice ? `<span class="text-[11px] font-semibold text-zinc-400 line-through">${p.oldPrice} MAD</span>` : ''}
-                                    ${p.freeShip ? `<span class="text-[10px] font-black text-emerald-400">🚚 توصيل فابور</span>` : ''}
-                                </div>
-                                ${stockLineHtml(p) ? `<p class="text-[10px] font-black">${stockLineHtml(p)}</p>` : ''}
-                                ${Number(p.coins) > 0 ? `<div class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-[10px] font-black text-amber-300" title="عملات ELVON"><svg class="w-3.5 h-3.5" viewBox="0 0 100 100" aria-hidden="true"><use href="#ECOIN"/></svg><span>ولا بـ ${Math.floor(p.coins)} عملة</span></div>` : ''}
-                                ${Number(p.coinsEarn) > 0 ? `<div class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/40 text-[10px] font-black text-emerald-300" title="عملات ELVON"><svg class="w-3.5 h-3.5" viewBox="0 0 100 100" aria-hidden="true"><use href="#ECOIN"/></svg><span>اربح ${Math.floor(p.coinsEarn)} عملة</span></div>` : ''}
-                            </div>
+                    <article onclick="openProductDetail(${jsa(p.id)})" class="product-card pc">
+                        <div class="pi">
+                            <img src="${esc(img)}" data-pid="${esc(p.id)}" alt="${esc(p.name)}" loading="lazy" decoding="async" class="${img === PIXEL ? 'skel' : ''}">
+                            ${dealTag ? `<div class="ptags">${dealTag}</div>` : ''}
+                            ${discount > 0 ? `<span class="v2-off" dir="ltr">-${discount}%</span>` : ''}
+                            ${left <= 0 ? '<div class="pout"><span>نفد المخزون</span></div>' : ''}
                         </div>
-                        ${stockLeft(p) > 0 ? `<div class="px-3 pb-3"><button type="button" class="qadd" onclick="event.stopPropagation();quickAdd(this,${jsa(p.id)})" aria-label="إضافة للسلة">🛒 زيد للسلة</button></div>` : ''}
+                        <div class="pb">
+                            <h3 class="pt">${esc(p.name)}</h3>
+                            <div data-rpid="${esc(p.id)}" class="empty:hidden">${ratingBadge(p.id)}</div>
+                            <div class="pm">${chips}</div>
+                            <div class="pr">
+                                <span class="pp" dir="ltr">${p.price}<small>DH</small></span>
+                                ${discount > 0 ? `<span class="po" dir="ltr">${p.oldPrice} DH</span>` : ''}
+                            </div>
+                            ${left > 0 ? `<button type="button" class="padd" onclick="event.stopPropagation();quickAdd(this,${jsa(p.id)})" aria-label="زيد للسلة">${CART_ICON}</button>` : ''}
+                        </div>
                     </article>
                 `;
-
         }
 
         // لوحة المفاتيح: نوع الكيبورد المناسب + زر Enter كينقل للحقل الموالي
@@ -2469,9 +2529,9 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
             addToCart(id, 1, true);
             const after = (cart.find(x => x.id === id) || { qty: 0 }).qty;
             if (after > before) {
-                btn.classList.add('done'); btn.textContent = '✓ تزادت (' + after + ')';
+                btn.classList.add('done'); btn.innerHTML = '<span class="n">✓' + (after > 1 ? after : '') + '</span>';
                 if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
-                setTimeout(() => { btn.classList.remove('done'); btn.textContent = '🛒 زيد للسلة'; }, 1400);
+                clearTimeout(btn._t); btn._t = setTimeout(() => { btn.classList.remove('done'); btn.innerHTML = CART_ICON; }, 1400);
             }
         }
         function bnHome() { switchView('store'); resetFilters(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -3657,7 +3717,7 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                         }).join('')}
                     </div>` : '';
                 const actionHtml = action && /^https:\/\//.test(action.url) ? `<a href="${esc(action.url)}" target="_blank" rel="noopener noreferrer" class="max-w-[95%] px-4 py-2.5 rounded-xl bg-[#25D366] text-black text-xs sm:text-sm font-black ai-in">${esc(action.label)}</a>` : '';
-                const chipsHtml = chips.length ? `<div data-chips="1" class="flex flex-wrap justify-end gap-1.5 max-w-[95%]">${chips.map(c => `<button onclick="askAiPreset(this.dataset.q)" data-q="${esc(c)}" class="px-3 py-1.5 rounded-full bg-elvon-black border border-[#DC0A14]/50 hover:bg-[#DC0A14] text-[11px] font-bold text-white transition-all">${esc(c)}</button>`).join('')}</div>` : '';
+                const chipsHtml = chips.length ? `<div data-chips="1" class="flex flex-wrap justify-end gap-1.5 max-w-[95%]">${chips.map(c => `<button class="ai-pre" onclick="askAiPreset(this.dataset.q)" data-q="${esc(c)}" class="px-3 py-1.5 rounded-full bg-elvon-black border border-[#DC0A14]/50 hover:bg-[#DC0A14] text-[11px] font-bold text-white transition-all">${esc(c)}</button>`).join('')}</div>` : '';
                 col.insertAdjacentHTML('beforeend', cardsHtml + actionHtml + chipsHtml);
             }
             while (box.children.length > 40) box.removeChild(box.firstChild);
@@ -3847,6 +3907,19 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
             document.getElementById('detail-main-img').src = btn.src;
             document.querySelectorAll('.pdp-thumb').forEach(b => { const on = b.dataset.thumb == i; b.classList.toggle('border-[#DC0A14]', on); b.classList.toggle('border-transparent', !on); });
             const c = document.getElementById('detail-img-count'); if (c) c.textContent = `${i + 1}/${document.querySelectorAll('.pdp-thumb').length / (window.innerWidth >= 640 ? 2 : 2)}`;
+        }
+        // سحب الصورة بالصبع (يمين/يسار) باش تشوف الصور الأخرى
+        function bindDetailSwipe() {
+            const img = document.getElementById('detail-main-img'); if (!img) return;
+            const n = document.querySelectorAll('.pdp-thumb').length / 2; if (n < 2) return;
+            let x0 = null, y0 = 0;
+            img.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+            img.addEventListener('touchend', e => {
+                if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+                if (Math.abs(dx) < 40 || Math.abs(dy) > Math.abs(dx)) return;
+                const cur = (parseInt((document.getElementById('detail-img-count') || {}).textContent) || 1) - 1;
+                setDetailImg((cur + (dx < 0 ? 1 : -1) + n) % n);
+            }, { passive: true });
         }
         function changeDetailQty(delta) {
             const dp = products.find(x => x.id === currentDetailId);
@@ -4711,7 +4784,7 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
             const bar = document.getElementById('sticky-buy'), target = document.getElementById('detail-buy-btns');
             if (!bar || !target || !('IntersectionObserver' in window)) return;
             document.getElementById('sticky-name').textContent = p.name;
-            document.getElementById('sticky-price').textContent = `${p.price} MAD`;
+            document.getElementById('sticky-price').textContent = `${p.price} DH`;
             document.getElementById('sticky-cart').onclick = () => addToCart(p.id, Math.max(1, currentDetailQty));
             document.getElementById('sticky-order').onclick = () => openWhatsappOrderModal(p.id, Math.max(1, currentDetailQty), false, 'site');
             stickyObs = new IntersectionObserver(([e]) => {
@@ -4738,12 +4811,12 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
             view.innerHTML = `
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
                     <!-- الصور -->
-                    <div class="lg:col-span-5 bg-elvon-card border border-elvon-border rounded-3xl p-3 sm:p-4 order-1 lg:order-none">
+                    <div class="pdp-gal lg:col-span-5 bg-elvon-card border border-elvon-border rounded-3xl p-3 sm:p-4 order-1 lg:order-none">
                         <div class="flex gap-3">
                             ${imgs.length > 1 ? `<div class="hidden sm:flex flex-col gap-2 w-16 shrink-0 max-h-[460px] overflow-y-auto no-scrollbar">
                                 ${imgs.map((src, i) => `<button onclick="setDetailImg(${i})" data-thumb="${i}" class="pdp-thumb aspect-square w-16 rounded-xl overflow-hidden border-2 ${i === 0 ? 'border-[#DC0A14]' : 'border-transparent'} hover:border-[#DC0A14] transition-colors"><img src="${esc(src)}" alt="صورة ${i + 1}" class="w-full h-full object-cover"></button>`).join('')}
                             </div>` : ''}
-                            <div class="relative flex-1 aspect-square rounded-2xl overflow-hidden bg-elvon-black border border-elvon-border">
+                            <div class="pdp-main relative flex-1 aspect-square rounded-2xl overflow-hidden bg-elvon-black border border-elvon-border">
                                 <button onclick="switchView('store')" title="العودة للمتجر" aria-label="العودة للمتجر" class="absolute top-2 right-2 z-10 w-10 h-10 rounded-full bg-[#DC0A14] hover:bg-[#B90810] text-white flex items-center justify-center shadow-lg shadow-[#DC0A14]/40 transition-transform active:scale-90">
                     <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </button>
@@ -4757,16 +4830,17 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                     </div>
 
                     <!-- المعلومات والتقييمات -->
-                    <div class="lg:col-span-4 space-y-4 order-3 lg:order-none">
+                    <div class="lg:col-span-4 space-y-4 order-2 lg:order-none">
                         <div class="bg-elvon-card border border-elvon-border rounded-3xl p-4 sm:p-5 space-y-3">
                             <span class="inline-block px-3 py-1 rounded-full bg-[#DC0A14]/15 text-[#DC0A14] text-xs font-black">${CATEGORY_LABELS[p.category] || 'إكسسوار'}</span>
                             <h1 class="text-lg sm:text-xl font-black text-white leading-snug">${esc(p.name)}</h1>
                             <button id="rev-summary" onclick="const b=document.getElementById('reviews-box'); b.open=true; b.scrollIntoView({behavior:'smooth',block:'start'})" class="hidden items-center gap-1.5 text-xs font-black text-amber-400"></button>
                             <div class="flex items-baseline gap-2.5 flex-wrap">
-                                <span class="text-3xl font-black text-[#DC0A14]">${p.price} <span class="text-base">MAD</span></span>
+                                <span class="text-3xl font-black text-[#DC0A14]" dir="ltr">${p.price} <span class="text-base">DH</span></span>
                                 ${p.oldPrice ? `<span class="text-sm text-zinc-500 line-through">${p.oldPrice} MAD</span>` : ''}
                                 ${p.oldPrice > p.price ? `<span class="px-2 py-0.5 rounded-md bg-[#DC0A14] text-white text-xs font-black">-${Math.round((p.oldPrice - p.price) / p.oldPrice * 100)}%</span>` : ''}
                             </div>
+                            <div class="pdp-benefits"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>الدفع عند الاستلام</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>${p.freeShip ? 'توصيل فابور' : 'توصيل فابور فوق 300 درهم'}</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>إرجاع خلال 48 ساعة</span></div>
                             ${p.brand ? `<p class="text-xs text-zinc-400 font-bold">الماركة: <span class="text-white">${esc(p.brand)}</span></p>` : ''}
                             <div class="border-t border-elvon-border pt-3">
                                 <p class="text-xs font-black text-white mb-1.5">الوصف</p>
@@ -4797,7 +4871,7 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                     </div>
 
                     <!-- الشرا -->
-                    <div class="lg:col-span-3 lg:sticky lg:top-24 order-2 lg:order-none">
+                    <div class="lg:col-span-3 lg:sticky lg:top-24 order-3 lg:order-none">
                         <div class="bg-elvon-card border border-elvon-border rounded-3xl p-4 sm:p-5 space-y-3">
                             <div class="grid grid-cols-3 gap-2 text-center">
                                 <div class="rounded-xl bg-zinc-900 border border-elvon-border p-2"><div class="text-xl leading-none">💵</div><p class="text-[10px] sm:text-[11px] font-black text-white mt-1 leading-tight">الدفع عند الاستلام</p></div>
@@ -4832,14 +4906,8 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
                 ${related.length ? `
                     <div class="space-y-3">
                         <h3 class="text-base font-black text-white">منتجات مشابهة</h3>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                            ${related.map(rp => `
-                                <div onclick="openProductDetail(${jsa(rp.id)})" class="cursor-pointer bg-elvon-card border border-elvon-border hover:border-[#DC0A14] rounded-2xl p-2.5">
-                                    <img src="${esc((rp.images && rp.images[0]) || createAccessoryVisual(rp.category, rp.name, 'ELVON'))}" alt="${esc(rp.name)}" class="aspect-square w-full object-cover rounded-xl mb-2">
-                                    <p class="text-xs font-bold text-white truncate">${esc(rp.name)}</p>
-                                    <p class="text-xs font-black text-[#DC0A14]">${rp.price} MAD</p>
-                                </div>
-                            `).join('')}
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+                            ${related.map(rp => productCardHtml(rp)).join('')}
                         </div>
                     </div>
                 ` : ''}
@@ -4847,6 +4915,7 @@ input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-b
             updateDetailStock();
             updateDetailEta();
             updateBundleTotal();
+            bindDetailSwipe();
             trackRecent(p.id);
             switchView('product');
             setupStickyBuy(p);
