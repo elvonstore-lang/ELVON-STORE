@@ -82,7 +82,10 @@ async function create(body) {
     const acct = await meta(c.token, `act_${c.acc}?fields=currency,account_status,disable_reason`);
     const rate = RATE(acct.currency);
     if (!rate) return { status: 200, data: { ok: false, error: `عملة الحساب ${acct.currency} ما مدعومةش (MAD/USD/EUR). ما صاوبتش والو.` } };
-    if (acct.account_status !== 1) return { status: 200, data: { ok: false, error: 'الحساب الإعلاني ماشي نشيط (تحقق من طريقة الدفع ف Meta)' } };
+    if (acct.account_status !== 1) {
+      const ST = { 2: 'موقوف (DISABLED)', 3: 'فيه فلوس خاصها تتخلص (UNSETTLED)', 7: 'تحت المراجعة ديال Meta', 8: 'كيتسنى التخليص', 9: 'ف فترة سماح', 100: 'كيتسد', 101: 'مسدود' };
+      return { status: 200, data: { ok: false, error: `الحساب الإعلاني act_${c.acc} (اللي محطوط ف META_AD_ACCOUNT_ID) حالتو: ${ST[acct.account_status] || acct.account_status}. إلا كان الحساب الخدام عندك رقم آخر، بدّل META_AD_ACCOUNT_ID ف Vercel.` } };
+    }
     const link = `${SITE()}?utm_source=meta&utm_medium=paid&utm_campaign=elvon_ai#p=${pid}`;
     const tag = new Date().toISOString().slice(0, 10);
     const camp = await meta(c.token, `act_${c.acc}/campaigns`, { name: `${plan.campaignName} • ${tag}`, objective: 'OUTCOME_TRAFFIC', status: 'PAUSED', special_ad_categories: [] });
