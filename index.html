@@ -3947,7 +3947,7 @@ html,body{background-color:var(--v2-bg)!important}
                 saveState('elvon_acc_reviews_v1', reviews);
             }
             showToast('تم نشر تقييمك بنجاح');
-            document.getElementById('rev-author').value = ''; document.getElementById('rev-comment').value = '';
+            document.getElementById('rev-author').value = ''; document.getElementById('rev-comment').value = ''; document.getElementById('rev-form')?.classList.add('hidden'); document.getElementById('rev-write-btn')?.classList.remove('hidden');
             loadProductReviews(productId);
         }
         // ----- لوحة التحكم: التقييمات -----
@@ -4928,7 +4928,8 @@ html,body{background-color:var(--v2-bg)!important}
                                 <span class="w-9 h-9 rounded-xl bg-elvon-black border border-elvon-border flex items-center justify-center text-zinc-300 transition-transform group-open:rotate-180"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
                             </summary>
                             <div class="px-4 sm:px-6 pb-5 space-y-4">
-                                <form onsubmit="submitProductReview(event, ${jsa(p.id)})" class="grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-1 gap-2.5">
+                                <button type="button" id="rev-write-btn" onclick="document.getElementById('rev-form').classList.remove('hidden'); this.classList.add('hidden'); document.getElementById('rev-author').focus()" class="w-full py-2 rounded-xl bg-elvon-black border border-elvon-border text-white text-xs font-black">✍️ كتب تقييمك</button>
+                                <form id="rev-form" onsubmit="submitProductReview(event, ${jsa(p.id)})" class="hidden grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-1 gap-2.5">
                                     <input type="text" id="rev-author" required maxlength="30" placeholder="اسمك" class="bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white">
                                     <select id="rev-rating" class="bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white">
                                                 <option value="5">★★★★★ (5/5)</option>
@@ -4940,7 +4941,7 @@ html,body{background-color:var(--v2-bg)!important}
                                     <input type="text" id="rev-comment" required maxlength="400" placeholder="اكتب رأيك في المنتج..." class="sm:col-span-2 lg:col-span-1 bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white">
                                     <button type="submit" class="sm:col-span-4 lg:col-span-1 py-2 rounded-xl bg-[#DC0A14] text-white text-xs font-black">إضافة تقييم</button>
                                 </form>
-                                <div id="rev-list" class="space-y-2">${reviewsListHtml(prodReviews)}</div>
+                                <div id="rev-list" class="space-y-2" style="max-height:260px;overflow-y:auto;overscroll-behavior:contain;padding-inline-end:4px">${reviewsListHtml(prodReviews)}</div>
                             </div>
                         </details>
                     </div>
