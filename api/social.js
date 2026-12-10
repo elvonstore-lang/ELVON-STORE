@@ -2,6 +2,7 @@
 // المتغيرات (ف Vercel فقط): META_SOCIAL_TOKEN (ولا META_ADS_TOKEN) فيه الصلاحيات: pages_show_list, pages_read_engagement, instagram_basic, instagram_manage_insights. META_PAGE_ID اختياري.
 // TikTok: ما مربوطش (خاصو تطبيق TikTok معتمد + OAuth). هاد الملف ما كينشر والو، ما كيصرف والو.
 const { llm, verifyAdmin, parseJson } = require('./dev.js');
+const copy = require('./_copy.js');
 const ORIGINS = ['https://elvonstore-lang.github.io', 'https://elvon-store.vercel.app'];
 const V = 'v21.0';
 const num = (x) => { const n = Number(x); return Number.isFinite(n) ? n : 0; };
@@ -52,7 +53,7 @@ async function overview() {
   return out;
 }
 
-const IDEAS_SYS = 'نتا مدير إبداع ديال متجر ELVON (إكسسوارات الهواتف، طنجة، المغرب). كتجاوب غير بـ JSON صحيح: {"summary":"شنو خدام وشنو لا بالدارجة بناء على الأرقام","ideas":[{"product":"","format":"reel|tiktok|story|carousel","title":"","hook":"أول 3 ثواني","scenes":["مشهد 1","مشهد 2"],"caption":"","hashtags":["#.."],"cta":"","why":"علاش هاد الفكرة بناء على الأرقام"}],"stories":[{"product":"","goal":"","frames":[{"headline":"نص قصير جدا","sub":"","sticker":"استطلاع|سؤال|عد تنازلي|رابط|","cta":"","visual":"وصف الصورة"}]}]}. القواعد: دارجة مغربية بحروف عربية (وكلمات فرنسية ف المصطلحات)، 4 أفكار و2 ستوريات (4 frames) بحد أقصى؛ بني على الأرقام المعطاة فقط وما تخترعش أرقام؛ ما تعدش بنتائج؛ الثمن بالدرهم؛ الدفع عند الاستلام والتوصيل مزايا حقيقية.';
+const IDEAS_SYS = 'نتا مدير إبداع ديال متجر ELVON (إكسسوارات الهواتف، طنجة، المغرب). كتجاوب غير بـ JSON صحيح: {"summary":"شنو خدام وشنو لا بالدارجة بناء على الأرقام","ideas":[{"product":"","format":"reel|tiktok|story|carousel","title":"","hook":"أول 3 ثواني","scenes":["مشهد 1","مشهد 2"],"caption":"","hashtags":["#.."],"cta":"","why":"علاش هاد الفكرة بناء على الأرقام"}],"stories":[{"product":"","goal":"","frames":[{"headline":"نص قصير جدا","sub":"","sticker":"استطلاع|سؤال|عد تنازلي|رابط|","cta":"","visual":"وصف الصورة"}]}]}. القواعد: دارجة مغربية بحروف عربية (وكلمات فرنسية ف المصطلحات)، 4 أفكار و2 ستوريات (4 frames) بحد أقصى؛ بني على الأرقام المعطاة فقط وما تخترعش أرقام؛ ما تعدش بنتائج؛ الثمن بالدرهم؛ الدفع عند الاستلام والتوصيل مزايا حقيقية.\n\nقواعد الكتابة (الكابشن والهوك والنصوص):\n' + copy.RULES.split('\n').slice(1).join('\n') + '\n- المميزات: استعمل غير اللي مكتوب ف سمية المنتج ولا الوصف ديالو ف لائحة المنتجات.';
 
 module.exports = async (req, res) => {
   const origin = String(req.headers.origin || '').replace(/\/+$/, '');
@@ -68,7 +69,7 @@ module.exports = async (req, res) => {
       return res.status(200).json({ configured: true, ...(await overview()) });
     }
     if (b.action === 'ideas') {
-      const ctx = String(b.context || '').slice(0, 5000), posts = String(b.posts || '').slice(0, 3000), prods = String(b.products || '').slice(0, 1500), brief = String(b.brief || '').slice(0, 300);
+      const ctx = String(b.context || '').slice(0, 5000), posts = String(b.posts || '').slice(0, 3000), prods = String(b.products || '').slice(0, 2600), brief = String(b.brief || '').slice(0, 300);
       const raw = await llm(IDEAS_SYS, `أرقام المتجر:\n${ctx}\n\nأداء المنشورات الحقيقية:\n${posts || 'غير متوفر (الحسابات ما مربوطاش)، بني غير على أرقام المتجر والمنتجات.'}\n\nمنتجات:\n${prods}\n\nطلب خاص: ${brief || 'لا'}`);
       const j = parseJson(raw);
       if (!j || !Array.isArray(j.ideas)) return res.status(200).json({ ok: false, error: 'الذكاء الاصطناعي رجع جواب غير مفهوم، عاود' });

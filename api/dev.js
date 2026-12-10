@@ -58,13 +58,14 @@ function windows(content, keywords, per = 28, cap = 9000) {
 }
 const parseJson = (t) => { try { const m = String(t).match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : null; } catch { return null; } };
 
-async function llm(system, user) {
+async function llm(system, user, opts = {}) {
+  const temp = Number.isFinite(opts.temperature) ? opts.temperature : 0.2;
   const key = process.env.GROQ_API_KEY, gkey = process.env.GEMINI_API_KEY;
   if (!key && !gkey) throw new Error('GROQ_API_KEY غير موجود ف Vercel');
   const errs = [], maxT = Number(process.env.LLM_MAX_TOKENS) || 2500;
   if (key) for (const model of GROQ_MODELS) {
     try {
-      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model, temperature: 0.2, max_tokens: maxT, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) });
+      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model, temperature: temp, max_tokens: maxT, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { errs.push(model + ': ' + ((d.error && d.error.message) || 'HTTP ' + r.status).slice(0, 90)); continue; }
       const t = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
@@ -74,7 +75,7 @@ async function llm(system, user) {
   // احتياط: Gemini (نفس المفتاح ديال ELVON AI إلا كان)
   if (gkey) for (const model of GEMINI_MODELS) {
     try {
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gkey }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 4096 } }) });
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gkey }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: temp, maxOutputTokens: 4096 } }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { errs.push(model + ': ' + ((d.error && d.error.message) || 'HTTP ' + r.status).slice(0, 90)); continue; }
       const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];

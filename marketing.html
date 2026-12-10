@@ -245,6 +245,7 @@
           <select id="ln-prod" class="inp sm:col-span-2"></select>
           <input id="ln-budget" type="number" min="10" value="40" class="inp" placeholder="الميزانية ف النهار (MAD)">
         </div>
+        <input id="ln-brief" class="inp" maxlength="200" placeholder="(اختياري) شنو بغيتي يركز عليه الإعلان؟ مثلا: للسائقين، هدية، الثمن...">
         <button onclick="lnPropose()" class="btn bg-[#DC0A14] w-full">✨ اقترح ليا حملة</button>
         <div id="ln-plan" class="space-y-2"></div>
       </div>
@@ -505,7 +506,7 @@
       </div>
       <div class="card p-4 space-y-3">
         <div class="flex items-start justify-between gap-3">
-          <div><p class="font-black">🏢 شركة ELVON AI</p><p class="text-[11px] text-zinc-400">20 شخص كيخدمو مع بعضياتهم ويتناقشو بوحدهم. المدير عثمان كيحل الاجتماع، كيختار المواضيع من المعطيات ديال المتجر، وكيصيفط ليك تقرير فيه القرارات اللي خاصها الموافقة ديالك.</p></div>
+          <div><p class="font-black">🏢 شركة ELVON AI</p><p class="text-[11px] text-zinc-400">21 شخص كيخدمو مع بعضياتهم ويتناقشو بوحدهم. المدير عثمان كيحل الاجتماع، كيختار المواضيع من المعطيات ديال المتجر، وكيصيفط ليك تقرير فيه القرارات اللي خاصها الموافقة ديالك.</p></div>
         </div>
         <div id="org" class="space-y-2"></div>
         <label class="flex items-center gap-2 text-xs font-bold text-zinc-300"><input id="auto-daily" type="checkbox" class="w-4 h-4 accent-[#DC0A14]" onchange="setAutoDaily(this.checked)"> 🟢 اجتماع يومي أوتوماتيكي (كيبدا بوحدو ملي كتحل هاد الصفحة، مرة ف النهار)</label>
@@ -948,7 +949,7 @@ window.stopCode = async (id) => { const cm = campaigns.find(x => x._id === id); 
 // ===== شركة ELVON AI =====
 const MANAGER = { name: 'عثمان', role: 'المدير العام', color: '#DC0A14' };
 const DEPTS = [
-  { k: 'marketing', label: '📣 التسويق', color: '#f59e0b', agents: [['سلمى', 'مديرة التسويق'], ['يوسف', 'إنستغرام وتيكتوك'], ['نادية', 'الإشهار الممول'], ['حمزة', 'العروض والأثمنة'], ['ليلى', 'تحليل الزبناء']] },
+  { k: 'marketing', label: '📣 التسويق', color: '#f59e0b', agents: [['سلمى', 'مديرة التسويق'], ['يوسف', 'إنستغرام وتيكتوك'], ['نادية', 'الإشهار الممول'], ['حمزة', 'العروض والأثمنة'], ['ليلى', 'تحليل الزبناء'], ['ريم', 'كاتبة الإعلانات']] },
   { k: 'security', label: '🛡️ حماية الموقع', color: '#38bdf8', agents: [['أمين', 'رئيس الأمن'], ['سارة', 'الطلبات المزورة'], ['كريم', 'الحسابات والعملات'], ['هدى', 'الخصوصية والقانون'], ['عمر', 'Firebase والنسخ']] },
   { k: 'dev', label: '🛠️ التطوير والخدمات', color: '#a78bfa', agents: [['مريم', 'تجربة المستخدم والمنتج'], ['رضا', 'السرعة وGoogle'], ['خديجة', 'ELVON AI'], ['أنس', 'خدمات جديدة']] },
   { k: 'aftersales', label: '🤝 ما بعد البيع', color: '#34d399', agents: [['فاطمة', 'خدمة الزبناء'], ['بلال', 'التوصيل والتتبع'], ['زينب', 'الإرجاع والضمان'], ['سفيان', 'التقييمات والشكايات'], ['هبة', 'الوفاء والعملات']] },
@@ -1713,23 +1714,36 @@ window.lnInit = async () => {
 window.lnPropose = async () => {
   const p = products.find(x => x.id === $('ln-prod').value); if (!p) return toast('اختار منتج');
   const budget = Math.min(lnState.max, Math.max(10, Number($('ln-budget').value) || 40));
-  $('ln-plan').innerHTML = '<p class="text-xs text-zinc-400">🤖 الـAI كيفكر...</p>';
-  const d = await lnCall({ action: 'propose', budget, product: { id: p.id, name: p.name, price: p.price, cost: (cfg.costs || {})[p.id] || 0, desc: p.desc || '' }, context: { currency: 'MAD', city: 'طنجة', cod: true } });
+  $('ln-plan').innerHTML = '<p class="text-xs text-zinc-400">✍️ ريم كتكتب 3 نسخ ونادية كتختار الجمهور، ومن بعد كنراجعو كل ميزة مع الوصف...</p>';
+  const d = await lnCall({ action: 'propose', budget, brief: ($('ln-brief') || {}).value || '', product: { id: p.id, name: p.name, price: p.price, oldPrice: p.oldPrice || 0, cost: (cfg.costs || {})[p.id] || 0, desc: p.desc || '' }, context: { currency: 'MAD', city: 'طنجة', cod: true } });
   if (!d.ok) { $('ln-plan').innerHTML = `<p class="text-xs text-red-300">${esc(d.error || 'خطأ')}</p>`; return; }
-  lnState.plan = d.plan; lnState.prod = p; lnRenderPlan(d.margin);
+  lnState.plan = d.plan; lnState.prod = p; lnState.vi = 0; lnState.margin = d.margin; lnRenderPlan(d.margin);
 };
 const lnRenderPlan = (margin) => {
   const pl = lnState.plan, p = lnState.prod;
   $('ln-plan').innerHTML = `<div class="rounded-xl bg-black p-3 space-y-2">
     <p class="text-sm font-black">📝 الإعلان</p>
-    <label class="text-[10px] text-zinc-400">العنوان</label><input id="ln-h" class="inp" maxlength="40" value="${esc(pl.headline)}">
-    <label class="text-[10px] text-zinc-400">النص</label><textarea id="ln-t" class="inp" rows="4" maxlength="300">${esc(pl.primaryText)}</textarea>
+    ${(pl.variants || []).length > 1 ? `<div class="flex gap-1 flex-wrap">${pl.variants.map((v, i) => `<button onclick="lnPick(${i})" class="btn ${i === (lnState.vi || 0) ? 'bg-[#DC0A14]' : 'bg-[#18181b] border border-[#242429]'} text-[11px] py-1 px-2">${i + 1}. ${({ problem: '😩 المشكل ← الحل', benefit: '✨ الفائدة', offer: '💸 العرض' })[v.angle] || 'نسخة'}${v.warnings.length ? ' ⚠️' : ' ✅'}</button>`).join('')}</div>` : ''}
+    <label class="text-[10px] text-zinc-400">العنوان</label><input id="ln-h" class="inp" maxlength="40" value="${esc(pl.headline)}" oninput="lnCheck()">
+    <label class="text-[10px] text-zinc-400">النص</label><textarea id="ln-t" class="inp" rows="7" maxlength="300" oninput="lnCheck()">${esc(pl.primaryText)}</textarea>
+    <p id="ln-warn" class="text-[11px]"></p>
     <p class="text-[11px] text-zinc-300">👥 الجمهور: المغرب • ${pl.audience.ageMin}–${pl.audience.ageMax} سنة • ${pl.audience.gender === 'all' ? 'رجال ونساء' : pl.audience.gender === 'women' ? 'نساء' : 'رجال'}</p>
     <p class="text-[11px] text-zinc-300">💰 الميزانية: <b>${pl.dailyBudgetMAD} MAD/نهار</b> (حوالي ${pl.dailyBudgetMAD * 30} MAD ف الشهر إلا بقات خدامة)</p>
     ${margin !== null ? `<p class="text-[11px] text-zinc-400">هامش الربح ديال المنتج: ${margin}%</p>` : '<p class="text-[11px] text-amber-300">⚠️ ما حطيتيش ثمن الشرا ديال هاد المنتج (تبويب ⚙️)، ما نقدرش نحسب الربح.</p>'}
     <p class="text-[11px] text-zinc-400">🧠 ${esc(pl.reasoning)}</p><p class="text-[11px] text-zinc-500">📊 ${esc(pl.expectations)}</p>
     <p class="text-[10px] text-zinc-500">الصورة: أول صورة ديال المنتج. الرابط: المتجر ديالك مع تتبع الزيارات.</p>
     <button id="ln-go" onclick="lnCreate()" class="btn bg-emerald-600 w-full">✅ وافق، صاوب الحملة (متوقفة)</button></div>`;
+  lnCheck();
+};
+window.lnPick = (i) => { const v = (lnState.plan.variants || [])[i]; if (!v) return; lnState.vi = i; lnState.plan.headline = v.headline; lnState.plan.primaryText = v.primaryText; lnRenderPlan(lnState.margin); };
+// تدقيق محلي سريع: كلمات تقنية ماشي ف الوصف (السيرفر كيعاود يتحقق قبل ما يصاوب)
+const LN_TECH = ['bluetooth', 'بلوتوث', 'led', 'ليد', 'فلاش', 'لاسلكي', 'wireless', 'ضد الما', 'waterproof', 'magsafe', 'ضمان', 'ريموت', 'تحكم عن بعد', 'شحن سريع', '4k'];
+window.lnCheck = () => {
+  const el = $('ln-warn'); if (!el || !lnState.prod) return;
+  const t = (($('ln-h') || {}).value + ' ' + ($('ln-t') || {}).value).toLowerCase(), f = (lnState.prod.name + ' ' + (lnState.prod.desc || '')).toLowerCase();
+  const nums = new Set([...(f.match(/\d+/g) || []), String(lnState.prod.price), String(lnState.prod.oldPrice || ''), '24', '48', '300', '7']);
+  const bad = [...new Set([...LN_TECH.filter(w => t.includes(w) && !f.includes(w)), ...(t.match(/\d+/g) || []).filter(n => !nums.has(n))])];
+  el.innerHTML = bad.length ? `<span class="text-amber-300">⚠️ هاد الحوايج ماشي ف الوصف ديال المنتج، تأكد منهم ولا حيدهم: <b>${esc(bad.join('، '))}</b></span>` : '<span class="text-emerald-400">✅ النص متطابق مع الوصف ديال المنتج</span>';
 };
 const lnImage = async (p) => {
   let src = ((await admin.loadGallery(p)) || [])[0] || (p.images || [])[0]; if (!src) throw new Error('المنتج ما عندوش تصويرة');
@@ -1742,7 +1756,9 @@ window.lnCreate = async () => {
   if (!confirm(`تصاوب الحملة ف Meta بحالة "متوقفة" (ما غاديش تصرف حتى تفعلها)؟\n${p.name} • ${pl.dailyBudgetMAD} MAD/نهار`)) return;
   const btn = $('ln-go'); btn.disabled = true; btn.textContent = '⏳ كنصاوب ف Meta...';
   let image; try { image = await lnImage(p); } catch (e) { btn.disabled = false; btn.textContent = '✅ وافق، صاوب الحملة (متوقفة)'; return toast('التصويرة: ' + (e.message || 'خطأ')); }
-  const d = await lnCall({ action: 'create', plan: pl, product: { id: p.id, name: p.name }, image });
+  const prodInfo = { id: p.id, name: p.name, price: p.price, oldPrice: p.oldPrice || 0, desc: p.desc || '' };
+  let d = await lnCall({ action: 'create', plan: pl, product: prodInfo, image });
+  if (d.needAck && confirm(`⚠️ ${d.error}\n\nواش متأكد بلي هاد المميزات كاينين ف المنتج بصح؟ (إلا لا، ورك "إلغاء" وصلح النص)`)) d = await lnCall({ action: 'create', plan: pl, product: prodInfo, image, ack: true });
   btn.disabled = false; btn.textContent = '✅ وافق، صاوب الحملة (متوقفة)';
   if (d.configured === false) { $('ln-plan').insertAdjacentHTML('beforeend', `<p class="text-xs text-amber-300">⚠️ ناقص ف Vercel: ${esc((d.missing || []).join('، '))}. زيدهم وRedeploy.</p>`); return; }
   if (!d.ok) { $('ln-plan').insertAdjacentHTML('beforeend', `<p class="text-xs text-red-300">❌ ${esc(d.error || 'فشل')} ${esc(d.hint || '')}</p>`); return; }
@@ -1862,7 +1878,7 @@ const postsText = () => socialData && socialData.ig ? socialData.ig.posts.slice(
 window.genIdeas = async () => {
   const b = $('so-btn'); b.disabled = true; b.textContent = '✨ كيفكر... (حتى 40 ثانية)';
   const sold = {}; allOrders.filter(o => o.status === 'تم التسليم').forEach(o => (o.items || []).forEach(i => { sold[i.name] = (sold[i.name] || 0) + (Number(i.qty) || 1); }));
-  const prods = products.filter(p => p.stock === undefined || Number(p.stock) > 0).sort((a, b) => (sold[b.name] || 0) - (sold[a.name] || 0)).slice(0, 12).map(p => `${p.name} — ${p.price} MAD — مبيعات ${sold[p.name] || 0}${p.oldPrice ? ' (ثمن قديم ' + p.oldPrice + ')' : ''}`).join('\n');
+  const prods = products.filter(p => p.stock === undefined || Number(p.stock) > 0).sort((a, b) => (sold[b.name] || 0) - (sold[a.name] || 0)).slice(0, 10).map(p => `${p.name} — ${p.price} MAD — مبيعات ${sold[p.name] || 0}${p.oldPrice ? ' (ثمن قديم ' + p.oldPrice + ')' : ''}${p.desc ? ' — الوصف: ' + String(p.desc).replace(/\s+/g, ' ').slice(0, 140) : ' — (بلا وصف: ما تذكرش مميزات)'}`).join('\n');
   const d = await socCall({ action: 'ideas', context: storeContext() + '\n' + trafficText() + '\n' + adsText(), posts: postsText(), products: prods, brief: $('so-brief').value });
   b.disabled = false; b.textContent = '✨ ولد الأفكار والستوريات';
   if (!d.ok) { $('so-out').innerHTML = `<p class="text-xs text-red-300">${esc(d.error || 'وقع مشكل')}</p>`; return; }

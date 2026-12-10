@@ -4,6 +4,7 @@
 // GROQ_API_KEY، اختياري: META_MAX_DAILY_MAD (الافتراضي 50)، SITE_URL.
 // ملاحظة: التوكن ديال القراءة (META_ADS_TOKEN) كيبقى منفصل وما كيكتبش.
 const dev = require('./dev.js');
+const copy = require('./_copy.js');
 const META_V = 'v21.0';
 const ORIGINS = ['https://elvonstore-lang.github.io', 'https://elvon-store.vercel.app'];
 const SITE = () => (process.env.SITE_URL || 'https://elvonstore-lang.github.io/ELVON-STORE/').replace(/\/?$/, '/');
@@ -12,6 +13,7 @@ const MAX_BUDGET = () => Math.min(500, Math.max(10, Number(process.env.META_MAX_
 const MIN_BUDGET = 10;
 const CTA = ['SHOP_NOW', 'LEARN_MORE', 'ORDER_NOW'];
 const clamp = (n, a, b) => Math.min(b, Math.max(a, Number.isFinite(+n) ? +n : a));
+const strML = (x, n) => String(x == null ? '' : x).replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, n);
 const str = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 
 // نتيجة LLM ديما كنعقموها: ما كنثقو ف حتى رقم جا منها
@@ -23,7 +25,7 @@ function sanitizePlan(raw, product, budget) {
   return {
     campaignName: str(p.campaignName || ('ELVON - ' + product.name), 80),
     headline: str(p.headline || product.name, 40),
-    primaryText: str(p.primaryText, 300),
+    primaryText: strML(p.primaryText, 300),
     cta: CTA.includes(p.cta) ? p.cta : 'SHOP_NOW',
     audience: { ageMin: amin, ageMax: amax, gender: ['all', 'women', 'men'].includes(aud.gender) ? aud.gender : 'all', notes: str(aud.notes, 200) },
     dailyBudgetMAD: Math.round(clamp(budget, MIN_BUDGET, MAX_BUDGET())),
@@ -34,18 +36,24 @@ function sanitizePlan(raw, product, budget) {
 
 async function propose(body) {
   const pr = body && body.product || {};
-  const product = { id: str(pr.id, 80), name: str(pr.name, 120), price: Number(pr.price) || 0, cost: Number(pr.cost) || 0, desc: str(pr.desc, 500) };
+  const product = { id: str(pr.id, 80), name: str(pr.name, 120), price: Number(pr.price) || 0, cost: Number(pr.cost) || 0, desc: str(pr.desc, 1500) };
   if (!product.id || !product.name || !(product.price > 0)) return { status: 400, data: { ok: false, error: 'المنتج ناقص' } };
   const budget = clamp(body.budget, MIN_BUDGET, MAX_BUDGET());
   const ctx = body.context && typeof body.context === 'object' ? JSON.stringify(body.context).slice(0, 900) : '';
   const margin = product.cost ? Math.round((product.price - product.cost) / product.price * 100) : null;
-  const sys = 'نتا خبير إعلانات Facebook/Instagram للمتاجر الصغيرة ف المغرب. جاوب غير بـ JSON صحيح: {"campaignName":"","headline":"(حتى 40 حرف)","primaryText":"(بالدارجة المغربية، حتى 280 حرف، فيها فائدة وعرض والدفع عند الاستلام والتوصيل)","cta":"SHOP_NOW","audience":{"ageMin":18,"ageMax":45,"gender":"all","notes":""},"reasoning":"(علاش هاد الجمهور والزاوية)","expectations":"(توقعات واقعية ومتواضعة، بلا وعود)"}. ممنوع الوعود الكاذبة والادعاءات الطبية ولا الأسعار غير الحقيقية. استعمل غير المعطيات المعطاة.';
+  const sys = 'نتا "نادية"، خبيرة إعلانات Meta ف فريق ELVON للمتاجر الصغيرة ف المغرب. ما كتكتبش النص (ريم كتكتبو)، نتي كتختاري الجمهور والزاوية. جاوب غير بـ JSON صحيح: {"campaignName":"","audience":{"ageMin":18,"ageMax":45,"gender":"all","notes":"شكون بالضبط وعلاش"},"reasoning":"(علاش هاد الجمهور، مبني على نوع المنتج والثمن)","expectations":"(توقعات واقعية ومتواضعة بصيغة تقدير، بلا نسب مخترعة)"}. ما تخترعيش أرقام ولا مميزات.';
   const usr = `المنتج: ${product.name}\nالثمن: ${product.price} MAD${margin !== null ? `\nهامش الربح: ${margin}%` : ''}\nالوصف: ${product.desc}\nالميزانية ف النهار: ${budget} MAD\nمعطيات المتجر: ${ctx}`;
-  let plan;
-  try { plan = dev.parseJson(await dev.llm(sys, usr)); } catch (e) { return { status: 200, data: { ok: false, error: String(e.message || e).slice(0, 160) } }; }
-  if (!plan) return { status: 200, data: { ok: false, error: 'الـAI جاوب بصيغة غير صالحة، عاود' } };
-  const clean = sanitizePlan(plan, product, budget);
-  if (!clean.primaryText) return { status: 200, data: { ok: false, error: 'الـAI ما كتبش النص، عاود' } };
+  let plan, variants;
+  try {
+    [plan, variants] = await Promise.all([
+      dev.llm(sys, usr).then(dev.parseJson),
+      copy.write(dev.llm, dev.parseJson, { name: product.name, price: product.price, oldPrice: Number(pr.oldPrice) || 0, desc: product.desc }, { brief: str(body.brief, 200) }),
+    ]);
+  } catch (e) { return { status: 200, data: { ok: false, error: String(e.message || e).slice(0, 160) } }; }
+  if (!variants.length) return { status: 200, data: { ok: false, error: 'الـAI ما كتبش النص، عاود' } };
+  const best = variants[0];
+  const clean = sanitizePlan({ ...(plan || {}), headline: best.headline, primaryText: best.primaryText }, product, budget);
+  clean.variants = variants.map(v => ({ angle: str(v.angle, 12), headline: str(v.headline, 40), primaryText: strML(v.primaryText, 300), warnings: v.warnings.slice(0, 8).map(w => str(w, 30)) }));
   return { status: 200, data: { ok: true, plan: clean, margin } };
 }
 
@@ -74,6 +82,8 @@ async function create(body) {
   if (!/^[A-Za-z0-9_-]{2,80}$/.test(pid)) return { status: 400, data: { ok: false, error: 'المنتج غير صالح' } };
   const plan = sanitizePlan(body.plan, { name: str(pr.name, 120) }, body.plan && body.plan.dailyBudgetMAD);
   if (!plan.primaryText) return { status: 400, data: { ok: false, error: 'النص ناقص' } };
+  const warn = copy.factCheck(plan.headline + '\n' + plan.primaryText, `${str(pr.name, 120)}\n${str(pr.desc, 1500)}`, [String(Number(pr.price) || ''), String(Number(pr.oldPrice) || ''), ...copy.STORE_NUMS].filter(Boolean));
+  if (warn.length && body.ack !== true) return { status: 200, data: { ok: false, needAck: true, warnings: warn.slice(0, 10), error: 'النص فيه حوايج ماشي ف الوصف ديال المنتج: ' + warn.slice(0, 10).join('، ') } };
   const img = String(body.image || '');
   const m = img.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
   if (!m || m[2].length > 2.5e6) return { status: 400, data: { ok: false, error: 'التصويرة غير صالحة ولا كبيرة بزاف' } };
