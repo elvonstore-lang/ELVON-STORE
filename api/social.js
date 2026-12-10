@@ -4,7 +4,7 @@
 const { llm, verifyAdmin, parseJson } = require('./dev.js');
 const copy = require('./_copy.js');
 const ORIGINS = ['https://elvonstore-lang.github.io', 'https://elvon-store.vercel.app'];
-const V = 'v21.0';
+const V = 'v23.0';
 const num = (x) => { const n = Number(x); return Number.isFinite(n) ? n : 0; };
 const tok = () => process.env.META_SOCIAL_TOKEN || process.env.META_ADS_TOKEN || '';
 

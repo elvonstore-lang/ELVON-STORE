@@ -1708,7 +1708,13 @@ window.lnInit = async () => {
   const sel = $('ln-prod'); if (!sel) return;
   const keep = sel.value; sel.innerHTML = products.filter(p => (p.stock == null || p.stock > 0)).map(p => `<option value="${esc(p.id)}">${esc(p.name)} — ${esc(p.price)} MAD</option>`).join(''); if (keep) sel.value = keep;
   const d = await lnCall({ action: 'status' });
-  if (d.ok) { lnState.max = d.maxDailyMAD; $('ln-budget').max = d.maxDailyMAD; $('ln-status').innerHTML = d.ready ? `<span class="text-emerald-400">✅ الربط جاهز • الحد الأقصى ${d.maxDailyMAD} MAD/نهار</span>` : `<span class="text-amber-300">⚠️ ناقص ف Vercel: ${esc(d.missing.join('، '))} (تقدر تقترح الحملة، ولكن ما غاديش تصاوبها حتى تكمل)</span>`; }
+  if (d.ok) {
+    lnState.max = d.maxDailyMAD; $('ln-budget').max = d.maxDailyMAD; lnState.account = d.account || '';
+    const accs = d.accounts || [];
+    const accSel = accs.length ? `<div class="mt-1 flex items-center gap-2"><span class="text-zinc-400">الحساب الإعلاني:</span><select id="ln-acc" class="inp py-1 text-[11px]" onchange="lnState.account=this.value">${accs.map(a => `<option value="${esc(a.id)}" ${a.id === d.account ? 'selected' : ''}>${a.active ? '✅' : '⛔'} ${esc(a.name || a.id)} (${esc(a.id)}) • ${esc(a.statusText)} • ${esc(a.currency)}</option>`).join('')}</select></div>` : '';
+    const accWarn = d.accountError ? `<p class="text-red-300">❌ ${esc(d.accountError)}</p>` : (accs.length && !accs.some(a => a.active) ? '<p class="text-amber-300">⚠️ حتى حساب ما نشيط عند الـ System User. زيد ليه الحساب الخدام ف Business Settings ← System Users ← Assign assets.</p>' : (d.envAccount && accs.length && !accs.some(a => a.id === d.envAccount) ? `<p class="text-amber-300">ℹ️ الحساب ${esc(d.envAccount)} اللي ف Vercel ما واصلش ليه الـ System User، غادي نخدمو بالحساب المختار هنا.</p>` : ''));
+    $('ln-status').innerHTML = (d.ready ? `<span class="text-emerald-400">✅ الربط جاهز • الحد الأقصى ${d.maxDailyMAD} MAD/نهار</span>` : `<span class="text-amber-300">⚠️ ناقص ف Vercel: ${esc(d.missing.join('، ') || 'حساب إعلاني')} (تقدر تقترح الحملة، ولكن ما غاديش تصاوبها حتى تكمل)</span>`) + accSel + accWarn;
+  }
   else $('ln-status').innerHTML = `<span class="text-red-300">${esc(d.error || 'خطأ')}</span>`;
 };
 window.lnPropose = async () => {
@@ -1757,14 +1763,15 @@ window.lnCreate = async () => {
   const btn = $('ln-go'); btn.disabled = true; btn.textContent = '⏳ كنصاوب ف Meta...';
   let image; try { image = await lnImage(p); } catch (e) { btn.disabled = false; btn.textContent = '✅ وافق، صاوب الحملة (متوقفة)'; return toast('التصويرة: ' + (e.message || 'خطأ')); }
   const prodInfo = { id: p.id, name: p.name, price: p.price, oldPrice: p.oldPrice || 0, desc: p.desc || '' };
-  let d = await lnCall({ action: 'create', plan: pl, product: prodInfo, image });
-  if (d.needAck && confirm(`⚠️ ${d.error}\n\nواش متأكد بلي هاد المميزات كاينين ف المنتج بصح؟ (إلا لا، ورك "إلغاء" وصلح النص)`)) d = await lnCall({ action: 'create', plan: pl, product: prodInfo, image, ack: true });
+  const account = lnState.account || '';
+  let d = await lnCall({ action: 'create', plan: pl, product: prodInfo, image, account });
+  if (d.needAck && confirm(`⚠️ ${d.error}\n\nواش متأكد بلي هاد المميزات كاينين ف المنتج بصح؟ (إلا لا، ورك "إلغاء" وصلح النص)`)) d = await lnCall({ action: 'create', plan: pl, product: prodInfo, image, account, ack: true });
   btn.disabled = false; btn.textContent = '✅ وافق، صاوب الحملة (متوقفة)';
   if (d.configured === false) { $('ln-plan').insertAdjacentHTML('beforeend', `<p class="text-xs text-amber-300">⚠️ ناقص ف Vercel: ${esc((d.missing || []).join('، '))}. زيدهم وRedeploy.</p>`); return; }
   if (!d.ok) { $('ln-plan').insertAdjacentHTML('beforeend', `<p class="text-xs text-red-300">❌ ${esc(d.error || 'فشل')} ${esc(d.hint || '')}</p>`); return; }
   audit('حملة Meta (متوقفة)', `${p.name} • ${pl.dailyBudgetMAD} MAD • ${d.ids.campaign}`);
   $('ln-plan').innerHTML = `<div class="rounded-xl bg-black p-3 space-y-2"><p class="text-sm font-black text-emerald-400">✅ تصاوبات الحملة (متوقفة، ما صرفات والو)</p>
-    <p class="text-[11px] text-zinc-400">راجعها ف <a class="underline text-sky-300" target="_blank" rel="noopener" href="${esc(d.manager)}">Ads Manager</a> (Meta كتراجع الإعلان قبل ما يبدا).</p>
+    <p class="text-[11px] text-zinc-400">راجعها ف <a class="underline text-sky-300" target="_blank" rel="noopener" href="${esc(d.manager)}">Ads Manager</a> (Meta كتراجع الإعلان قبل ما يبدا).${d.account ? ' • الحساب: ' + esc(d.account) : ''}</p>
     <div class="flex gap-2"><button onclick="lnSet('${esc(d.ids.campaign)}','ACTIVE')" class="btn bg-[#DC0A14] flex-1">▶️ فعّل (غادي يبدا يصرف)</button><button onclick="lnSet('${esc(d.ids.campaign)}','PAUSED')" class="btn bg-black border border-[#242429] flex-1">⏸️ وقف</button></div></div>`;
 };
 window.lnSet = async (id, st) => {

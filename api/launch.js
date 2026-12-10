@@ -5,7 +5,7 @@
 // ملاحظة: التوكن ديال القراءة (META_ADS_TOKEN) كيبقى منفصل وما كيكتبش.
 const dev = require('./dev.js');
 const copy = require('./_copy.js');
-const META_V = 'v21.0';
+const META_V = 'v23.0';
 const ORIGINS = ['https://elvonstore-lang.github.io', 'https://elvon-store.vercel.app'];
 const SITE = () => (process.env.SITE_URL || 'https://elvonstore-lang.github.io/ELVON-STORE/').replace(/\/?$/, '/');
 const RATE = (cur) => cur === 'MAD' ? 1 : cur === 'USD' ? (Number(process.env.META_MAD_PER_USD) || 10) : (cur === 'EUR' ? (Number(process.env.META_MAD_PER_EUR) || 10.8) : 0);
@@ -23,7 +23,7 @@ function sanitizePlan(raw, product, budget) {
   let amin = Math.round(clamp(aud.ageMin, 18, 65)), amax = Math.round(clamp(aud.ageMax, 18, 65));
   if (amax < amin) [amin, amax] = [amax, amin];
   return {
-    campaignName: str(p.campaignName || ('ELVON - ' + product.name), 80),
+    campaignName: (n => /^ELVON/.test(n) ? n : str('ELVON • ' + n, 80))(str(p.campaignName || product.name, 72)),
     headline: str(p.headline || product.name, 40),
     primaryText: strML(p.primaryText, 300),
     cta: CTA.includes(p.cta) ? p.cta : 'SHOP_NOW',
@@ -58,9 +58,20 @@ async function propose(body) {
 }
 
 function targeting(a) {
-  const t = { geo_locations: { countries: ['MA'] }, age_min: a.ageMin, age_max: a.ageMax, publisher_platforms: ['facebook', 'instagram'] };
+  const t = { geo_locations: { countries: ['MA'] }, age_min: a.ageMin, age_max: a.ageMax, publisher_platforms: ['facebook', 'instagram'], targeting_automation: { advantage_audience: 0 } };
   if (a.gender === 'women') t.genders = [2]; else if (a.gender === 'men') t.genders = [1];
   return t;
+}
+
+// أخطاء Meta المعروفة بالدارجة (باش تعرف شنو تدير)
+function explain(er) {
+  const c = er.code, sub = er.error_subcode, raw = String(er.error_user_msg || er.message || '').slice(0, 160);
+  if (c === 190) return 'التوكن ديال META_ADS_WRITE_TOKEN سالا ولا تبدل: صاوب توكن جديد للـ System User وبدلو ف Vercel. (' + raw + ')';
+  if (c === 200 || c === 10 || c === 294) return 'الـ System User ما عندوش الصلاحية على هاد الحساب الإعلاني ولا الصفحة: Business Settings ← System Users ← Assign assets ← الحساب الإعلاني (Manage campaigns) والصفحة (Create ads). (' + raw + ')';
+  if (c === 100 && /page/i.test(raw)) return 'مشكل ف الصفحة (META_PAGE_ID): تأكد من الرقم وبلي الـ System User عندو الصفحة. (' + raw + ')';
+  if (sub === 1359188 || /payment/i.test(raw)) return 'ما كاينش طريقة دفع صالحة ف هاد الحساب الإعلاني. (' + raw + ')';
+  if (c === 17 || c === 4 || c === 80004) return 'Meta كتقول بزاف ديال الطلبات، تسنى شوية وعاود. (' + raw + ')';
+  return raw ? `${raw}${c ? ` [${c}${sub ? '/' + sub : ''}]` : ''}` : '';
 }
 
 async function meta(token, path, form) {
@@ -68,12 +79,30 @@ async function meta(token, path, form) {
   let url = `https://graph.facebook.com/${META_V}/${path}`;
   if (form) { opt.method = 'POST'; opt.body = new URLSearchParams(Object.entries(form).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])); }
   const r = await fetch(url, opt); const d = await r.json().catch(() => ({}));
-  if (!r.ok || d.error) { const e = new Error(String((d.error && (d.error.error_user_msg || d.error.message)) || ('HTTP ' + r.status))); e.code = d.error && d.error.code; throw e; }
+  if (!r.ok || d.error) { const er = d.error || {}; const e = new Error(explain(er) || String(er.error_user_msg || er.message || ('HTTP ' + r.status))); e.code = er.code; e.sub = er.error_subcode; throw e; }
   return d;
 }
 
 const cfg = () => ({ token: process.env.META_ADS_WRITE_TOKEN || '', acc: String(process.env.META_AD_ACCOUNT_ID || '').replace(/^act_/, ''), page: String(process.env.META_PAGE_ID || '') });
-const missing = (c) => [!c.token && 'META_ADS_WRITE_TOKEN', !/^\d+$/.test(c.acc) && 'META_AD_ACCOUNT_ID', !/^\d+$/.test(c.page) && 'META_PAGE_ID'].filter(Boolean);
+// الحسابات الإعلانية اللي كيوصل ليهم التوكن (باش نختارو الخدام بلا ما نبدلو Vercel)
+const ST = { 1: 'نشيط', 2: 'موقوف', 3: 'فيه فلوس خاصها تتخلص', 7: 'تحت المراجعة', 8: 'كيتسنى التخليص', 9: 'فترة سماح', 100: 'كيتسد', 101: 'مسدود' };
+async function accounts(token) {
+  const d = await meta(token, 'me/adaccounts?fields=account_id,name,account_status,currency&limit=50');
+  return (d.data || []).map(a => ({ id: String(a.account_id), name: str(a.name, 60), status: a.account_status, statusText: ST[a.account_status] || String(a.account_status), currency: a.currency, active: a.account_status === 1 }));
+}
+// كيرجع الحساب اللي غادي نخدمو بيه: اللي اختار المدير (خاصو يكون ف اللائحة)، ولا ديال Vercel، ولا أول حساب نشيط
+async function pickAccount(c, wanted) {
+  let list = [];
+  try { list = await accounts(c.token); } catch (e) { if (!/^\d+$/.test(c.acc)) throw e; }
+  const w = String(wanted || '').replace(/^act_/, '');
+  if (w) { if (!list.some(a => a.id === w)) throw new Error('هاد الحساب الإعلاني ما واصلش ليه الـ System User'); return w; }
+  const envA = list.find(a => a.id === c.acc);
+  if (c.acc && (!list.length || (envA && envA.active))) return c.acc;
+  const act = list.find(a => a.active);
+  if (act) return act.id;
+  return c.acc || (list[0] && list[0].id) || '';
+}
+const missing = (c) => [!c.token && 'META_ADS_WRITE_TOKEN', !/^\d+$/.test(c.page) && 'META_PAGE_ID'].filter(Boolean);
 
 async function create(body) {
   const c = cfg(), miss = missing(c);
@@ -89,18 +118,17 @@ async function create(body) {
   if (!m || m[2].length > 2.5e6) return { status: 400, data: { ok: false, error: 'التصويرة غير صالحة ولا كبيرة بزاف' } };
   const done = {}; // باش إلا وقع خطأ ف نص الطريق نعرفو شنو تصاوب (ديما PAUSED)
   try {
+    c.acc = await pickAccount(c, body.account);
+    if (!c.acc) return { status: 200, data: { ok: false, error: 'ما لقيت حتى حساب إعلاني واصل ليه الـ System User. زيد الحساب ليه ف Business Settings.' } };
     const acct = await meta(c.token, `act_${c.acc}?fields=currency,account_status,disable_reason`);
     const rate = RATE(acct.currency);
     if (!rate) return { status: 200, data: { ok: false, error: `عملة الحساب ${acct.currency} ما مدعومةش (MAD/USD/EUR). ما صاوبتش والو.` } };
-    if (acct.account_status !== 1) {
-      const ST = { 2: 'موقوف (DISABLED)', 3: 'فيه فلوس خاصها تتخلص (UNSETTLED)', 7: 'تحت المراجعة ديال Meta', 8: 'كيتسنى التخليص', 9: 'ف فترة سماح', 100: 'كيتسد', 101: 'مسدود' };
-      return { status: 200, data: { ok: false, error: `الحساب الإعلاني act_${c.acc} (اللي محطوط ف META_AD_ACCOUNT_ID) حالتو: ${ST[acct.account_status] || acct.account_status}. إلا كان الحساب الخدام عندك رقم آخر، بدّل META_AD_ACCOUNT_ID ف Vercel.` } };
-    }
+    if (acct.account_status !== 1) return { status: 200, data: { ok: false, error: `الحساب الإعلاني ${c.acc} حالتو: ${ST[acct.account_status] || acct.account_status}. اختار حساب نشيط من اللائحة ولا صلحو ف Meta.` } };
     const link = `${SITE()}?utm_source=meta&utm_medium=paid&utm_campaign=elvon_ai#p=${pid}`;
     const tag = new Date().toISOString().slice(0, 10);
-    const camp = await meta(c.token, `act_${c.acc}/campaigns`, { name: `${plan.campaignName} • ${tag}`, objective: 'OUTCOME_TRAFFIC', status: 'PAUSED', special_ad_categories: [] });
+    const camp = await meta(c.token, `act_${c.acc}/campaigns`, { name: `${plan.campaignName} • ${tag}`, objective: 'OUTCOME_TRAFFIC', status: 'PAUSED', special_ad_categories: [], is_adset_budget_sharing_enabled: false });
     done.campaign = camp.id;
-    const adset = await meta(c.token, `act_${c.acc}/adsets`, { name: `${plan.campaignName} • جمهور`, campaign_id: camp.id, daily_budget: String(Math.max(100, Math.round(plan.dailyBudgetMAD / rate * 100))), billing_event: 'IMPRESSIONS', optimization_goal: 'LANDING_PAGE_VIEWS', bid_strategy: 'LOWEST_COST_WITHOUT_CAP', targeting: targeting(plan.audience), status: 'PAUSED' });
+    const adset = await meta(c.token, `act_${c.acc}/adsets`, { name: `${plan.campaignName} • جمهور`, campaign_id: camp.id, daily_budget: String(Math.max(100, Math.round(plan.dailyBudgetMAD / rate * 100))), billing_event: 'IMPRESSIONS', optimization_goal: 'LANDING_PAGE_VIEWS', destination_type: 'WEBSITE', bid_strategy: 'LOWEST_COST_WITHOUT_CAP', targeting: targeting(plan.audience), status: 'PAUSED' });
     done.adset = adset.id;
     const up = await meta(c.token, `act_${c.acc}/adimages`, { bytes: m[2] });
     const hash = up.images && Object.values(up.images)[0] && Object.values(up.images)[0].hash;
@@ -109,9 +137,12 @@ async function create(body) {
     done.creative = cr.id;
     const ad = await meta(c.token, `act_${c.acc}/ads`, { name: plan.campaignName, adset_id: adset.id, creative: { creative_id: cr.id }, status: 'PAUSED' });
     done.ad = ad.id;
-    return { status: 200, data: { ok: true, ids: done, plan, paused: true, manager: `https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=${c.acc}` } };
+    return { status: 200, data: { ok: true, ids: done, account: c.acc, plan, paused: true, manager: `https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=${c.acc}` } };
   } catch (e) {
-    return { status: 200, data: { ok: false, error: String(e.message || e).slice(0, 220), partial: done, hint: Object.keys(done).length ? 'تصاوب جزء ديال الحملة (متوقف). شوفو ف Ads Manager وحيدو إلا بغيتي.' : '' } };
+    // إلا وقف ف نص الطريق: كنمسحو الحملة الناقصة (كتمسح معاها المجموعة والإعلان) باش ما يبقاوش نسخ خاويين
+    let cleaned = false;
+    if (done.campaign) { try { await meta(c.token, done.campaign, { status: 'DELETED' }); cleaned = true; } catch { } }
+    return { status: 200, data: { ok: false, error: String(e.message || e).slice(0, 260), partial: cleaned ? {} : done, hint: done.campaign ? (cleaned ? 'مسحت الحملة الناقصة، صلح المشكل وعاود.' : 'تصاوب جزء ديال الحملة (متوقف). شوفو ف Ads Manager وحيدو.') : '' } };
   }
 }
 
@@ -124,7 +155,10 @@ async function setStatus(body) {
   if (want === 'ACTIVE' && body.confirm !== true) return { status: 400, data: { ok: false, error: 'التفعيل خاصو تأكيد صريح' } };
   try {
     const camp = await meta(c.token, `${id}?fields=name,account_id`);
-    if (String(camp.account_id) !== c.acc || !/^ELVON/.test(camp.name || '')) return { status: 403, data: { ok: false, error: 'هاد الحملة ماشي من صنع ELVON AI' } };
+    const list = await accounts(c.token).catch(() => []);
+    if (list.length ? !list.some(a => a.id === String(camp.account_id)) : String(camp.account_id) !== c.acc) return { status: 403, data: { ok: false, error: 'هاد الحملة ماشي ف حساب ديالك' } };
+    c.acc = String(camp.account_id);
+    if (!/^ELVON/.test(camp.name || '')) return { status: 403, data: { ok: false, error: 'هاد الحملة ماشي من صنع ELVON AI' } };
     if (want === 'ACTIVE') {
       const acct = await meta(c.token, `act_${c.acc}?fields=currency`);
       const rate = RATE(acct.currency);
@@ -148,7 +182,11 @@ module.exports = async (req, res) => {
   let body = req.body; if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } } body = body || {};
   const c = cfg();
   let out;
-  if (body.action === 'status') out = { status: 200, data: { ok: true, ready: !missing(c).length, missing: missing(c), maxDailyMAD: MAX_BUDGET(), minDailyMAD: MIN_BUDGET } };
+  if (body.action === 'status') {
+    let list = [], accErr = '', chosen = '';
+    if (c.token) { try { list = await accounts(c.token); chosen = await pickAccount(c, ''); } catch (e) { accErr = String(e.message || e).slice(0, 220); } }
+    out = { status: 200, data: { ok: true, ready: !missing(c).length && !!(chosen || c.acc), missing: missing(c), accounts: list, account: chosen || c.acc, envAccount: c.acc, accountError: accErr, maxDailyMAD: MAX_BUDGET(), minDailyMAD: MIN_BUDGET } };
+  }
   else if (body.action === 'propose') out = await propose(body);
   else if (body.action === 'create') out = await create(body);
   else if (body.action === 'setStatus') out = await setStatus(body);

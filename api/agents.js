@@ -189,7 +189,7 @@ function analyze(ctx) {
 // ===== Meta Ads (قراءة فقط): أرقام الإعلانات الحقيقية من Graph API =====
 // المتغيرات (ف Vercel فقط): META_ADS_TOKEN, META_AD_ACCOUNT_ID — بلا توكن الوكيل كيتجاوز هاد الخطوة بلا ما يكسر شي.
 // هاد الجزء ما كيكتب والو ف حساب الإعلانات (GET فقط) وما كيصرف حتى درهم.
-const META_V = 'v21.0';
+const META_V = 'v23.0';
 const num = (x) => { const n = Number(x); return Number.isFinite(n) ? n : 0; };
 async function fetchMetaInsights(env = process.env) {
   const token = env.META_ADS_TOKEN || '', acc = String(env.META_AD_ACCOUNT_ID || '').replace(/^act_/, '');
