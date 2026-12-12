@@ -296,7 +296,6 @@
       <div class="card p-3 space-y-2">
         <div class="flex flex-wrap gap-2 items-center">
           <input id="o-search" class="inp flex-1 min-w-[160px]" placeholder="قلب: سمية، رقم، مدينة..." oninput="renderOrders()">
-          <select id="o-chan" class="inp w-auto" onchange="renderOrders()"><option value="">الموقع + واتساب</option><option value="site">الموقع</option><option value="wa">واتساب</option></select>
         </div>
         <div class="flex flex-wrap gap-2 items-center">
           <select id="o-day" class="inp w-auto" onchange="document.getElementById('o-date').value='';window.oLimit=40;renderOrders()"><option value="">كاع الأيام</option><option value="today">📅 اليوم</option><option value="yday">البارح</option><option value="7">آخر 7 أيام</option><option value="30">آخر 30 يوم</option></select>
@@ -982,10 +981,10 @@ function storeContext() {
     `المنتجات: ${products.length} منتج ف المتجر (${Object.entries(cats).map(([k, v]) => k + ' ' + v).join('، ')}). عدد المنتجات اللي نفد ليهم المخزون: ${out.length} من أصل ${products.length}${out.length ? ' (' + out.slice(0, 4).join('، ') + ')' : ''}. عدد المنتجات اللي باقي فيهم 3 قطع ولا أقل: ${low}.`,
     `آخر 7 أيام: ${last7.length} طلب، ${rev(last7)} MAD. آخر 30 يوم: ${last30.length} طلب • جديد ${by('جديد')} • قيد التجهيز ${by('قيد التجهيز')} • تم الشحن ${by('تم الشحن')} • تم التسليم ${by('تم التسليم')} • ملغي ${by('ملغي')} • المداخيل ${rev(last30)} MAD.`,
     `طلبات "جديد" فاتو عليهم أكثر من يومين بلا تأكيد: ${stale}. المدن: ${Object.entries(cities).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([c, n]) => c + ' ' + n).join('، ') || '-'}.`,
-    `من الموقع: ${last30.filter(o => o.channel === 'الموقع').length}، من واتساب: ${last30.filter(o => o.channel !== 'الموقع').length}. بكود تخفيض: ${last30.filter(o => o.promoCode).length}.`,
+    `كاع الطلبات من الموقع (ما بقاش الطلب ف واتساب). بكود تخفيض: ${last30.filter(o => o.promoCode).length}.`,
     `الأكثر مبيعا: ${top || 'مازال ما كاين'}.`,
     `الزبناء اللي تسلمو: ${customers.length}، وافقو على العروض: ${customers.filter(c => c.optIn && !c.optOut).length}. الحملات: ${campaigns.length}${campaigns[0] ? ' (آخرها: ' + String(campaigns[0].offer || '').slice(0, 60) + ')' : ''}.`,
-    `الخدمات: موقع + طلب ف واتساب، الدفع عند الاستلام، ثمن التوصيل للزبون: طنجة ${shop.shippingFee ?? 15} درهم والمدن الأخرى ${shop.otherCitiesFee ?? 25} درهم، مجاني فوق ${shop.freeShippingThreshold ?? 300} درهم. التوصيل طنجة نهار والمدن 2-4 أيام، استبدال 48 ساعة، عملات ELVON + عجلة الحظ، ELVON AI، ورشة الإصلاح. الإطلاق الرسمي للموقع تأجل (مازال كنكملو التطوير، والتاريخ الجديد ما تحددش)؛ دابا كنوجدو الجمهور ف إنستغرام قبل الإطلاق.`,
+    `الخدمات: الطلب من الموقع فقط، الدفع عند الاستلام، ثمن التوصيل للزبون: طنجة ${shop.shippingFee ?? 15} درهم والمدن الأخرى ${shop.otherCitiesFee ?? 25} درهم، مجاني فوق ${shop.freeShippingThreshold ?? 300} درهم. التوصيل طنجة نهار والمدن 2-4 أيام، استبدال 48 ساعة، عملات ELVON + عجلة الحظ، ELVON AI، ورشة الإصلاح. الإطلاق الرسمي للموقع تأجل (مازال كنكملو التطوير، والتاريخ الجديد ما تحددش)؛ دابا كنوجدو الجمهور ف إنستغرام قبل الإطلاق.`,
     kpiText(),
     radarText(),
     marginText(last30),
@@ -1930,7 +1929,7 @@ window.oLimit = 40;
 window.setOS = (v) => { oStatus = v; window.oLimit = 40; renderOrders(); };
 window.renderOrders = () => {
   if (!$('o-list')) return;
-  const q = $('o-search').value.trim().toLowerCase(), ch = $('o-chan').value, lim = window.oLimit;
+  const q = $('o-search').value.trim().toLowerCase(), ch = '', lim = window.oLimit;
   const dsel = $('o-day').value, dpick = $('o-date').value;
   const base = allOrders.filter(o => inDayFilter(o.createdAt, dsel, dpick) && (!ch || (ch === 'site') === (o.channel === 'الموقع')) && (!q || [o.customer, o.phone, o.city, o._id].join(' ').toLowerCase().includes(q)));
   const cnt = (st) => base.filter(o => !st || o.status === st).length;
@@ -1948,7 +1947,7 @@ window.renderOrders = () => {
   const pg = $('o-purge'); if (pg) { const show = oStatus === 'جديد' && list.length > 0; pg.classList.toggle('hidden', !show); pg.textContent = `🗑️ مسح هاد ${list.length} طلب "جديد" (طلبات تجريبية)`; }
 };
 window.purgeNewOrders = async () => {
-  const dsel = $('o-day').value, dpick = $('o-date').value, q = $('o-search').value.trim().toLowerCase(), ch = $('o-chan').value;
+  const dsel = $('o-day').value, dpick = $('o-date').value, q = $('o-search').value.trim().toLowerCase(), ch = '';
   const list = allOrders.filter(o => o.status === 'جديد' && inDayFilter(o.createdAt, dsel, dpick) && (!ch || (ch === 'site') === (o.channel === 'الموقع')) && (!q || [o.customer, o.phone, o.city, o._id].join(' ').toLowerCase().includes(q)));
   if (!list.length) return toast('ما كاين والو نمسح');
   const blob = new Blob([JSON.stringify(list, null, 1)], { type: 'application/json' });
