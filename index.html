@@ -821,6 +821,12 @@ html,body{background-color:var(--v2-bg)!important}
                 <button onclick="selectCategory('watches')" data-cat="watches" class="cat-pill cat-tile"><span class="ct-ic">⌚</span><span class="ct-lb">ساعات ذكية</span></button>
                 <button onclick="selectCategory('powerbanks')" data-cat="powerbanks" class="cat-pill cat-tile"><span class="ct-ic">🔋</span><span class="ct-lb">باور بانك</span></button>
                 <button onclick="selectCategory('car')" data-cat="car" class="cat-pill cat-tile"><span class="ct-ic">🚗</span><span class="ct-lb">للطوموبيل</span></button>
+                <button onclick="selectCategory('offers')" data-cat="offers" class="cat-pill cat-tile hidden"><span class="ct-ic">🔥</span><span class="ct-lb">عروض وتخفيضات</span></button>
+                <button onclick="selectCategory('holders')" data-cat="holders" class="cat-pill cat-tile hidden"><span class="ct-ic">📱</span><span class="ct-lb">حوامل وستاندات</span></button>
+                <button onclick="selectCategory('cables')" data-cat="cables" class="cat-pill cat-tile hidden"><span class="ct-ic">🔌</span><span class="ct-lb">كابلات</span></button>
+                <button onclick="selectCategory('photo')" data-cat="photo" class="cat-pill cat-tile hidden"><span class="ct-ic">📸</span><span class="ct-lb">تصوير وسيلفي</span></button>
+                <button onclick="selectCategory('light')" data-cat="light" class="cat-pill cat-tile hidden"><span class="ct-ic">💡</span><span class="ct-lb">إضاءة ومكتب</span></button>
+                <button onclick="selectCategory('gifts')" data-cat="gifts" class="cat-pill cat-tile hidden"><span class="ct-ic">🎁</span><span class="ct-lb">هدايا</span></button>
 
             </div>
             <div id="compat-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -2358,6 +2364,14 @@ html,body{background-color:var(--v2-bg)!important}
             suggest.classList.remove('hidden');
         }
 
+        // أقسام افتراضية: كتتحدد بالسمية ولا بالتخفيض، وكتبان غير إلا كان فيها منتجات
+        const VCAT = {
+            offers: p => Number(p.oldPrice) > Number(p.price),
+            cables: p => /كابل|cable|câble/i.test(p.name || ''),
+            photo: p => /سيلفي|selfie|تصوير|ترايبود|tripod|ريموت|remote/i.test(p.name || ''),
+            light: p => /LED|إضاءة|اضاءة|مصباح|lamp|light|مكتب/i.test(p.name || ''),
+            gifts: p => /هدية|هدايا|gift|cadeau|pack|باك/i.test(p.name || '')
+        };
         function selectCategory(cat) {
             activeCategory = cat;
             activeDealFilter = 'all';
@@ -2394,7 +2408,7 @@ html,body{background-color:var(--v2-bg)!important}
             if (!products.length) return;
             document.querySelectorAll('.cat-pill[data-cat]').forEach(b => {
                 const c = b.dataset.cat; if (['all', 'new', 'bestsellers', 'car'].includes(c) || c === activeCategory) { b.classList.remove('hidden'); return; }
-                const has = c === 'coins' ? products.some(p => Number(p.coins) > 0) : products.some(p => p.category === c);
+                const has = VCAT[c] ? products.some(VCAT[c]) : c === 'coins' ? products.some(p => Number(p.coins) > 0) : products.some(p => p.category === c);
                 b.classList.toggle('hidden', !has);
             });
         }
@@ -2413,6 +2427,7 @@ html,body{background-color:var(--v2-bg)!important}
                     || (activeCategory === 'new' && idx < 4)
                     || (activeCategory === 'coins' && Number(p.coins) > 0)
                     || (activeCategory === 'car' && (p.category === 'holders' || /سيار|طوموبيل|voiture|car\b|auto\b|ولاعه|allume/i.test(p.name)))
+                    || (VCAT[activeCategory] && VCAT[activeCategory](p))
                     || p.category === activeCategory;
                 const matchDeal = activeDealFilter === 'all' || p.deal === activeDealFilter;
                 const isApple = /apple|iphone|ipad|airpods|magsafe|lightning|ايفون|آيفون|أيفون/i.test(`${p.brand || ''} ${p.name || ''}`);
