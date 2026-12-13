@@ -46,7 +46,7 @@
     <!-- خطوط جوجل: Cairo -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Alexandria:wght@500;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS -->
     <!-- tw.css: Tailwind مبني مسبقا (أسرع بزاف من cdn.tailwindcss.com). ملي تزيد classes جداد عاود بنيه: npx tailwindcss@3.4.17 -c tailwind.config.js -o tw.css --minify -->
@@ -699,6 +699,37 @@ button:active:not(:disabled){transform:scale(.975)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 ::selection{background:var(--l-red);color:#fff}
 :focus-visible{outline:2px solid var(--l-red);outline-offset:2px}
+/* ===== ELVON typography v1: IBM Plex Sans Arabic (نص) + Alexandria (عناوين) ===== */
+:root{--f-body:'IBM Plex Sans Arabic','Cairo',system-ui,sans-serif;--f-head:'Alexandria','IBM Plex Sans Arabic','Cairo',sans-serif}
+html body,body button,body input,body select,body textarea{font-family:var(--f-body)!important}
+body{font-feature-settings:"kern","liga";text-rendering:optimizeLegibility;line-height:1.65}
+.font-black,.font-extrabold{font-weight:700!important}
+.font-bold{font-weight:600!important}
+h1,h2,h3,.ev-h2,.ev3-hero h1,#product-view h1{font-family:var(--f-head)!important;font-weight:700!important;letter-spacing:-.01em!important;line-height:1.3}
+.ev3-hero h1{font-weight:800!important;font-size:42px!important;line-height:1.18!important;letter-spacing:-.02em!important}
+.ev3-hero h1 span{font-family:var(--f-head);font-weight:700!important;font-size:.5em!important;line-height:1.5;margin-top:12px!important;letter-spacing:0!important}
+.ev3-hero .ev3-sub{font-size:16px;line-height:1.85;font-weight:400!important;max-width:34em}
+.ev3-btn{font-family:var(--f-body);font-weight:700!important;letter-spacing:0!important}
+.ev3-chip{font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important}
+.ev3-trust{font-weight:500!important;font-size:12.5px}
+@media(min-width:768px){.ev3-hero h1{font-size:64px!important}.ev3-hero .ev3-sub{font-size:19px}}
+/* منتجات: عنوان واضح + أسعار بأرقام متساوية */
+.pc .pn,.pc h3,.pc [class*="line-clamp"]{font-family:var(--f-body);font-weight:600!important;line-height:1.5!important;color:var(--a-ink)}
+.pc .pp,.dmini .dp,#sticky-price,#product-view [class*="text-4xl"],#product-view [class*="text-3xl"]{font-family:var(--f-head)!important;font-weight:700!important;font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.01em}
+.pc .po,.dmini .do{font-variant-numeric:tabular-nums;font-weight:400!important}
+.ev-h2{font-size:22px!important;font-weight:700!important}
+#category-pills button,#category-pills .cat{font-weight:600!important}
+#product-view p,#product-view li{line-height:1.85}
+#bottom-nav button{font-weight:600!important}
+.ev-benefits{font-weight:500!important;font-size:12px}
+#ev-new{margin:4px 0 2px}
+.ev-new-h{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px}
+.ev-new-tag{font:700 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:var(--l-red);border:1px solid var(--l-red);border-radius:2px;padding:6px 8px}
+.ev-new-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 14px;margin:0 -2px;scrollbar-width:none}
+.ev-new-row::-webkit-scrollbar{display:none}
+.ev-new-c{flex:0 0 min(46vw,200px);scroll-snap-align:start}
+@media(min-width:768px){.ev-new-c{flex-basis:220px}}
+
 
 
 
@@ -920,6 +951,8 @@ button:active:not(:disabled){transform:scale(.975)}
         </section>
 
         <!-- قسم العروض الحصرية وعروض البرق (24 ساعة) -->
+        <section id="ev-new" class="hidden" aria-label="وصل جديد"></section>
+
         <section id="deals-banner-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3">
             <div class="deal-box">
                 <div class="flex items-center justify-between mb-3">
@@ -2780,7 +2813,19 @@ button:active:not(:disabled){transform:scale(.975)}
             box.classList.add('on');
         }
         (function () { let n = 0; const iv = setInterval(() => { try { ev3Hero(); } catch (e) {} if (++n > 25 || (document.getElementById('ev3-feat') || {}).classList && document.getElementById('ev3-feat').classList.contains('on')) clearInterval(iv); }, 600); })();
-        (function () { const _r = renderDealsRows; renderDealsRows = function () { _r.apply(this, arguments); try { ev3Hero(); } catch (e) {} }; })();
+        // وصل جديد: غير منتجات حقيقية، الترتيب حسب وقت الإضافة (الرقم ف الـ id)
+        function evNew() {
+            const box = document.getElementById('ev-new'); if (!box || !Array.isArray(products)) return;
+            const ts = p => { const m = /(\d{13})$/.exec(String(p.id || '')); return m ? Number(m[1]) : 0; };
+            const list = products.filter(p => p && stockLeft(p) > 0 && ts(p) > 1.5e12 - 1e12 * 0.9).sort((a, b) => ts(b) - ts(a)).slice(0, 10);
+            if (list.length < 4) { box.classList.add('hidden'); return; }
+            const key = list.map(p => p.id).join(',');
+            if (box.dataset.k === key) return; box.dataset.k = key;
+            box.innerHTML = `<div class="ev-new-h"><h2 class="ev-h2">وصل جديد</h2><span class="ev-new-tag" dir="ltr">NEW ARRIVALS</span></div><div class="ev-new-row">${list.map(p => '<div class="ev-new-c">' + productCardHtml(p) + '</div>').join('')}</div>`;
+            box.classList.remove('hidden');
+        }
+        (function () { const _r = renderDealsRows; renderDealsRows = function () { _r.apply(this, arguments); try { ev3Hero(); evNew(); } catch (e) {} }; })();
+        (function () { let n = 0; const iv = setInterval(() => { try { evNew(); } catch (e) {} if (++n > 25) clearInterval(iv); }, 800); })();
         function bnHome() { switchView('store'); resetFilters(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         function bnCats() { switchView('store'); const el = document.getElementById('category-pills'); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 76; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } }
 
