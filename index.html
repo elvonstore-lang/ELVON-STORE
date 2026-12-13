@@ -602,6 +602,32 @@ body{-webkit-font-smoothing:antialiased}
 .ev3-feat .cap b{font-size:13px;font-weight:700;color:var(--a-ink);line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .ev3-feat .cap em{font-style:normal;font-weight:800;font-size:15px;color:var(--a-ink);white-space:nowrap;unicode-bidi:isolate}
 @media(min-width:768px){.ev3-hero{grid-template-columns:1.1fr .9fr;align-items:center;padding:44px 48px;gap:40px}.ev3-hero h1{font-size:52px}.ev3-sub{font-size:17px}.ev3-feat img{max-height:380px}}
+/* ===== ELVON tech layer: hero غامق تقني + لمسات مستقبلية ===== */
+.ev3-hero{position:relative;background:#0A0A0F;color:#fff;box-shadow:0 30px 70px rgba(10,10,15,.22);isolation:isolate}
+.ev3-hero::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(520px 320px at 85% -10%,rgba(220,10,20,.55),transparent 70%),radial-gradient(420px 300px at -10% 110%,rgba(220,10,20,.22),transparent 70%)}
+.ev3-hero::after{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 75%)}
+.ev3-chip{display:inline-flex;align-items:center;gap:8px;font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;color:rgba(255,255,255,.78);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 12px;margin-bottom:14px;direction:ltr;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ev3-chip i{width:7px;height:7px;border-radius:50%;background:#2BE37B;box-shadow:0 0 0 0 rgba(43,227,123,.6);animation:ev3p 2s infinite}
+@keyframes ev3p{70%{box-shadow:0 0 0 8px rgba(43,227,123,0)}100%{box-shadow:0 0 0 0 rgba(43,227,123,0)}}
+.ev3-hero .ev3-eyebrow{display:none}
+.ev3-hero h1{color:#fff;background:none}
+.ev3-hero h1 span{background:linear-gradient(90deg,#FF5A62,#FF1F2B 60%,#FF8A5B);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.ev3-hero .ev3-sub{color:rgba(255,255,255,.7)}
+.ev3-hero .ev3-btn{background:linear-gradient(135deg,#FF2A35,#C4000C);box-shadow:0 10px 30px rgba(220,10,20,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.ev3-hero .ev3-btn.ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);box-shadow:none;color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ev3-hero .ev3-trust{color:rgba(255,255,255,.62)}
+.ev3-hero .ev3-trust svg{color:#2BE37B}
+.ev3-feat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.ev3-feat img{background:#fff}
+.ev3-feat::before{content:"TOP PICK";position:absolute;top:12px;inset-inline-start:12px;z-index:2;font:800 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#fff;background:#DC0A14;border-radius:999px;padding:6px 10px;direction:ltr}
+.ev3-feat .cap{background:rgba(10,10,15,.72);border:1px solid rgba(255,255,255,.14)}
+.ev3-feat .cap b,.ev3-feat .cap em{color:#fff}
+.pc{transition:transform .25s,box-shadow .25s,border-color .25s;border:1px solid var(--a-line)}
+@media(hover:hover){.pc:hover{transform:translateY(-4px);border-color:rgba(220,10,20,.35);box-shadow:0 18px 44px rgba(220,10,20,.12),0 2px 0 rgba(220,10,20,.5) inset}}
+html body #bottom-nav{background:rgba(12,12,16,.8)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 18px 40px rgba(0,0,0,.35)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html body #bottom-nav button{color:rgba(255,255,255,.62)!important}
+html body #bottom-nav button.on,html body #bottom-nav button.active{color:#fff!important;background:rgba(255,255,255,.1)!important}
+
 /* أقسام */
 .cat-tile .ct-ic{background:var(--a-soft)!important;border-color:transparent!important;box-shadow:none!important}
 .cat-tile .ct-lb{color:var(--a-mute)!important;font-weight:700!important}
@@ -802,6 +828,7 @@ body{-webkit-font-smoothing:antialiased}
         <!-- Hero (v3) -->
         <section id="ev3-hero" class="ev3-hero" aria-label="ELVON STORE">
             <div>
+                <p class="ev3-chip"><i></i>ELVON // ONLINE • TANGIER</p>
                 <p class="ev3-eyebrow">ELVON STORE • طنجة</p>
                 <h1>إكسسوارات الهاتف.<span>كل ما تحتاج ف بلاصة وحدة.</span></h1>
                 <p class="ev3-sub">اطلب من التيليفون ف دقيقة. الدفع عند الاستلام، والتوصيل ف المغرب كامل.</p>
@@ -2678,6 +2705,7 @@ body{-webkit-font-smoothing:antialiased}
             box.onclick = () => openProductDetail(p.id);
             box.classList.add('on');
         }
+        (function () { let n = 0; const iv = setInterval(() => { try { ev3Hero(); } catch (e) {} if (++n > 25 || (document.getElementById('ev3-feat') || {}).classList && document.getElementById('ev3-feat').classList.contains('on')) clearInterval(iv); }, 600); })();
         (function () { const _r = renderDealsRows; renderDealsRows = function () { _r.apply(this, arguments); try { ev3Hero(); } catch (e) {} }; })();
         function bnHome() { switchView('store'); resetFilters(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         function bnCats() { switchView('store'); const el = document.getElementById('category-pills'); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 76; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } }
