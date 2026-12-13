@@ -161,6 +161,7 @@
       <button onclick="tab('dashboard')" data-tab="dashboard" class="tab btn border border-[#242429] on shrink-0">📈 لوحة المتجر</button>
       <button onclick="tab('social')" data-tab="social" class="tab btn border border-[#242429] shrink-0">🎬 المحتوى</button>
       <button onclick="tab('traffic')" data-tab="traffic" class="tab btn border border-[#242429] shrink-0">👁️ الزيارات</button>
+      <button onclick="tab('reports')" data-tab="reports" class="tab btn border border-[#242429] shrink-0">📑 التقارير</button>
       <button onclick="tab('ads')" data-tab="ads" class="tab btn border border-[#242429] shrink-0">📣 الإعلانات</button>
       <button onclick="tab('dev')" data-tab="dev" class="tab btn border border-[#242429] shrink-0">🛠️ التطوير</button>
       <button onclick="tab('assist')" data-tab="assist" class="tab btn border border-[#242429] shrink-0">💬 المساعد</button>
@@ -188,6 +189,7 @@
           <button onclick="exportOrders()" class="btn bg-black border border-[#242429]">⬇️ تصدير CSV</button>
         </div>
       </div>
+      <div id="d-brief" class="card p-4"></div>
       <div id="d-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
       <div id="d-cmd" class="space-y-4"></div>
       <div class="card p-4"><div class="flex justify-between items-center mb-2 gap-2"><p class="font-black text-sm">📊 المبيعات</p><p id="d-trend" class="text-[11px] font-black text-zinc-300"></p></div><div id="d-chart"></div></div>
@@ -231,6 +233,20 @@
     </section>
 
     <!-- أرقام الإعلانات الحقيقية (Meta) -->
+    <section id="t-reports" class="hidden space-y-3">
+      <div class="card p-4 flex flex-wrap items-center gap-2 justify-between">
+        <div><p class="font-black">📑 التقارير</p><p id="rp-note" class="text-[11px] text-zinc-400"></p></div>
+        <div class="flex flex-wrap gap-2">
+          <select id="rp-type" class="inp w-auto" onchange="renderReport()"><option value="sales">المبيعات</option><option value="products">أداء المنتجات</option><option value="customers">الزبناء (جدد/عائدون)</option><option value="cities">المدن</option></select>
+          <select id="rp-range" class="inp w-auto" onchange="renderReport()"><option value="1">آخر 24 ساعة</option><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوم</option><option value="90">آخر 90 يوم</option><option value="0">كلشي</option></select>
+          <select id="rp-group" class="inp w-auto" onchange="renderReport()"><option value="day">يومي</option><option value="week">أسبوعي</option><option value="month">شهري</option></select>
+          <button onclick="exportReport()" class="btn bg-black border border-[#242429]">⬇️ تنزيل CSV</button>
+        </div>
+      </div>
+      <div class="card p-4"><div id="rp-chart"></div></div>
+      <div class="card p-2 overflow-x-auto"><div id="rp-table"></div></div>
+    </section>
+
     <section id="t-ads" class="hidden space-y-3">
       <div class="card p-3 flex flex-wrap items-center gap-2">
         <p class="font-black flex-1 min-w-[140px]">📣 Meta Ads (Facebook + Instagram)</p>
@@ -1449,6 +1465,7 @@ function barsSvg(keys, vals, g) {
 const stockRow = (p, label, cls) => `<div class="flex justify-between gap-2 text-xs font-bold"><span class="truncate">${esc(String(p.name).slice(0, 44))}</span><span class="${cls} shrink-0">${label}: ${Number(p.stock)}</span></div>`;
 window.renderDashboard = () => {
   if (!$('d-kpis')) return;
+  try { renderBriefing(); } catch (e) {}
   const range = Number($('d-range').value), p = periodOf(range), all = realOrders();
   const cur = all.filter(o => inP(o, p.from, p.to));
   const prev = p.prevFrom != null ? all.filter(o => inP(o, p.prevFrom, p.prevTo)) : null;
@@ -2334,7 +2351,98 @@ window.acManualTask = async () => {
   catch (e) { toast('ما تسجلاتش (الصلاحيات ولا الاتصال)'); }
 };
 
-window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'social', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'coins', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'coins') loadCoins(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads') { if (!adsData) loadAds(); lnInit(); } if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'social' && !socialData) loadSocial(); if (t === 'sys') { renderInt(); loadAudit(); } };
+// ==REPORTS START==
+// ===== التقارير + الملخص اليومي: كلشي محسوب من الطلبات والمنتجات الحقيقية، بلا أرقام مخترعة. الملخص كيعرض معطيات واقتراحات فقط، وما كينفذ والو بلا موافقتك =====
+const rpDayStr = (t) => new Date(t).toISOString().slice(0, 10);
+function rpGroupKey(t, g) { const d = new Date(t); if (g === 'month') return d.toISOString().slice(0, 7); if (g === 'week') { const s = new Date(d); s.setDate(s.getDate() - ((s.getDay() + 6) % 7)); return s.toISOString().slice(0, 10); } return d.toISOString().slice(0, 10); }
+function orderProfit(o, costs) { let p = 0, known = false; for (const it of (o.items || [])) { const c = costs && costs[it.id]; if (c != null && Number(c) > 0) { known = true; p += (Number(it.price) - Number(c)) * (Number(it.qty) || 1); } } return known ? p : null; }
+// type: sales | products | customers | cities. g: day|week|month (للمبيعات فقط)
+function buildReport(type, orders, prods, costs, from, to, g) {
+  const list = orders.filter(o => { const t = o.createdAt || 0; return t >= from && t < to; });
+  const paid = list.filter(o => o.status === 'تم التسليم');
+  const round = (n) => Math.round(Number(n) || 0);
+  if (type === 'sales') {
+    const m = new Map();
+    list.forEach(o => { const k = rpGroupKey(o.createdAt || 0, g || 'day'); const r = m.get(k) || { k, orders: 0, delivered: 0, cancelled: 0, sales: 0, profit: null }; r.orders++; if (o.status === 'ملغي') r.cancelled++; if (o.status === 'تم التسليم') { r.delivered++; r.sales += Number(o.total) || 0; const pf = orderProfit(o, costs); if (pf != null) r.profit = (r.profit || 0) + pf; } m.set(k, r); });
+    const rows = [...m.values()].sort((a, b) => a.k < b.k ? -1 : 1);
+    return { headers: ['الفترة', 'الطلبات', 'المسلّمة', 'الملغاة', 'المبيعات (MAD)', 'الربح (MAD)', 'متوسط السلة'], rows: rows.map(r => [r.k, r.orders, r.delivered, r.cancelled, round(r.sales), r.profit == null ? '—' : round(r.profit), r.delivered ? round(r.sales / r.delivered) : '—']), chart: { keys: rows.map(r => r.k), vals: rows.map(r => r.sales) }, note: 'المبيعات = الطلبات "تم التسليم" فقط. الربح كيتحسب غير للمنتجات اللي دخلتي ليها ثمن الشرا.' };
+  }
+  if (type === 'products') {
+    const m = new Map(); (prods || []).forEach(p => m.set(String(p.id), { id: p.id, name: p.name, qty: 0, rev: 0, profit: null, stock: p.stock, price: Number(p.price) || 0 }));
+    paid.forEach(o => (o.items || []).forEach(it => { const r = m.get(String(it.id)) || { id: it.id, name: it.name, qty: 0, rev: 0, profit: null, stock: null, price: 0 }; const q = Number(it.qty) || 1; r.qty += q; r.rev += (Number(it.price) || 0) * q; const c = costs && costs[it.id]; if (c != null && Number(c) > 0) r.profit = (r.profit || 0) + ((Number(it.price) || 0) - Number(c)) * q; m.set(String(it.id), r); }));
+    const rows = [...m.values()].sort((a, b) => b.rev - a.rev || b.qty - a.qty);
+    return { headers: ['المنتج', 'الكمية المباعة', 'الإيراد (MAD)', 'الربح (MAD)', 'الهامش %', 'المخزون', 'الحالة'], rows: rows.map(r => [r.name, r.qty, round(r.rev), r.profit == null ? '—' : round(r.profit), r.profit != null && r.rev ? Math.round(r.profit / r.rev * 100) : '—', r.stock == null || r.stock === '' ? '—' : r.stock, r.qty === 0 ? (Number(r.stock) > 0 ? 'ما تباع حتى حاجة ف هاد الفترة' : '—') : '']), note: 'الأرقام من الطلبات المسلّمة فقط.' };
+  }
+  if (type === 'customers') {
+    const first = {}; orders.forEach(o => { if (o.status !== 'تم التسليم') return; const n = normPhone(o.phone); if (!okPhone(n)) return; const t = o.createdAt || 0; if (first[n] == null || t < first[n]) first[n] = t; });
+    const m = new Map();
+    paid.forEach(o => { const n = normPhone(o.phone); if (!okPhone(n)) return; const r = m.get(n) || { n, name: o.customer || '', city: o.city || '', orders: 0, spent: 0, last: 0 }; r.orders++; r.spent += Number(o.total) || 0; r.last = Math.max(r.last, o.createdAt || 0); m.set(n, r); });
+    const rows = [...m.values()].sort((a, b) => b.spent - a.spent);
+    const nw = rows.filter(r => first[r.n] >= from).length;
+    return { headers: ['الزبون', 'الهاتف', 'المدينة', 'الطلبات', 'المصروف (MAD)', 'آخر طلب', 'النوع'], rows: rows.map(r => [r.name, '0' + r.n, r.city, r.orders, round(r.spent), rpDayStr(r.last), first[r.n] >= from ? 'جديد' : 'عائد']), note: `${nw} زبون جديد و ${rows.length - nw} عائد ف هاد الفترة. (خاصو طلب مسلّم باش يتحسب)` };
+  }
+  const m = new Map();
+  list.forEach(o => { const k = (o.city || 'غير محدد').trim() || 'غير محدد'; const r = m.get(k) || { k, orders: 0, delivered: 0, cancelled: 0, sales: 0 }; r.orders++; if (o.status === 'ملغي') r.cancelled++; if (o.status === 'تم التسليم') { r.delivered++; r.sales += Number(o.total) || 0; } m.set(k, r); });
+  const rows = [...m.values()].sort((a, b) => b.orders - a.orders);
+  return { headers: ['المدينة', 'الطلبات', 'المسلّمة', 'الملغاة', 'نسبة الإلغاء %', 'المبيعات (MAD)'], rows: rows.map(r => [r.k, r.orders, r.delivered, r.cancelled, r.orders ? Math.round(r.cancelled / r.orders * 100) : 0, round(r.sales)]), note: 'نسبة الإلغاء العالية ف مدينة معينة كتستاهل مراجعة التوصيل/التأكيد.' };
+}
+// الملخص اليومي: facts = أرقام حقيقية، recs = اقتراحات (ماشي أفعال). ما كيتبدل حتى ثمن ولا مخزون.
+function dailyBriefing(orders, prods, costs, now) {
+  const D = 864e5, d0 = new Date(now); d0.setHours(0, 0, 0, 0); const t0 = d0.getTime();
+  const inR = (o, a, b) => (o.createdAt || 0) >= a && (o.createdAt || 0) < b;
+  const today = orders.filter(o => inR(o, t0, now + 1)), yest = orders.filter(o => inR(o, t0 - D, t0));
+  const sold = (l) => l.filter(o => o.status === 'تم التسليم').reduce((s, o) => s + (Number(o.total) || 0), 0);
+  const facts = [], recs = [];
+  facts.push(`اليوم: ${today.length} طلب (البارح ${yest.length}). مبيعات مسلّمة اليوم: ${Math.round(sold(today))} MAD.`);
+  const old = orders.filter(o => o.status === 'جديد' && now - (o.createdAt || now) > D);
+  const fresh = orders.filter(o => o.status === 'جديد');
+  if (fresh.length) facts.push(`${fresh.length} طلب جديد كيتسنى التأكيد${old.length ? `، منهم ${old.length} فات عليهم أكثر من 24 ساعة` : ''}.`);
+  if (old.length) recs.push(`اتصل بالزبناء ديال ${old.length} طلب قديم باش تأكدهم ولا تلغيهم، كل ساعة كتنقص من احتمال التسليم.`);
+  const w = orders.filter(o => inR(o, now - 7 * D, now + 1) && o.status === 'تم التسليم'), w0 = {};
+  w.forEach(o => (o.items || []).forEach(it => { const r = w0[it.id] || (w0[it.id] = { name: it.name, q: 0 }); r.q += Number(it.qty) || 1; }));
+  const top = Object.entries(w0).sort((a, b) => b[1].q - a[1].q)[0];
+  if (top) facts.push(`أكثر منتج مباع ف آخر 7 أيام: ${top[1].name} (${top[1].q} قطعة).`);
+  const tracked = (prods || []).filter(p => p.stock !== undefined && p.stock !== null && p.stock !== '');
+  const low = tracked.filter(p => Number(p.stock) > 0 && Number(p.stock) <= 3), out = tracked.filter(p => Number(p.stock) <= 0);
+  if (low.length) { facts.push(`مخزون قليل (3 أو أقل): ${low.slice(0, 4).map(p => p.name + ' (' + p.stock + ')').join('، ')}${low.length > 4 ? ' ...' : ''}.`); if (top && low.some(p => String(p.id) === String(top[0]))) recs.push('المنتج الأكثر مبيعاً مخزونو قليل: شوف واش خاصك تعاود الطلب عند المورد قبل ما يسالي.'); }
+  if (out.length) facts.push(`${out.length} منتج سالا من المخزون.`);
+  const sellingIds = new Set(orders.filter(o => inR(o, now - 30 * D, now + 1)).flatMap(o => (o.items || []).map(i => String(i.id))));
+  const stuck = tracked.filter(p => Number(p.stock) > 0 && !sellingIds.has(String(p.id)));
+  if (stuck.length) recs.push(`${stuck.length} منتج عندو مخزون وما تباع منو والو ف 30 يوم (مثلا ${stuck.slice(0, 2).map(p => p.name).join('، ')}): فكر ف عرض ولا محتوى تسويقي. (ما غادي يتبدل حتى ثمن بلا موافقتك)`);
+  const done = orders.filter(o => inR(o, now - 30 * D, now + 1) && (o.status === 'تم التسليم' || o.status === 'ملغي'));
+  const canc = done.filter(o => o.status === 'ملغي').length;
+  if (done.length >= 10 && canc / done.length > 0.25) recs.push(`نسبة الإلغاء ف 30 يوم هي ${Math.round(canc / done.length * 100)}%: تأكد من التأكيد بالهاتف/واتساب قبل الشحن.`);
+  if (!Object.values(costs || {}).some(v => Number(v) > 0)) recs.push('دخل أثمنة الشرا ف "معطيات الشركة" باش يبان الربح الحقيقي ماشي غير المبيعات.');
+  if (!facts.length) facts.push('ما كاين حتى معطى كافي دابا.');
+  return { facts, recs };
+}
+// ==REPORTS END==
+
+// ===== واجهة التقارير والملخص اليومي =====
+let rpLast = null;
+window.renderReport = () => {
+  if (!$('rp-table')) return;
+  const type = $('rp-type').value, range = Number($('rp-range').value), g = $('rp-group').value;
+  $('rp-group').classList.toggle('hidden', type !== 'sales');
+  const p = periodOf(range);
+  const r = buildReport(type, realOrders(), products, cfg.costs || {}, p.from, p.to, g);
+  rpLast = { type, r };
+  $('rp-note').textContent = `${p.label} • ${r.note}`;
+  $('rp-chart').innerHTML = r.chart && r.chart.keys.length ? barsSvg(r.chart.keys, r.chart.vals, g) : '';
+  $('rp-table').innerHTML = r.rows.length
+    ? `<table class="w-full text-xs"><thead><tr>${r.headers.map(h => `<th class="text-right p-2 text-zinc-400 font-black whitespace-nowrap">${esc(h)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(row => `<tr class="border-t border-[#242429]">${row.map(c => `<td class="p-2 whitespace-nowrap">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+    : '<p class="text-xs text-zinc-500 p-3">ما كاين حتى معطى ف هاد الفترة.</p>';
+};
+window.exportReport = () => { if (!rpLast || !rpLast.r.rows.length) return toast('ما كاين والو للتصدير'); csvDownload('elvon-report-' + rpLast.type, rpLast.r.headers, rpLast.r.rows); toast('تصدر التقرير ✅'); };
+window.renderBriefing = () => {
+  const el = $('d-brief'); if (!el) return;
+  const b = dailyBriefing(realOrders(), products, cfg.costs || {}, Date.now());
+  el.innerHTML = `<div class="flex justify-between items-center gap-2 mb-2"><p class="font-black text-sm">☀️ الملخص اليومي</p><span class="text-[10px] text-zinc-500">أرقام حقيقية • الاقتراحات ماشي أفعال: ما كيتنفذ والو بلا موافقتك</span></div>`
+    + `<ul class="space-y-1.5 text-xs leading-relaxed">${b.facts.map(f => `<li>📊 ${esc(f)}</li>`).join('')}</ul>`
+    + (b.recs.length ? `<p class="font-black text-[11px] text-amber-300 mt-3 mb-1">💡 اقتراحات</p><ul class="space-y-1.5 text-xs leading-relaxed">${b.recs.map(f => `<li>• ${esc(f)}</li>`).join('')}</ul>` : '');
+};
+
+window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'reports', 'social', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'coins', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'reports') renderReport(); if (t === 'admin') loadStoreTab(); if (t === 'coins') loadCoins(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads') { if (!adsData) loadAds(); lnInit(); } if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'social' && !socialData) loadSocial(); if (t === 'sys') { renderInt(); loadAudit(); } };
 </script>
 </body>
 </html>
