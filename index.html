@@ -667,6 +667,39 @@ html body .glass-header .hwheel{background:var(--l-card)!important;border:1px so
 #support-section>div{background:var(--l-black)!important;border:1px solid var(--l-hair)!important;border-radius:6px!important}
 html body #bottom-nav{background:rgba(24,24,24,.92)!important;border:1px solid var(--l-hair)!important;border-radius:14px!important}
 html body #bottom-nav button.on,html body #bottom-nav button.active{background:var(--l-red)!important}
+/* ===== ELVON luxe v2: صفحة المنتج + السلة + الطلب + حركة ناعمة (حسب DESIGN.md) ===== */
+#product-view [class*="rounded-3xl"],#product-view [class*="rounded-2xl"]{border-radius:6px!important}
+#product-view [class*="rounded-xl"],#product-view [class*="rounded-lg"]{border-radius:4px!important}
+#product-view [class*="shadow"]{box-shadow:none!important}
+#product-view .pdp-benefits{background:#F7F7F7!important;border:1px solid #E6E6E6!important;border-radius:4px!important}
+#product-view h1{font-weight:700!important;letter-spacing:-.025em;line-height:1.25}
+#product-view button[class*="bg-[#DC0A14]"],#product-view button[class*="bg-gradient"]{background:var(--l-red)!important;border-radius:2px!important;box-shadow:none!important;letter-spacing:.01em}
+#product-view button[class*="bg-[#DC0A14]"]:hover{background:var(--l-red-d)!important}
+/* شريط الشراء الثابت (ف الهاتف) */
+#sticky-buy{background:rgba(24,24,24,.96)!important;border-top:1px solid var(--l-hair)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#sticky-buy #sticky-name{color:#969696!important}
+#sticky-buy #sticky-price{color:#fff!important}
+#sticky-buy #sticky-order{background:var(--l-red)!important;border-radius:2px!important;box-shadow:none!important}
+#sticky-buy #sticky-cart{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important;border-radius:2px!important;height:48px;padding:0 16px;font-weight:800;font-size:14px}
+/* السلة والفورمولير */
+#cart-panel{border-radius:0!important}
+#cart-panel input,#cart-panel select,#cart-panel textarea,#wa-order-modal-form input,#wa-order-modal-form select,#wa-order-modal-form textarea{border-radius:4px!important;border:1px solid #D2D2D2!important;background:#fff!important;transition:border-color .15s,box-shadow .15s}
+#cart-panel input:focus,#cart-panel select:focus,#wa-order-modal-form input:focus,#wa-order-modal-form select:focus{border-color:var(--l-red)!important;box-shadow:0 0 0 3px rgba(218,41,28,.14)!important;outline:0}
+#cart-panel [class*="rounded-xl"],#cart-panel [class*="rounded-2xl"]{border-radius:4px!important}
+#cart-panel button[type="submit"],#wa-order-modal-form button[type="submit"]{background:var(--l-red)!important;border-radius:2px!important;box-shadow:none!important;letter-spacing:.01em}
+#cart-free-ship [class*="rounded-full"]{height:3px!important}
+/* حركة ناعمة */
+html{scroll-behavior:smooth}
+button,a,.pc{-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled){transform:scale(.975)}
+@keyframes ev-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes ev-fade{from{opacity:0}to{opacity:1}}
+#store-view>*{animation:ev-fade .5s ease both}
+@supports (animation-timeline:view()){.pc,.dmini{animation:ev-rise linear both;animation-timeline:view();animation-range:entry 0% entry 38%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+::selection{background:var(--l-red);color:#fff}
+:focus-visible{outline:2px solid var(--l-red);outline-offset:2px}
+
 
 
 /* أقسام */
