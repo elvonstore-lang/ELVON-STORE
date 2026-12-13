@@ -722,6 +722,13 @@ h1,h2,h3,.ev-h2,.ev3-hero h1,#product-view h1{font-family:var(--f-head)!importan
 #product-view p,#product-view li{line-height:1.85}
 #bottom-nav button{font-weight:600!important}
 .ev-benefits{font-weight:500!important;font-size:12px}
+#ev-new{margin:4px 0 2px}
+.ev-new-h{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px}
+.ev-new-tag{font:700 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:var(--l-red);border:1px solid var(--l-red);border-radius:2px;padding:6px 8px}
+.ev-new-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 14px;margin:0 -2px;scrollbar-width:none}
+.ev-new-row::-webkit-scrollbar{display:none}
+.ev-new-c{flex:0 0 min(46vw,200px);scroll-snap-align:start}
+@media(min-width:768px){.ev-new-c{flex-basis:220px}}
 
 
 
@@ -944,6 +951,8 @@ h1,h2,h3,.ev-h2,.ev3-hero h1,#product-view h1{font-family:var(--f-head)!importan
         </section>
 
         <!-- قسم العروض الحصرية وعروض البرق (24 ساعة) -->
+        <section id="ev-new" class="hidden" aria-label="وصل جديد"></section>
+
         <section id="deals-banner-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3">
             <div class="deal-box">
                 <div class="flex items-center justify-between mb-3">
@@ -2804,7 +2813,19 @@ h1,h2,h3,.ev-h2,.ev3-hero h1,#product-view h1{font-family:var(--f-head)!importan
             box.classList.add('on');
         }
         (function () { let n = 0; const iv = setInterval(() => { try { ev3Hero(); } catch (e) {} if (++n > 25 || (document.getElementById('ev3-feat') || {}).classList && document.getElementById('ev3-feat').classList.contains('on')) clearInterval(iv); }, 600); })();
-        (function () { const _r = renderDealsRows; renderDealsRows = function () { _r.apply(this, arguments); try { ev3Hero(); } catch (e) {} }; })();
+        // وصل جديد: غير منتجات حقيقية، الترتيب حسب وقت الإضافة (الرقم ف الـ id)
+        function evNew() {
+            const box = document.getElementById('ev-new'); if (!box || !Array.isArray(products)) return;
+            const ts = p => { const m = /(\d{13})$/.exec(String(p.id || '')); return m ? Number(m[1]) : 0; };
+            const list = products.filter(p => p && stockLeft(p) > 0 && ts(p) > 1.5e12 - 1e12 * 0.9).sort((a, b) => ts(b) - ts(a)).slice(0, 10);
+            if (list.length < 4) { box.classList.add('hidden'); return; }
+            const key = list.map(p => p.id).join(',');
+            if (box.dataset.k === key) return; box.dataset.k = key;
+            box.innerHTML = `<div class="ev-new-h"><h2 class="ev-h2">وصل جديد</h2><span class="ev-new-tag" dir="ltr">NEW ARRIVALS</span></div><div class="ev-new-row">${list.map(p => '<div class="ev-new-c">' + productCardHtml(p) + '</div>').join('')}</div>`;
+            box.classList.remove('hidden');
+        }
+        (function () { const _r = renderDealsRows; renderDealsRows = function () { _r.apply(this, arguments); try { ev3Hero(); evNew(); } catch (e) {} }; })();
+        (function () { let n = 0; const iv = setInterval(() => { try { evNew(); } catch (e) {} if (++n > 25) clearInterval(iv); }, 800); })();
         function bnHome() { switchView('store'); resetFilters(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         function bnCats() { switchView('store'); const el = document.getElementById('category-pills'); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 76; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } }
 
