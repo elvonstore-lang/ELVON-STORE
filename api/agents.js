@@ -377,10 +377,13 @@ async function fetchHealth() {
   }));
 }
 
+// مقارنة السر بزمن ثابت (باش ما يتخمنش بالقياس ديال الوقت)
+const safeEq = (a, b) => { const x = crypto.createHash('sha256').update(a).digest(), y = crypto.createHash('sha256').update(b).digest(); return crypto.timingSafeEqual(x, y); };
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const secret = process.env.AGENTS_CRON_SECRET || '';
-  if (req.method !== 'POST' || !secret || (req.headers.authorization || '') !== `Bearer ${secret}`) return res.status(401).json({ ok: false, error: 'unauthorized' });
+  if (req.method !== 'POST' || !secret || !safeEq(String(req.headers.authorization || ''), `Bearer ${secret}`)) return res.status(401).json({ ok: false, error: 'unauthorized' });
   let sa;
   try { sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON || ''); } catch (e) { sa = null; }
   if (!sa || !sa.private_key) return res.status(503).json({ ok: false, error: 'FIREBASE_SERVICE_ACCOUNT_JSON غير مضبوط ف Vercel' });

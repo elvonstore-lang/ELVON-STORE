@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /marketing
+Disallow: /marketing.html
+Disallow: /api/
+
+Sitemap: https://elvonstore-lang.github.io/ELVON-STORE/sitemap.xml
