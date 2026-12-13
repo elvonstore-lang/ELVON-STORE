@@ -627,6 +627,47 @@ body{-webkit-font-smoothing:antialiased}
 html body #bottom-nav{background:rgba(12,12,16,.8)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 18px 40px rgba(0,0,0,.35)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 html body #bottom-nav button{color:rgba(255,255,255,.62)!important}
 html body #bottom-nav button.on,html body #bottom-nav button.active{color:#fff!important;background:rgba(255,255,255,.1)!important}
+/* ===== ELVON luxe layer (Ferrari-style): أسود #181818 + أحمر #DA291C + حواف حادة + خطوط رقيقة ===== */
+:root{--l-black:#181818;--l-card:#232323;--l-hair:#303030;--l-red:#DA291C;--l-red-d:#B01E0A;--l-grey:#969696}
+.ev-benefits{background:var(--l-black)!important;color:var(--l-grey)!important;border-bottom:1px solid var(--l-hair)!important;letter-spacing:.02em}
+.ev-benefits .ck{color:var(--l-grey)!important}
+.ev-benefits .ck svg{color:var(--l-red)!important}
+.ev-benefits button,.ev-benefits a{color:var(--l-grey)!important}
+html body .glass-header{background:rgba(24,24,24,.94)!important;box-shadow:0 1px 0 var(--l-hair)!important;border-bottom:0!important}
+html body .glass-header #main-search-input{background:var(--l-card)!important;color:#fff!important;border:1px solid var(--l-hair)!important;border-radius:4px!important}
+html body .glass-header #main-search-input::placeholder{color:#7a7a7a}
+html body .glass-header #main-search-input:focus{background:#2a2a2a!important;border-color:var(--l-red)!important;box-shadow:0 0 0 3px rgba(218,41,28,.18)!important}
+html body .glass-header #search-wrap .sbtn,html body .glass-header button,html body .glass-header i,html body .glass-header svg{color:#fff}
+html body .glass-header .hwheel{background:var(--l-card)!important;border:1px solid var(--l-hair)!important;border-radius:4px!important}
+/* Hero: sparse, cinematic */
+.ev3-hero{border-radius:6px!important;padding:34px 22px 22px;box-shadow:none!important;border:1px solid var(--l-hair)}
+.ev3-hero::before{background:radial-gradient(600px 340px at 88% -8%,rgba(218,41,28,.5),transparent 68%),radial-gradient(380px 260px at -8% 112%,rgba(218,41,28,.18),transparent 70%)}
+.ev3-hero h1{font-weight:600!important;letter-spacing:-.035em!important;font-size:38px!important}
+.ev3-hero .ev3-btn,.ev3-hero .ev3-btn.ghost{border-radius:2px!important;height:50px;font-size:13px;font-weight:800;letter-spacing:.04em}
+.ev3-hero .ev3-btn{background:var(--l-red)!important;box-shadow:none!important}
+.ev3-hero .ev3-btn:hover{background:var(--l-red-d)!important}
+.ev3-hero .ev3-btn.ghost{background:transparent!important;border:1px solid rgba(255,255,255,.35)!important}
+.ev3-chip{border-radius:2px!important;background:transparent!important;border-color:var(--l-hair)!important}
+.ev3-feat{border-radius:4px!important}
+.ev3-feat::before{border-radius:2px!important;background:var(--l-red)!important}
+.ev3-feat .cap{border-radius:2px!important}
+@media(min-width:768px){.ev3-hero h1{font-size:60px!important}}
+/* المحتوى: بطاقات حادة وخطوط رقيقة */
+.pc{border-radius:4px!important;box-shadow:none!important;border:1px solid #E6E6E6!important}
+.pc .pi{background:#F7F7F7!important}
+.pc .pp{font-weight:800!important;letter-spacing:-.01em}
+.pc button[onclick*="addToCart"],.pc .add,.pc .pcart{border-radius:2px!important;background:var(--l-red)!important;color:#fff!important}
+@media(hover:hover){.pc:hover{border-color:var(--l-red)!important;box-shadow:0 14px 34px rgba(24,24,24,.14)!important;transform:translateY(-3px)}}
+#deals-banner-grid>*,#store-view section>div[class*="rounded"]{border-radius:6px!important}
+.dmini{border-radius:4px!important}
+#category-pills button,#category-pills .cat{border-radius:4px!important}
+.ev-h2{position:relative;padding-inline-start:12px;font-weight:700!important}
+.ev-h2::before{content:"";position:absolute;inset-inline-start:0;top:.15em;bottom:.15em;width:3px;background:var(--l-red)}
+/* Footer + nav */
+#support-section>div{background:var(--l-black)!important;border:1px solid var(--l-hair)!important;border-radius:6px!important}
+html body #bottom-nav{background:rgba(24,24,24,.92)!important;border:1px solid var(--l-hair)!important;border-radius:14px!important}
+html body #bottom-nav button.on,html body #bottom-nav button.active{background:var(--l-red)!important}
+
 
 /* أقسام */
 .cat-tile .ct-ic{background:var(--a-soft)!important;border-color:transparent!important;box-shadow:none!important}
