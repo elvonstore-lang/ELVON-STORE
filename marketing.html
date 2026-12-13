@@ -505,7 +505,7 @@
       </div>
       <div class="card p-4 space-y-3">
         <div class="flex items-start justify-between gap-3">
-          <div><p class="font-black">🏢 شركة ELVON AI</p><p class="text-[11px] text-zinc-400">21 شخص كيخدمو مع بعضياتهم ويتناقشو بوحدهم. المدير عثمان كيحل الاجتماع، كيختار المواضيع من المعطيات ديال المتجر، وكيصيفط ليك تقرير فيه القرارات اللي خاصها الموافقة ديالك.</p></div>
+          <div><p class="font-black">🏢 شركة ELVON AI</p><p class="text-[11px] text-zinc-400">25 شخص كيخدمو مع بعضياتهم ويتناقشو بوحدهم. المدير عثمان كيحل الاجتماع، كيختار المواضيع من المعطيات ديال المتجر، وكيصيفط ليك تقرير فيه القرارات اللي خاصها الموافقة ديالك.</p></div>
         </div>
         <div id="org" class="space-y-2"></div>
         <label class="flex items-center gap-2 text-xs font-bold text-zinc-300"><input id="auto-daily" type="checkbox" class="w-4 h-4 accent-[#DC0A14]" onchange="setAutoDaily(this.checked)"> 🟢 اجتماع يومي أوتوماتيكي (كيبدا بوحدو ملي كتحل هاد الصفحة، مرة ف النهار)</label>
@@ -952,6 +952,7 @@ const DEPTS = [
   { k: 'security', label: '🛡️ حماية الموقع', color: '#38bdf8', agents: [['أمين', 'رئيس الأمن'], ['سارة', 'الطلبات المزورة'], ['كريم', 'الحسابات والعملات'], ['هدى', 'الخصوصية والقانون'], ['عمر', 'Firebase والنسخ']] },
   { k: 'dev', label: '🛠️ التطوير والخدمات', color: '#a78bfa', agents: [['مريم', 'تجربة المستخدم والمنتج'], ['رضا', 'السرعة وGoogle'], ['خديجة', 'ELVON AI'], ['أنس', 'خدمات جديدة']] },
   { k: 'aftersales', label: '🤝 ما بعد البيع', color: '#34d399', agents: [['فاطمة', 'خدمة الزبناء'], ['بلال', 'التوصيل والتتبع'], ['زينب', 'الإرجاع والضمان'], ['سفيان', 'التقييمات والشكايات'], ['هبة', 'الوفاء والعملات']] },
+  { k: 'creative', label: '🎬 الاستوديو الإبداعي', color: '#f472b6', agents: [['إلياس', 'المخرج الإبداعي'], ['دنيا', 'المونتاج والصوت'], ['مهدي', 'تصوير المنتجات'], ['ياسمين', 'الهوية والتصاميم']] },
 ];
 const agentOf = (name) => { if (name === MANAGER.name) return { name, role: MANAGER.role, dept: { color: MANAGER.color } }; for (const d of DEPTS) { const a = d.agents.find(x => x[0] === name); if (a) return { name, role: a[1], dept: d }; } return { name, role: '', dept: DEPTS[0] }; };
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -1285,6 +1286,11 @@ function radarScan() {
   if (/صباحن|ليلن/.test(String(shop.hours || ''))) add('dev', 'مريم', 1, 'غلطة ف أوقات الخدمة', `"${shop.hours}" ← "من 10 صباحاً إلى 12 ليلاً" (لوحة التحكم ← الإعدادات).`);
   const appts = extra.appts.filter(a => (!a.status || a.status === 'جديد') && now - (a.createdAt || 0) > DAY);
   if (appts.length) add('dev', 'أنس', 2, `${appts.length} موعد ف الورشة ما تجاوبش عليه من +24 ساعة`, appts.slice(0, 3).map(a => `${a.name || a.customer || '?'}: ${String(a.issue || a.problem || a.device || '').slice(0, 30)}`).join('، '));
+  // ---------- 🎬 الاستوديو الإبداعي ----------
+  const topSold = products.filter(p => sold[p.id] >= 2 && Number(p.stock) > 3).sort((x, y) => sold[y.id] - sold[x.id]).slice(0, 2);
+  if (topSold.length) add('creative', 'إلياس', 2, `منتجات كيتباعو وتستاهل فيديو إعلان`, topSold.map(p => `${pName(p)} (${sold[p.id]} ف 30 يوم)`).join('، ') + ' — فيديو 25-35 ثانية: هوك ← المنتج ف اليد ← الثمن ← الرابط ف Bio.');
+  const oneImg = products.filter(p => Number(p.stock) !== 0 && (p.images || []).length === 1);
+  if (oneImg.length >= 3) add('creative', 'مهدي', 1, `${oneImg.length} منتج بتصويرة وحدة غير`, oneImg.slice(0, 3).map(pName).join(' • ') + ' — زيد لقطة حقيقية (المنتج ف اليد ولا ف الاستعمال) كتزيد الثقة.');
   // ---------- 🤝 ما بعد البيع ----------
   const waitN = real.filter(o => o.status === 'جديد'), late1 = waitN.filter(o => now - (o.createdAt || 0) > 36e5);
   if (late1.length) { const old = Math.max(...late1.map(o => now - (o.createdAt || 0))); add('aftersales', 'فاطمة', 3, `${late1.length} طلب كيتسنى التأكيد من +1 ساعة`, `أقدم واحد ${ago(now - old)} — كل ساعة كتنقص نسبة التأكيد.`, { l: 'أكد دابا', f: "tab('confirm')" }); }
