@@ -189,6 +189,7 @@
         </div>
       </div>
       <div id="d-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      <div id="d-cmd" class="space-y-4"></div>
       <div class="card p-4"><div class="flex justify-between items-center mb-2 gap-2"><p class="font-black text-sm">📊 المبيعات</p><p id="d-trend" class="text-[11px] font-black text-zinc-300"></p></div><div id="d-chart"></div></div>
       <div class="grid lg:grid-cols-2 gap-4">
         <div class="card p-4"><p class="font-black text-sm mb-3">🏆 المنتجات الأكثر مبيعاً</p><div id="d-top" class="space-y-3"></div></div>
@@ -1346,6 +1347,7 @@ function renderRadar() {
   $('radar-status').textContent = `آخر فحص: ${new Date().toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' })} • الطلبات كتبان مباشرة • ${shown.length ? shown.length + ' تنبيه' : 'كلشي مزيان ✅'}`;
   const b = $('radar-badge'); b.textContent = hi; b.classList.toggle('hidden', !hi);
   document.title = (hi ? `(${hi}) ` : '') + 'ELVON Marketing AI';
+  try { renderCommand(); } catch (e) { }
   const strip = $('radar-strip');
   if (hi) { const top = shown.find(f => f.sev === 3); const a = agentOf(top.who); strip.innerHTML = `<span class="text-2xl">🚨</span><span class="flex-1 min-w-0"><span class="block text-sm font-black">${hi} تنبيه عاجل من الفريق</span><span class="block text-[11px] text-zinc-300 truncate">${esc(a.name)}: ${esc(top.t)}</span></span><span class="text-[11px] font-black text-[#ff5a60] shrink-0">شوف ←</span>`; strip.classList.remove('hidden'); }
   else strip.classList.add('hidden');
@@ -1479,9 +1481,51 @@ window.renderDashboard = () => {
     || (tracked.length ? `<p class="text-xs text-emerald-300">✅ كلشي متوفر (${tracked.length} منتج متتبع).</p>` : '<p class="text-xs text-zinc-500">ما كاين حتى منتج فيه مخزون مسجل. زيد المخزون ف قسم 📦 المنتجات.</p>');
   // الزبناء
   const inactive = customers.filter(c => c.last && Date.now() - c.last > 60 * DAY).length;
+  try { renderCommand(); } catch (e) { console.warn('cmd', e); }
   $('d-cust').innerHTML = [['الزبناء الكل', customers.length], ['جداد (هاد الفترة)', C.nw], ['دائمين (هاد الفترة)', C.ret], ['غير نشطين +60 يوم', inactive]]
     .map(([l, v]) => `<div class="rounded-xl bg-black/40 border border-[#1f2432] p-3"><p class="text-xl font-black">${v}</p><p class="text-[10px] text-zinc-400 font-bold">${l}</p></div>`).join('');
 };
+// ===== 🚀 مركز القيادة =====
+window.cmdCampaign = (id) => { tab('ads'); setTimeout(() => { const sel = $('ln-prod'); if (sel) { sel.value = id; if (sel.value !== String(id)) toast('المنتج ما بانش ف لائحة الحملة (ممكن نفد المخزون)'); sel.dispatchEvent(new Event('change')); sel.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, 700); };
+function adScore() {
+  const real = realOrders(), now = Date.now(), sold = {};
+  real.filter(o => o.status === PAID && now - (o.createdAt || 0) <= 30 * DAY).forEach(o => (o.items || []).forEach(it => { sold[it.id] = (sold[it.id] || 0) + (Number(it.qty) || 1); }));
+  return products.map(p => {
+    const price = Number(p.price) || 0, cost = cfg.costs && cfg.costs[p.id], tracked = hasStock(p), stock = Number(p.stock);
+    if (tracked && stock <= 0) return null;
+    let sc = 0; const why = [], warn = [];
+    if (cost != null && price > 0) { const m = (price - cost) / price; sc += Math.round(m * 40); why.push(`هامش ${Math.round(m * 100)}%`); if (m < 0.2) warn.push('الهامش ضعيف'); } else warn.push('زيد ثمن الشراء');
+    const q = sold[p.id] || 0; if (q) { sc += Math.min(25, q * 8); why.push(`${q} مبيعات/30 يوم`); }
+    const imgs = (Array.isArray(p.images) ? p.images.length : 0) || (p.image ? 1 : 0); if (imgs >= 2) sc += 10; else warn.push('تصويرة وحدة');
+    const dl = String(p.description || p.desc || '').length; if (dl >= 80) sc += 10; else warn.push('الوصف قصير');
+    if (!tracked || stock > 5) sc += 10; else warn.push('المخزون قليل');
+    return { p, sc, why, warn };
+  }).filter(Boolean).sort((a, b) => b.sc - a.sc).slice(0, 5);
+}
+function renderCommand() {
+  const box = $('d-cmd'); if (!box) return;
+  const now = Date.now();
+  // A) دير هادشي دابا
+  const todo = (radar || []).filter(f => !(radarSeen[f.key] && now - radarSeen[f.key] < DAY)).sort((a, b) => b.sev - a.sev).slice(0, 4);
+  const A = `<div class="card p-4"><p class="font-black text-sm mb-3">🎯 دير هادشي دابا</p>${todo.length ? `<div class="space-y-2">${todo.map(f => { const a = agentOf(f.who), i = radar.indexOf(f); return `<div class="rounded-xl bg-black border border-[#242429] p-2.5"><div class="flex flex-wrap items-center gap-1.5"><span class="px-1.5 py-0.5 rounded-full text-[9px] font-black ${SEV[f.sev][1]}">${SEV[f.sev][0]}</span><p class="text-[13px] font-black">${esc(f.t)}</p></div><p class="text-[11px] text-zinc-400 leading-relaxed mt-0.5">${esc(f.x)}</p><div class="flex gap-1.5 mt-1.5">${f.act ? `<button onclick="${f.act.f}" class="btn bg-[#DC0A14] text-[10px] py-1">${esc(f.act.l)}</button>` : ''}<button onclick="seeRadar(${i})" class="btn bg-black border border-[#242429] text-zinc-400 text-[10px] py-1">✓ شفتو</button></div></div>`; }).join('')}</div>` : '<p class="text-xs text-emerald-300">✅ ما كاين حتى حاجة عاجلة دابا.</p>'}</div>`;
+  // B) قمع COD
+  const real = realOrders(), range = Number($('d-range').value), p = periodOf(range), cur = real.filter(o => inP(o, p.from, p.to));
+  const cnt = (st) => cur.filter(o => o.status === st).length, total = cur.length;
+  const shippedAny = cur.filter(o => ['تم الشحن', 'تم التسليم'].includes(o.status) || (o.status === 'ملغي' && o.shippedAt)).length;
+  const done = cnt(PAID), canc = cnt('ملغي');
+  const steps = [['🆕 طلبات', total, '#a1a1aa'], ['🚚 خرجو', shippedAny, '#38bdf8'], ['✅ توصلو', done, '#34d399'], ['❌ ملغاة', canc, '#f87171']];
+  const mx = Math.max(1, total);
+  const delRate = shippedAny ? Math.round(done / shippedAny * 100) : null, cancRate = total ? Math.round(canc / total * 100) : 0;
+  const byCity = {}; cur.forEach(o => { const c = String(o.city || '').trim() || '—'; const r = byCity[c] || (byCity[c] = { n: 0, ok: 0, bad: 0 }); r.n++; if (o.status === PAID) r.ok++; if (o.status === 'ملغي') r.bad++; });
+  const cities = Object.entries(byCity).filter(([, r]) => r.n >= 3).sort((a, b) => b[1].n - a[1].n).slice(0, 5);
+  const B = `<div class="card p-4"><p class="font-black text-sm mb-3">🧭 مسار الطلبات (الدفع عند الاستلام)</p>${total ? `<div class="space-y-2">${steps.map(([l, v, c]) => `<div><div class="flex justify-between text-[11px] font-bold mb-0.5"><span>${l}</span><span class="text-zinc-300">${v}</span></div><div class="h-2 rounded-full bg-black border border-[#242429] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.round(v / mx * 100)}%;background:${c}"></div></div></div>`).join('')}</div>
+    <div class="grid grid-cols-2 gap-2 mt-3"><div class="rounded-xl bg-black/40 border border-[#1f2432] p-2.5"><p class="text-lg font-black ${delRate != null && delRate < 70 ? 'text-amber-300' : 'text-emerald-300'}">${delRate == null ? '—' : delRate + '%'}</p><p class="text-[10px] text-zinc-400 font-bold">نسبة التسليم (من اللي خرجو)</p></div><div class="rounded-xl bg-black/40 border border-[#1f2432] p-2.5"><p class="text-lg font-black ${cancRate > 25 ? 'text-red-300' : 'text-white'}">${cancRate}%</p><p class="text-[10px] text-zinc-400 font-bold">نسبة الإلغاء</p></div></div>
+    ${cities.length ? `<p class="text-[11px] text-zinc-400 font-black mt-3 mb-1">حسب المدينة (3 طلبات ولا كثر)</p><div class="space-y-1">${cities.map(([c, r]) => `<div class="flex justify-between text-[11px] bg-black/40 rounded-lg px-2 py-1"><span class="font-bold">${esc(c)} • ${r.n}</span><span class="text-zinc-400">✅ ${r.ok} • ❌ ${r.bad}</span></div>`).join('')}</div>` : ''}` : '<p class="text-xs text-zinc-500">ما كاين حتى طلب ف هاد الفترة.</p>'}</div>`;
+  // C) منتجات تستاهل الإشهار
+  const ads = adScore();
+  const C = `<div class="card p-4"><p class="font-black text-sm mb-1">🏆 منتجات تستاهل الإشهار</p><p class="text-[10px] text-zinc-500 mb-3">كيتحسبو على الهامش والمبيعات والمخزون والتصاوير والوصف.</p>${ads.length ? `<div class="space-y-2">${ads.map(({ p: x, sc, why, warn }) => `<div class="rounded-xl bg-black border border-[#242429] p-2.5"><div class="flex justify-between gap-2 items-start"><p class="text-[13px] font-black truncate">${esc(String(x.name).slice(0, 46))}</p><span class="shrink-0 px-2 py-0.5 rounded-full bg-[#DC0A14]/20 text-[#ff6b72] text-[10px] font-black">${sc}/100</span></div><p class="text-[10px] text-zinc-400 mt-0.5">${esc(x.price)} MAD${why.length ? ' • ' + esc(why.join(' • ')) : ''}</p>${warn.length ? `<p class="text-[10px] text-amber-300 mt-0.5">⚠️ ${esc(warn.join(' • '))}</p>` : ''}<button onclick="cmdCampaign('${esc(String(x.id)).replace(/'/g, "")}')" class="btn bg-[#DC0A14] text-[10px] py-1 mt-1.5">📣 دير ليه حملة</button></div>`).join('')}</div>` : '<p class="text-xs text-zinc-500">ما كاين حتى منتج متوفر.</p>'}</div>`;
+  box.innerHTML = `<div class="flex items-center gap-2"><p class="font-black">🚀 مركز القيادة</p><span class="text-[10px] text-zinc-500">شنو دير، فين كتضيع الطلبات، وأشمن منتج تروّج</span></div>${A}<div class="grid lg:grid-cols-2 gap-4">${B}${C}</div>`;
+}
 window.aiAnalyze = async () => {
   const btn = $('ai-analyze'), box = $('ai-analysis'); btn.disabled = true; btn.textContent = '🧠 كيحللو...';
   const range = Number($('d-range').value), p = periodOf(range), all = realOrders();
