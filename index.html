@@ -694,8 +694,6 @@ button,a,.pc{-webkit-tap-highlight-color:transparent}
 button:active:not(:disabled){transform:scale(.975)}
 @keyframes ev-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes ev-fade{from{opacity:0}to{opacity:1}}
-#store-view>*{animation:ev-fade .5s ease both}
-@supports (animation-timeline:view()){.pc,.dmini{animation:ev-rise linear both;animation-timeline:view();animation-range:entry 0% entry 38%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 ::selection{background:var(--l-red);color:#fff}
 :focus-visible{outline:2px solid var(--l-red);outline-offset:2px}
@@ -797,6 +795,70 @@ html body #order-success-modal a#os-wa{color:#052e16!important}
 }
 </style>
 
+
+<style id="ev-motion">
+/* ===== ELVON Motion System: transform/opacity فقط، CSS + JS خفيف (بلا مكتبات) ===== */
+:root{--ev-ease:cubic-bezier(.22,1,.36,1)}
+@keyframes evUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes evReveal{from{opacity:0;transform:translateY(34px) scale(.95);clip-path:inset(0 0 100% 0 round 4px)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 4px)}}
+@keyframes evFloat{0%,100%{transform:translate3d(0,0,0) scale(1.03)}50%{transform:translate3d(0,-7px,0) scale(1.03)}}
+@keyframes evDrift{0%{transform:translate3d(-8%,-6%,0) scale(1)}100%{transform:translate3d(10%,8%,0) scale(1.18)}}
+@keyframes evPop{from{opacity:0;transform:translateY(18px) scale(.965)}to{opacity:1;transform:none}}
+@keyframes evBump{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}}
+@keyframes evRing{from{box-shadow:0 0 0 0 rgba(43,227,123,.55)}to{box-shadow:0 0 0 14px rgba(43,227,123,0)}}
+@keyframes evSwap{from{opacity:.15;transform:scale(1.035)}to{opacity:1;transform:none}}
+@keyframes evToast{from{opacity:0;transform:translateX(-18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes evLoad{from{transform:scaleX(0)}to{transform:scaleX(.88)}}
+/* دخول الهيرو: متدرج */
+.ev3-hero .ev3-chip{animation:evUp .8s var(--ev-ease) .05s backwards}
+.ev3-hero h1{animation:evUp 1s var(--ev-ease) .16s backwards}
+.ev3-hero .ev3-sub{animation:evUp .9s var(--ev-ease) .42s backwards}
+.ev3-hero .ev3-cta{animation:evUp .9s var(--ev-ease) .56s backwards}
+.ev3-hero .ev3-trust{animation:evUp .9s var(--ev-ease) .7s backwards}
+.ev3-feat.on{animation:evReveal 1.15s var(--ev-ease) .3s backwards}
+.ev3-feat{translate:0 var(--py,0px);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out}
+.ev3-feat img{animation:evFloat 7s ease-in-out 1.6s infinite}
+/* ضو أحمر كيتحرك + كيتبع الماوس */
+.ev-orb{position:absolute;z-index:-1;inset-inline-end:-6%;top:-18%;width:460px;height:460px;pointer-events:none;transform:translate3d(calc(var(--mx,0)*46px),calc(var(--my,0)*34px),0);transition:transform .5s ease-out}
+.ev-orb::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,60,50,.42),rgba(218,41,28,.12) 45%,transparent 70%);animation:evDrift 14s ease-in-out infinite alternate}
+@media(max-width:767px){.ev-orb{width:300px;height:300px}.ev-orb::after{animation:none}}
+/* ظهور عند السكرول (JS كيزيد الكلاسات، وإلا ما خدمش JS كلشي باين) */
+.ev-rv{opacity:0;transform:translate3d(0,24px,0)}
+.ev-rv.in{opacity:1;transform:none;transition:opacity .7s ease,transform .8s var(--ev-ease);transition-delay:var(--d,0ms)}
+/* بطاقات المنتجات: تكبير الصورة + ميلان ثلاثي الأبعاد + ضو أحمر */
+.pc .pi img{transition:transform .7s var(--ev-ease)}
+@media(hover:hover) and (pointer:fine){
+ .pc:hover .pi img{transform:scale(1.07)}
+ html body .pc.ev-t:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);transition:transform .15s ease-out,box-shadow .3s,border-color .3s}
+ .pc:hover::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(218,41,28,.55),0 0 28px rgba(218,41,28,.18)}
+}
+.pc .v2-off,.pc .ptag{transform-origin:center}
+.pc:hover .v2-off{animation:evBump .5s ease}
+/* إضافة للسلة */
+.pc .padd.done{animation:evRing .8s ease-out}
+.ev-bump{animation:evBump .45s var(--ev-ease)}
+.ev-fly{position:fixed;z-index:200;width:12px;height:12px;border-radius:50%;background:var(--l-red,#DA291C);box-shadow:0 0 14px rgba(218,41,28,.8);pointer-events:none;left:0;top:0}
+/* معرض الصور */
+#detail-main-img.ev-sw{animation:evSwap .5s var(--ev-ease)}
+.pdp-thumb{transition:transform .25s var(--ev-ease),border-color .2s,opacity .2s}
+.pdp-thumb[class*="border-[#DC0A14]"]{transform:scale(1.07)}
+.pdp-thumb:not([class*="border-[#DC0A14]"]){opacity:.72}
+/* ELVON AI + إشعارات + تحميل */
+#elvon-ai-modal:not(.hidden) .eai-shell{animation:evPop .5s var(--ev-ease) backwards}
+#elvon-ai-modal:not(.hidden)>div:first-child{animation:evFade2 .4s ease backwards}
+@keyframes evFade2{from{opacity:0}to{opacity:1}}
+.eai-msg-ai,.eai-msg-user{animation:evUp .45s var(--ev-ease) backwards}
+#toast-container>*{animation:evToast .45s var(--ev-ease) backwards}
+#cart-panel{transition:transform .4s var(--ev-ease)!important}
+#ev-load{position:fixed;top:0;left:0;right:0;height:2px;z-index:300;background:linear-gradient(90deg,#DA291C,#FF8A5B);transform-origin:left;animation:evLoad 2.6s cubic-bezier(.1,.8,.2,1) forwards;pointer-events:none;transition:opacity .4s}
+#ev-load.done{animation:none;transform:scaleX(1);opacity:0}
+/* زر إيقاف الحركة */
+.ev-pause{position:absolute;top:12px;inset-inline-start:12px;z-index:3;font:700 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:rgba(255,255,255,.7);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:2px;padding:6px 8px;cursor:pointer;direction:ltr}
+.ev-pause:hover{color:#fff;border-color:rgba(255,255,255,.4)}
+html.ev-still .ev-orb::after,html.ev-still .ev3-feat img{animation:none!important}
+html.ev-still .ev-orb{transform:none!important}
+@media (prefers-reduced-motion:reduce){.ev-rv{opacity:1!important;transform:none!important}.ev-pause{display:none}}
+</style>
 </head>
 <body class="antialiased selection:bg-[#DC0A14] selection:text-white pb-16 sm:pb-0">
     <!-- عملة ELVON -->
@@ -952,6 +1014,7 @@ html body #order-success-modal a#os-wa{color:#052e16!important}
         <!-- Hero (v3) -->
         <section id="ev3-hero" class="ev3-hero" aria-label="ELVON STORE">
             <div>
+                <span class="ev-orb" aria-hidden="true"></span>
                 <p class="ev3-chip"><i></i>ELVON // ONLINE • TANGIER</p>
                 <p class="ev3-eyebrow">ELVON STORE • طنجة</p>
                 <h1>إكسسوارات الهاتف.<span>كل ما تحتاج ف بلاصة وحدة.</span></h1>
@@ -5326,5 +5389,88 @@ html body #order-success-modal a#os-wa{color:#052e16!important}
         })();
     </script>
     <script src="elvon-ai-boost.js"></script>
+
+<script>
+/* ELVON Motion: IntersectionObserver + rAF، بلا مكتبات. وإلا فشل كلشي كيبقى باين. */
+(function () { try {
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var FINE = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  var root = document.documentElement;
+  try { if (RM || localStorage.getItem('ev_still') === '1') root.classList.add('ev-still'); } catch (e) { if (RM) root.classList.add('ev-still'); }
+  var still = function () { return root.classList.contains('ev-still'); };
+
+  /* شريط تحميل رقيق بلوغو ELVON ألوان */
+  var bar = document.createElement('div'); bar.id = 'ev-load'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar);
+  var t0 = Date.now(), chk = setInterval(function () {
+    var ok = typeof products !== 'undefined' && products && products.length > 0;
+    if ((ok && Date.now() - t0 > 500) || Date.now() - t0 > 7000) { clearInterval(chk); bar.classList.add('done'); setTimeout(function () { bar.remove(); }, 600); }
+  }, 250);
+
+  /* ظهور متدرج عند السكرول */
+  var io = null;
+  if (!RM && 'IntersectionObserver' in window) {
+    io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var el = e.target; el.classList.add('in'); io.unobserve(el); setTimeout(function () { el.classList.remove('ev-rv', 'in'); el.style.removeProperty('--d'); }, 1300); } }); }, { rootMargin: '0px 0px -5% 0px', threshold: .06 });
+  }
+  function tag(el, d) { if (!io || el.dataset.rv) return; el.dataset.rv = '1'; el.style.setProperty('--d', d + 'ms'); el.classList.add('ev-rv'); io.observe(el); }
+  function scan() {
+    if (!io) return;
+    var n = 0; document.querySelectorAll('.pc:not([data-rv]),.dmini:not([data-rv])').forEach(function (c) { tag(c, (n++ % 6) * 70); });
+    document.querySelectorAll('.deal-box:not([data-rv]),.ev-h2:not([data-rv]),#ev-new:not([data-rv]),#support-section>div:not([data-rv])').forEach(function (c, i) { tag(c, i * 90); });
+  }
+  var q = 0; function schedule() { if (q) return; q = requestAnimationFrame(function () { q = 0; scan(); }); }
+  ['store-products-grid', 'deals-banner-grid', 'ev-new'].forEach(function (id) { var el = document.getElementById(id); if (el) new MutationObserver(schedule).observe(el, { childList: true, subtree: true }); });
+  scan(); setTimeout(scan, 1200); setTimeout(scan, 3500);
+
+  /* ميلان 3D + ضو ديال الماوس (غير ف الكومبيوتر) */
+  if (FINE && !RM) {
+    var last = null, raf = 0, ev = null;
+    var reset = function (c) { c.classList.remove('ev-t'); c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); };
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || still()) return; ev = e; if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0; var t = ev.target, c = t && t.closest ? t.closest('.pc,.ev3-feat') : null;
+        if (last && last !== c) { reset(last); last = null; }
+        if (c) { var r = c.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width - .5, py = (ev.clientY - r.top) / r.height - .5; var k = c.classList.contains('ev3-feat') ? 6 : 7; c.classList.add('ev-t'); c.style.setProperty('--ry', (px * k).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-py * k).toFixed(2) + 'deg'); last = c; }
+        var h = document.getElementById('ev3-hero'); if (h && h.contains(ev.target)) { var hr = h.getBoundingClientRect(); h.style.setProperty('--mx', (((ev.clientX - hr.left) / hr.width) * 2 - 1).toFixed(3)); h.style.setProperty('--my', (((ev.clientY - hr.top) / hr.height) * 2 - 1).toFixed(3)); }
+      });
+    }, { passive: true });
+  }
+
+  /* باراليكس خفيف للصورة المميزة */
+  if (!RM) {
+    var pr = 0; window.addEventListener('scroll', function () {
+      if (pr || still()) return; pr = requestAnimationFrame(function () { pr = 0; var f = document.getElementById('ev3-feat'); if (f && scrollY < 900) f.style.setProperty('--py', Math.min(36, scrollY * .07).toFixed(1) + 'px'); });
+    }, { passive: true });
+  }
+
+  /* السلة: نبضة على العداد + نقطة كتطير من الزر للسلة */
+  ['cart-count-badge', 'bn-cart-badge'].forEach(function (id) { var el = document.getElementById(id); if (el) new MutationObserver(function () { el.classList.remove('ev-bump'); void el.offsetWidth; el.classList.add('ev-bump'); }).observe(el, { childList: true, characterData: true, subtree: true }); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.padd'); if (!b || RM || !b.animate) return;
+    setTimeout(function () { if (b.classList.contains('done')) fly(b); }, 0);
+  }, true);
+  function fly(b) {
+    var tgt = null; document.querySelectorAll('#bottom-nav button[onclick*="toggleCartDrawer"],header button[onclick*="toggleCartDrawer"]').forEach(function (x) { var r = x.getBoundingClientRect(); if (!tgt && r.width > 0 && r.bottom > 0 && r.top < innerHeight) tgt = r; });
+    if (!tgt) return; var s = b.getBoundingClientRect(), d = document.createElement('div'); d.className = 'ev-fly'; document.body.appendChild(d);
+    var x0 = s.left + s.width / 2 - 6, y0 = s.top + s.height / 2 - 6, x1 = tgt.left + tgt.width / 2 - 6, y1 = tgt.top + tgt.height / 2 - 6;
+    var a = d.animate([{ transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(1)', opacity: 1 }, { transform: 'translate(' + (x0 + (x1 - x0) * .5) + 'px,' + (Math.min(y0, y1) - 60) + 'px) scale(.8)', opacity: 1, offset: .5 }, { transform: 'translate(' + x1 + 'px,' + y1 + 'px) scale(.3)', opacity: .2 }], { duration: 700, easing: 'cubic-bezier(.4,0,.2,1)' });
+    a.onfinish = function () { d.remove(); };
+  }
+
+  /* انتقال ناعم بين صور المعرض */
+  if (typeof setDetailImg === 'function') {
+    var _sd = setDetailImg; setDetailImg = function (i) { _sd.apply(this, arguments); var im = document.getElementById('detail-main-img'); if (im && !RM) { im.classList.remove('ev-sw'); void im.offsetWidth; im.classList.add('ev-sw'); } };
+  }
+
+  /* زر إيقاف الحركة */
+  var hero = document.getElementById('ev3-hero');
+  if (hero && !RM) {
+    var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'ev-pause'; pb.setAttribute('aria-pressed', still() ? 'true' : 'false');
+    var lab = function () { pb.textContent = still() ? '▶ MOTION' : '❚❚ MOTION'; pb.setAttribute('aria-label', still() ? 'تشغيل الحركة' : 'إيقاف الحركة'); pb.setAttribute('aria-pressed', still() ? 'true' : 'false'); }; lab();
+    pb.onclick = function () { root.classList.toggle('ev-still'); try { localStorage.setItem('ev_still', still() ? '1' : '0'); } catch (e) {} lab(); };
+    hero.appendChild(pb);
+  }
+} catch (err) { try { console.warn('ev-motion', err); } catch (e) {} } })();
+</script>
 </body>
 </html>
