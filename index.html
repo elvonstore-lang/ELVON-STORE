@@ -722,6 +722,25 @@ h1,h2,h3,.ev-h2,.ev3-hero h1,#product-view h1{font-family:var(--f-head)!importan
 #product-view p,#product-view li{line-height:1.85}
 #bottom-nav button{font-weight:600!important}
 .ev-benefits{font-weight:500!important;font-size:12px}
+/* صفحة التأكيد بعد الطلب (luxe) */
+#order-success-modal>div:nth-child(2){background:var(--l-black)!important;border:1px solid var(--l-hair)!important;border-radius:6px!important;color:#fff}
+#order-success-modal #os-icon{border-radius:50%;background:var(--l-red)!important;box-shadow:0 0 0 8px rgba(218,41,28,.15),0 0 40px rgba(218,41,28,.35)!important}
+#order-success-modal h3{color:#fff!important;font-family:var(--f-head)!important}
+#order-success-modal #os-text{color:var(--l-grey)!important}
+#order-success-modal [class*="rounded-2xl"],#order-success-modal [class*="rounded-xl"]{border-radius:2px!important}
+#order-success-modal .bg-elvon-black{background:var(--l-card)!important;border-color:var(--l-hair)!important}
+#order-success-modal #os-total{color:#fff!important}
+#order-success-modal #os-id{color:#FF5A62!important;letter-spacing:.06em}
+#order-success-modal button[class*="bg-[#DC0A14]"]{background:var(--l-red)!important}
+#order-success-modal button.bg-elvon-black{background:transparent!important;border:1px solid rgba(255,255,255,.3)!important;color:#fff!important}
+html body #order-success-modal button,html body #order-success-modal button.text-white{color:#fff!important}
+html body #order-success-modal a#os-wa{color:#052e16!important}
+/* زووم الصورة ف صفحة المنتج */
+.pdp-main{cursor:zoom-in;touch-action:manipulation}
+.pdp-main #detail-main-img{transition:transform .25s ease;transform-origin:var(--zx,50%) var(--zy,50%);will-change:transform}
+.pdp-main.zoomed{cursor:zoom-out;touch-action:none}
+.pdp-main.zoomed #detail-main-img{transform:scale(2.2);transition:transform .2s ease}
+
 #ev-new{margin:4px 0 2px}
 .ev-new-h{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px}
 .ev-new-tag{font:700 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:var(--l-red);border:1px solid var(--l-red);border-radius:2px;padding:6px 8px}
@@ -2826,6 +2845,14 @@ h1,h2,h3,.ev-h2,.ev3-hero h1,#product-view h1{font-family:var(--f-head)!importan
         }
         (function () { const _r = renderDealsRows; renderDealsRows = function () { _r.apply(this, arguments); try { ev3Hero(); evNew(); } catch (e) {} }; })();
         (function () { let n = 0; const iv = setInterval(() => { try { evNew(); } catch (e) {} if (++n > 25) clearInterval(iv); }, 800); })();
+
+        // زووم الصورة: كليك/ضغطة كتكبر، وتحريك الماوس/الصبع كيبدل بلاصة الزووم، وضغطة أخرى كترجعها
+        (function () {
+            const mv = (e, box) => { const r = box.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; box.style.setProperty('--zx', Math.max(0, Math.min(100, (t.clientX - r.left) / r.width * 100)) + '%'); box.style.setProperty('--zy', Math.max(0, Math.min(100, (t.clientY - r.top) / r.height * 100)) + '%'); };
+            document.addEventListener('click', e => { const box = e.target.closest && e.target.closest('.pdp-main'); if (!box || e.target.closest('button')) return; if (!box.classList.contains('zoomed')) mv(e, box); box.classList.toggle('zoomed'); });
+            document.addEventListener('mousemove', e => { const box = e.target.closest && e.target.closest('.pdp-main.zoomed'); if (box) mv(e, box); });
+            document.addEventListener('touchmove', e => { const box = e.target.closest && e.target.closest('.pdp-main.zoomed'); if (box) { mv(e, box); e.preventDefault(); } }, { passive: false });
+        })();
         function bnHome() { switchView('store'); resetFilters(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         function bnCats() { switchView('store'); const el = document.getElementById('category-pills'); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 76; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } }
 
