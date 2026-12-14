@@ -9,7 +9,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Readex+Pro:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tw.css?v=20261130a">
 <style>
   :root { --cyan:#3be3ff; --red:#ff2a36; --ink:#05060b; --panel:#0b0f1a; --line:rgba(148,190,230,.12); --mut:#8fa1ba; }
@@ -105,8 +105,102 @@
   #c-seg button.on, .seg.on { background:var(--red); border-color:transparent; color:#fff; }
   #bell-panel { border-color:rgba(59,227,255,.2); }
 </style>
+
+<style id="mk-v2">
+/* ===== ELVON Marketing v2: زجاج غامق + أحمر ELVON، شريط جانبي بأيقونات ===== */
+:root{--cyan:#ff5a52;--red:#E5322D;--ink:#08080A;--panel:rgba(20,20,26,.72);--line:rgba(255,255,255,.08);--mut:#9a9aa6}
+body{font-family:'Readex Pro','Cairo',sans-serif;background:#08080A}
+body::before{background:radial-gradient(55% 38% at 85% -8%,rgba(229,50,45,.20),transparent 70%),radial-gradient(45% 35% at 8% 105%,rgba(240,120,40,.10),transparent 70%)}
+.hero .title{font-family:'Noto Kufi Arabic','Readex Pro',sans-serif;font-weight:800}
+.hero .eyebrow,.dept-h small{color:#ff7a72}
+.status{border-color:rgba(229,50,45,.35);background:rgba(229,50,45,.08)}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012)),rgba(16,16,21,.78);border-color:var(--line);border-radius:1.15rem;box-shadow:0 18px 40px -26px #000,inset 0 1px 0 rgba(255,255,255,.04)}
+.card:hover{border-color:rgba(229,50,45,.35)}
+.kpi p:last-child{font-family:'Sora','Readex Pro',sans-serif;font-weight:700;letter-spacing:-.02em}
+.inp{background:rgba(8,8,11,.7);border-color:rgba(255,255,255,.1)}
+.inp:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(229,50,45,.18)}
+.text-cyan-300{color:#ff8a83!important}
+::selection{background:var(--red);color:#fff}
+.btn.bg-\[\#DC0A14\]{background:linear-gradient(135deg,#F0403A,#C8201A)!important;box-shadow:0 10px 24px -12px rgba(229,50,45,.9)}
+header.sticky{background:rgba(8,8,10,.72)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#bell-btn{background:rgba(255,255,255,.04)!important;border-color:var(--line)!important}
+.mk-ic{width:20px;height:20px;flex:none;display:block}
+.inp.w-auto{width:auto}
+#bell-btn .mk-ic{width:18px;height:18px}
+.dept{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 7%,transparent),transparent 60%),rgba(14,14,19,.8)}
+#bell-panel{border-color:rgba(229,50,45,.25)}
+/* شريط جانبي (كومبيوتر) */
+#mk-side,#mk-dock,#mk-sheet{margin:0!important}
+#mk-side{display:none}
+#mk-dock,#mk-sheet{display:none}
+.mk-bd{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--red);color:#fff;font-size:10px;font-weight:800;display:inline-grid;place-items:center;font-family:'Sora',sans-serif;box-shadow:0 0 12px rgba(229,50,45,.7)}
+.mk-bd.hidden{display:none}
+@media(min-width:1024px){
+  body{padding-inline-end:84px}
+  #mk-side{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;right:0;z-index:40;width:72px;padding:12px 10px;background:rgba(10,10,13,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-inline-start:1px solid var(--line);transition:width .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s;overflow:hidden}
+  #mk-side:hover,#mk-side:focus-within{width:250px;box-shadow:-30px 0 60px -20px rgba(0,0,0,.8)}
+  .mk-logo{display:flex;align-items:center;gap:10px;padding:2px 6px 14px;white-space:nowrap}
+  .mk-logo b{font-family:'Sora',sans-serif;font-size:15px;letter-spacing:.04em;display:flex;flex-direction:column;line-height:1.1;opacity:0;transition:opacity .15s}
+  .mk-logo small{font-size:8px;letter-spacing:.3em;color:#ff7a72;font-weight:600}
+  #mk-side:hover .mk-logo b,#mk-side:focus-within .mk-logo b{opacity:1}
+  .mk-nav{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;display:flex;flex-direction:column;gap:2px}
+  .mk-nav::-webkit-scrollbar{display:none}
+  .mk-grp{font-size:10px;letter-spacing:.14em;color:#6f6f7b;font-weight:700;margin:12px 8px 4px;white-space:nowrap;height:12px;overflow:hidden;position:relative}
+  #mk-side .mk-grp{color:transparent}
+  #mk-side .mk-grp::before{content:"";position:absolute;inset:50% 4px auto;height:1px;background:var(--line)}
+  #mk-side:hover .mk-grp,#mk-side:focus-within .mk-grp{color:#7d7d89}
+  #mk-side:hover .mk-grp::before,#mk-side:focus-within .mk-grp::before{display:none}
+  .mk-it{position:relative;display:flex;align-items:center;gap:12px;height:42px;padding:0 11px;border-radius:12px;border:1px solid transparent;background:transparent;color:#a9a9b5;white-space:nowrap;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+  .mk-it:hover{background:rgba(255,255,255,.06);color:#fff}
+  .mk-it.on{background:linear-gradient(135deg,rgba(240,64,58,.95),rgba(200,32,26,.95))!important;color:#fff!important;box-shadow:0 8px 22px -10px rgba(229,50,45,.95)}
+  .mk-lb{opacity:0;transition:opacity .15s}
+  #mk-side:hover .mk-lb,#mk-side:focus-within .mk-lb{opacity:1}
+  .mk-it .mk-bd{position:absolute;top:5px;inset-inline-end:7px;min-width:15px;height:15px;font-size:9px}
+  #mk-side:hover .mk-it .mk-bd,#mk-side:focus-within .mk-it .mk-bd{top:50%;transform:translateY(-50%);inset-inline-end:10px}
+  .tabs-bar{display:none}
+}
+/* dock (هاتف) */
+@media(max-width:1023px){
+  #mk-dock{display:flex;position:fixed;z-index:40;inset-inline:12px;bottom:calc(10px + env(safe-area-inset-bottom));height:62px;padding:6px;gap:2px;border-radius:22px;background:rgba(14,14,18,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 18px 40px -12px #000}
+  .mk-d{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:16px;border:0;background:transparent;color:#9a9aa6;font-size:10px;font-weight:600;cursor:pointer;transition:background .15s,color .15s,transform .15s}
+  .mk-d:active{transform:scale(.94)}
+  .mk-d.on{background:linear-gradient(135deg,rgba(240,64,58,.95),rgba(200,32,26,.95));color:#fff;box-shadow:0 8px 20px -10px rgba(229,50,45,.95)}
+  .mk-d .mk-bd{position:absolute;top:2px;inset-inline-end:8px;min-width:15px;height:15px;font-size:9px}
+  main{padding-bottom:96px}
+  #mk-sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);align-items:flex-end}
+  #mk-sheet:not(.hidden){display:flex}
+  .mk-pan{width:100%;max-height:82vh;overflow:auto;padding:14px 14px calc(18px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:rgba(18,18,23,.96);border:1px solid var(--line);animation:mksl .25s cubic-bezier(.2,.8,.2,1)}
+  @keyframes mksl{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  .mk-pan-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .mk-pan-h b{font-family:'Noto Kufi Arabic',sans-serif;font-size:15px}
+  .mk-pan-h button{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.07);display:grid;place-items:center}
+  .mk-grp{font-size:11px;color:#7d7d89;font-weight:700;margin:12px 4px 6px}
+  .mk-gr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .mk-g{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#d6d6de;font-size:11px;font-weight:600;text-align:center}
+  .mk-g.on{background:linear-gradient(135deg,rgba(240,64,58,.95),rgba(200,32,26,.95));color:#fff;border-color:transparent}
+  .mk-g .mk-bd{position:absolute;top:4px;inset-inline-end:6px;min-width:15px;height:15px;font-size:9px}
+  .tabs-bar{display:none}
+}
+/* بورد الموظفين */
+.stf-h{display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem}
+.stf-h .mk-ic{color:var(--c)}
+.stf-h b{font-family:'Noto Kufi Arabic',sans-serif;font-weight:800;font-size:.95rem}
+.stf-h span{margin-inline-start:auto;font-size:.68rem;font-weight:700;color:#9a9aa6}
+.stf-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.6rem}
+.stf{position:relative;display:flex;gap:.65rem;align-items:center;text-align:right;padding:.65rem;border-radius:1rem;border:1px solid var(--line);background:rgba(255,255,255,.03);transition:border-color .15s,transform .15s}
+.stf:hover{border-color:var(--c);transform:translateY(-1px)}
+.stf .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#0b0b0e;background:var(--c);flex:none}
+.stf b{font-size:.82rem;display:block}
+.stf small{font-size:.66rem;color:#9a9aa6;display:block;line-height:1.35}
+.stf .go{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:.66rem;font-weight:700;color:var(--c)}
+.stf .go .mk-ic{width:13px;height:13px}
+.stf .al{position:absolute;top:8px;inset-inline-end:8px;font-size:.62rem;font-weight:800;padding:1px 7px;border-radius:99px;background:rgba(229,50,45,.18);color:#ff8a83;border:1px solid rgba(229,50,45,.4)}
+.stf .al.hi{background:var(--red);color:#fff;box-shadow:0 0 12px rgba(229,50,45,.6)}
+</style>
 </head>
 <body class="min-h-screen">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol><symbol id="i-team" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3.5"/><path d="M12 8V4.5M9 13.5h.01M15 13.5h.01M9.5 17h5"/><circle cx="12" cy="3.5" r="1.2"/></symbol><symbol id="i-orders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></symbol><symbol id="i-confirm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.2 3 3 5-6"/></symbol><symbol id="i-customers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/></symbol><symbol id="i-thanks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol><symbol id="i-products" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol><symbol id="i-campaign" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3a1 1 0 0 0 1 1h2l4.5 4V7L6 10H4a1 1 0 0 0-1 1z"/><path d="M14.5 8.5a5 5 0 0 1 0 7M17.5 5.5a9 9 0 0 1 0 13"/></symbol><symbol id="i-ads" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol><symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></symbol><symbol id="i-social" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="12" rx="2.5"/><path d="m17 10.5 4-2.3v7.6l-4-2.3"/></symbol><symbol id="i-traffic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></symbol><symbol id="i-assist" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.5A8 8 0 1 1 21 12z"/><path d="M9 11.5h.01M12 11.5h.01M15 11.5h.01"/></symbol><symbol id="i-dev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></symbol><symbol id="i-admin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9 5.5 4h13L20 9M4 9v11h16V9M4 9h16M10 20v-6h4v6"/></symbol><symbol id="i-sys" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></symbol><symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></symbol><symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></symbol><symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8 7.5 9.5 4.4-1.5 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></symbol></svg>
+
 <!-- ELVON Marketing AI: صفحة منفاصلة على الموقع وعلى لوحة التحكم.
      كتجمع الزبناء اللي تسلمو الطلب ديالهم، والذكاء الاصطناعي كيكتب ليهم رسائل شخصية، والمدير كيصيفطهم بيدو ف واتساب. -->
 <header class="sticky top-0 z-20 bg-black/90 border-b border-[#242429]">
@@ -116,7 +210,7 @@
       <div><p class="font-black text-sm" dir="ltr">ELVON <span class="text-[#DC0A14]">Marketing AI</span></p><p class="text-[10px] text-zinc-400 font-bold">العروض للزبناء ديالك ف واتساب</p></div>
     </div>
     <div class="relative flex items-center gap-2">
-      <button id="bell-btn" onclick="toggleBell()" class="relative w-9 h-9 rounded-xl bg-[#0b0f1a] border border-[#242429] grid place-items-center text-base" aria-label="الإشعارات">🔔<span id="bell-count" class="hidden absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DC0A14] text-[10px] font-black grid place-items-center">0</span></button>
+      <button id="bell-btn" onclick="toggleBell()" class="relative w-9 h-9 rounded-xl bg-[#0b0f1a] border border-[#242429] grid place-items-center text-base" aria-label="الإشعارات"><svg class="mk-ic"><use href="#i-bell"/></svg><span id="bell-count" class="hidden absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DC0A14] text-[10px] font-black grid place-items-center">0</span></button>
       <div id="bell-panel" class="hidden absolute left-0 top-11 w-72 card p-3 space-y-1 z-30 shadow-2xl"></div>
     </div>
     <button id="logout" onclick="logout()" class="hidden text-[11px] text-zinc-400 font-bold hover:text-white">خروج</button>
@@ -151,32 +245,9 @@
 
     <button id="radar-strip" onclick="tab('team');document.getElementById('radar-box').scrollIntoView({behavior:'smooth'})" class="hidden w-full card p-3 flex items-center gap-3 text-right border-[#DC0A14]"></button>
 
-    <div class="qa" aria-label="إجراءات سريعة">
-      <button onclick="tab('confirm')"><span class="ic">✅</span>كأكد الطلبات</button>
-      <button onclick="tab('campaign')"><span class="ic">✨</span>حملة جديدة</button>
-      <button onclick="tab('team')"><span class="ic">🤖</span>شوف فريق AI</button>
-      <button onclick="tab('customers')"><span class="ic">👥</span>الزبناء</button>
-    </div>
-    <nav class="tabs-bar flex gap-1.5 overflow-x-auto" aria-label="أقسام">
-      <button onclick="tab('dashboard')" data-tab="dashboard" class="tab btn border border-[#242429] on shrink-0">📈 لوحة المتجر</button>
-      <button onclick="tab('social')" data-tab="social" class="tab btn border border-[#242429] shrink-0">🎬 المحتوى</button>
-      <button onclick="tab('traffic')" data-tab="traffic" class="tab btn border border-[#242429] shrink-0">👁️ الزيارات</button>
-      <button onclick="tab('ads')" data-tab="ads" class="tab btn border border-[#242429] shrink-0">📣 الإعلانات</button>
-      <button onclick="tab('dev')" data-tab="dev" class="tab btn border border-[#242429] shrink-0">🛠️ التطوير</button>
-      <button onclick="tab('assist')" data-tab="assist" class="tab btn border border-[#242429] shrink-0">💬 المساعد</button>
-      <button onclick="tab('orders')" data-tab="orders" class="tab btn border border-[#242429] shrink-0">📋 الطلبات</button>
-      <button onclick="tab('products')" data-tab="products" class="tab btn border border-[#242429] shrink-0">📦 المنتجات</button>
-      <button onclick="tab('campaign')" data-tab="campaign" class="tab btn border border-[#242429] shrink-0">📣 حملة جديدة</button>
-      <button onclick="tab('confirm')" data-tab="confirm" class="tab btn border border-[#242429] shrink-0">✅ التأكيد <span id="confirm-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
-      <button onclick="tab('team')" data-tab="team" class="tab btn border border-[#242429] shrink-0">🤖 فريق ELVON AI <span id="radar-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
-      <button onclick="tab('thanks')" data-tab="thanks" class="tab btn border border-[#242429]">🙏 الشكر <span id="thanks-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#DC0A14] text-[10px]"></span></button>
-      <button onclick="tab('history')" data-tab="history" class="tab btn border border-[#242429]">📊 الحملات</button>
-      <button onclick="tab('coins')" data-tab="coins" class="tab btn border border-[#242429] shrink-0">🎡 العجلة والأكواد</button>
-      <button onclick="tab('customers')" data-tab="customers" class="tab btn border border-[#242429] shrink-0">👥 الزبناء</button>
-      <button onclick="tab('admin')" data-tab="admin" class="tab btn border border-[#242429] shrink-0">🏪 المتجر</button>
-      <button onclick="tab('sys')" data-tab="sys" class="tab btn border border-[#242429] shrink-0">🔌 الربط والسجل</button>
-      <button onclick="tab('settings')" data-tab="settings" class="tab btn border border-[#242429] shrink-0">⚙️ معطيات الشركة</button>
-    </nav>
+<aside id="mk-side" aria-label="الأقسام"><div class="mk-logo"><svg width="30" height="30" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#E5322D" stroke-width="8"/><path d="M64 25 H38 C32 25 28 29 28 35 V65 C28 71 32 75 38 75 H62 C70 75 76 68 77 51" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg><b>ELVON<small>MARKETING</small></b></div><nav class="mk-nav"><p class="mk-grp">القيادة</p><button onclick="tab('dashboard')" data-tab="dashboard" class="tab mk-it"><svg class="mk-ic"><use href="#i-dashboard"/></svg><span class="mk-lb">لوحة المتجر</span></button><button onclick="tab('team')" data-tab="team" class="tab mk-it"><svg class="mk-ic"><use href="#i-team"/></svg><span class="mk-lb">فريق ELVON AI</span><span id="radar-badge" class="mk-bd hidden"></span></button><button onclick="tab('assist')" data-tab="assist" class="tab mk-it"><svg class="mk-ic"><use href="#i-assist"/></svg><span class="mk-lb">المساعد</span></button><p class="mk-grp">المبيعات</p><button onclick="tab('orders')" data-tab="orders" class="tab mk-it"><svg class="mk-ic"><use href="#i-orders"/></svg><span class="mk-lb">الطلبات</span></button><button onclick="tab('confirm')" data-tab="confirm" class="tab mk-it"><svg class="mk-ic"><use href="#i-confirm"/></svg><span class="mk-lb">التأكيد</span><span id="confirm-badge" class="mk-bd hidden"></span></button><button onclick="tab('customers')" data-tab="customers" class="tab mk-it"><svg class="mk-ic"><use href="#i-customers"/></svg><span class="mk-lb">الزبناء</span></button><button onclick="tab('thanks')" data-tab="thanks" class="tab mk-it"><svg class="mk-ic"><use href="#i-thanks"/></svg><span class="mk-lb">الشكر</span><span id="thanks-badge" class="mk-bd hidden"></span></button><button onclick="tab('products')" data-tab="products" class="tab mk-it"><svg class="mk-ic"><use href="#i-products"/></svg><span class="mk-lb">المنتجات</span></button><p class="mk-grp">التسويق</p><button onclick="tab('campaign')" data-tab="campaign" class="tab mk-it"><svg class="mk-ic"><use href="#i-campaign"/></svg><span class="mk-lb">حملة جديدة</span></button><button onclick="tab('ads')" data-tab="ads" class="tab mk-it"><svg class="mk-ic"><use href="#i-ads"/></svg><span class="mk-lb">الإعلانات</span></button><button onclick="tab('history')" data-tab="history" class="tab mk-it"><svg class="mk-ic"><use href="#i-history"/></svg><span class="mk-lb">نتائج الحملات</span></button><button onclick="tab('social')" data-tab="social" class="tab mk-it"><svg class="mk-ic"><use href="#i-social"/></svg><span class="mk-lb">المحتوى</span></button><button onclick="tab('traffic')" data-tab="traffic" class="tab mk-it"><svg class="mk-ic"><use href="#i-traffic"/></svg><span class="mk-lb">الزيارات</span></button><button onclick="tab('coins')" data-tab="coins" class="tab mk-it"><svg class="mk-ic"><use href="#i-coins"/></svg><span class="mk-lb">العجلة والأكواد</span></button><p class="mk-grp">النظام</p><button onclick="tab('admin')" data-tab="admin" class="tab mk-it"><svg class="mk-ic"><use href="#i-admin"/></svg><span class="mk-lb">إدارة المتجر</span></button><button onclick="tab('dev')" data-tab="dev" class="tab mk-it"><svg class="mk-ic"><use href="#i-dev"/></svg><span class="mk-lb">التطوير</span></button><button onclick="tab('sys')" data-tab="sys" class="tab mk-it"><svg class="mk-ic"><use href="#i-sys"/></svg><span class="mk-lb">الربط والسجل</span></button><button onclick="tab('settings')" data-tab="settings" class="tab mk-it"><svg class="mk-ic"><use href="#i-settings"/></svg><span class="mk-lb">معطيات الشركة</span></button></nav></aside>
+<nav id="mk-dock" aria-label="تنقل سريع"><button onclick="tab('dashboard')" data-tab="dashboard" class="tab mk-d"><svg class="mk-ic"><use href="#i-dashboard"/></svg><span>لوحتي</span></button><button onclick="tab('orders')" data-tab="orders" class="tab mk-d"><svg class="mk-ic"><use href="#i-orders"/></svg><span>الطلبات</span></button><button onclick="tab('confirm')" data-tab="confirm" class="tab mk-d"><svg class="mk-ic"><use href="#i-confirm"/></svg><span>التأكيد</span><span class="mk-bd mk-bd2 hidden" data-for="confirm-badge"></span></button><button onclick="tab('team')" data-tab="team" class="tab mk-d"><svg class="mk-ic"><use href="#i-team"/></svg><span>الفريق</span><span class="mk-bd mk-bd2 hidden" data-for="radar-badge"></span></button><button onclick="mkSheet(true)" class="mk-d" id="mk-more"><svg class="mk-ic"><use href="#i-more"/></svg><span>المزيد</span></button></nav>
+<div id="mk-sheet" class="hidden" onclick="if(event.target===this)mkSheet(false)"><div class="mk-pan"><div class="mk-pan-h"><b>كل الأقسام</b><button onclick="mkSheet(false)" aria-label="سد"><svg class="mk-ic"><use href="#i-x"/></svg></button></div><p class="mk-grp">القيادة</p><div class="mk-gr"><button onclick="tab('dashboard');mkSheet(false)" data-tab="dashboard" class="tab mk-g"><svg class="mk-ic"><use href="#i-dashboard"/></svg><span>لوحة المتجر</span></button><button onclick="tab('team');mkSheet(false)" data-tab="team" class="tab mk-g"><svg class="mk-ic"><use href="#i-team"/></svg><span>فريق ELVON AI</span><span class="mk-bd mk-bd2 hidden" data-for="radar-badge"></span></button><button onclick="tab('assist');mkSheet(false)" data-tab="assist" class="tab mk-g"><svg class="mk-ic"><use href="#i-assist"/></svg><span>المساعد</span></button></div><p class="mk-grp">المبيعات</p><div class="mk-gr"><button onclick="tab('orders');mkSheet(false)" data-tab="orders" class="tab mk-g"><svg class="mk-ic"><use href="#i-orders"/></svg><span>الطلبات</span></button><button onclick="tab('confirm');mkSheet(false)" data-tab="confirm" class="tab mk-g"><svg class="mk-ic"><use href="#i-confirm"/></svg><span>التأكيد</span><span class="mk-bd mk-bd2 hidden" data-for="confirm-badge"></span></button><button onclick="tab('customers');mkSheet(false)" data-tab="customers" class="tab mk-g"><svg class="mk-ic"><use href="#i-customers"/></svg><span>الزبناء</span></button><button onclick="tab('thanks');mkSheet(false)" data-tab="thanks" class="tab mk-g"><svg class="mk-ic"><use href="#i-thanks"/></svg><span>الشكر</span><span class="mk-bd mk-bd2 hidden" data-for="thanks-badge"></span></button><button onclick="tab('products');mkSheet(false)" data-tab="products" class="tab mk-g"><svg class="mk-ic"><use href="#i-products"/></svg><span>المنتجات</span></button></div><p class="mk-grp">التسويق</p><div class="mk-gr"><button onclick="tab('campaign');mkSheet(false)" data-tab="campaign" class="tab mk-g"><svg class="mk-ic"><use href="#i-campaign"/></svg><span>حملة جديدة</span></button><button onclick="tab('ads');mkSheet(false)" data-tab="ads" class="tab mk-g"><svg class="mk-ic"><use href="#i-ads"/></svg><span>الإعلانات</span></button><button onclick="tab('history');mkSheet(false)" data-tab="history" class="tab mk-g"><svg class="mk-ic"><use href="#i-history"/></svg><span>نتائج الحملات</span></button><button onclick="tab('social');mkSheet(false)" data-tab="social" class="tab mk-g"><svg class="mk-ic"><use href="#i-social"/></svg><span>المحتوى</span></button><button onclick="tab('traffic');mkSheet(false)" data-tab="traffic" class="tab mk-g"><svg class="mk-ic"><use href="#i-traffic"/></svg><span>الزيارات</span></button><button onclick="tab('coins');mkSheet(false)" data-tab="coins" class="tab mk-g"><svg class="mk-ic"><use href="#i-coins"/></svg><span>العجلة والأكواد</span></button></div><p class="mk-grp">النظام</p><div class="mk-gr"><button onclick="tab('admin');mkSheet(false)" data-tab="admin" class="tab mk-g"><svg class="mk-ic"><use href="#i-admin"/></svg><span>إدارة المتجر</span></button><button onclick="tab('dev');mkSheet(false)" data-tab="dev" class="tab mk-g"><svg class="mk-ic"><use href="#i-dev"/></svg><span>التطوير</span></button><button onclick="tab('sys');mkSheet(false)" data-tab="sys" class="tab mk-g"><svg class="mk-ic"><use href="#i-sys"/></svg><span>الربط والسجل</span></button><button onclick="tab('settings');mkSheet(false)" data-tab="settings" class="tab mk-g"><svg class="mk-ic"><use href="#i-settings"/></svg><span>معطيات الشركة</span></button></div></div></div>
 
 <!-- لوحة المتجر -->
     <section id="t-dashboard" class="space-y-4">
@@ -197,7 +268,7 @@
       </div>
       <div class="grid lg:grid-cols-2 gap-4">
         <div class="card p-4"><p class="font-black text-sm mb-3">👥 الزبناء</p><div id="d-cust" class="grid grid-cols-2 gap-2"></div></div>
-        <div class="card p-4"><p class="font-black text-sm mb-2">📡 الزيارات والتحويلات</p><p class="text-xs text-zinc-400 leading-relaxed">الموقع ما كيتبعش الزيارات دابا، فما نقدروش نحسبو نسبة التحويل بصح. باش نبانوها خاصنا Google Analytics أو Meta Pixel، وأنا نقدر نركبهم ليك.</p></div>
+        <div class="card p-4"><div class="flex justify-between items-center mb-3 gap-2"><p class="font-black text-sm">👁️ الزيارات والتحويلات (7 أيام)</p><button onclick="tab('traffic')" class="text-[11px] font-black text-[#ff8a83]">التفاصيل ←</button></div><div id="d-traffic" class="grid grid-cols-2 gap-2"><p class="col-span-2 text-xs text-zinc-500">كنجيب الزيارات…</p></div></div>
       </div>
       <div class="card p-4 space-y-3">
         <div class="flex justify-between items-center gap-2"><p class="font-black text-sm">🧠 ELVON AI يحلل المتجر</p><button id="ai-analyze" onclick="aiAnalyze()" class="btn bg-[#DC0A14]">حلل دابا</button></div>
@@ -494,7 +565,8 @@
         <div class="rounded-xl border border-cyan-400/25 bg-cyan-400/5 p-3 text-[12px]"><p class="font-black text-cyan-300 mb-1">🔧 كيصلحو بوحدهم (بلا ما يسولوك)</p><p class="text-zinc-300 leading-relaxed">كودات التخفيض اللي سالات كيتوقفو • ثمن ولا مخزون مسجل غالط (نص ولا سالب) كيتصلح • الموقع إلا طاح كيتعاود ينشر. كل إصلاح كيتسجل ف السجل. ✍️ الوصف ونصوص الإعلانات كيكتبهم الذكاء الاصطناعي ويتسناو موافقتك، ومن بعد كيتطبقو بوحدهم.</p></div>
       </div>
 
-      <div id="legacy-team" class="hidden space-y-4">
+      <div class="flex items-center gap-2 pt-2"><svg class="mk-ic" style="color:#ff7a72"><use href="#i-team"/></svg><p class="font-black text-sm">الخبراء والرادار (23 شخص)</p><span class="text-[11px] text-zinc-500">كيراقبو الموقع وكيعطيو التنبيهات والمهام</span></div>
+      <div id="legacy-team" class="space-y-4">
 
       <div id="radar-box" class="card p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -506,7 +578,7 @@
       </div>
       <div class="card p-4 space-y-3">
         <div class="flex items-start justify-between gap-3">
-          <div><p class="font-black">🏢 شركة ELVON AI</p><p class="text-[11px] text-zinc-400">25 شخص كيخدمو مع بعضياتهم ويتناقشو بوحدهم. المدير عثمان كيحل الاجتماع، كيختار المواضيع من المعطيات ديال المتجر، وكيصيفط ليك تقرير فيه القرارات اللي خاصها الموافقة ديالك.</p></div>
+          <div><p class="font-black">🏢 شركة ELVON AI</p><p class="text-[11px] text-zinc-400">23 شخص كيخدمو مع بعضياتهم ويتناقشو بوحدهم. المدير عثمان كيحل الاجتماع، كيختار المواضيع من المعطيات ديال المتجر، وكيصيفط ليك تقرير فيه القرارات اللي خاصها الموافقة ديالك.</p></div>
         </div>
         <div id="org" class="space-y-2"></div>
         <label class="flex items-center gap-2 text-xs font-bold text-zinc-300"><input id="auto-daily" type="checkbox" class="w-4 h-4 accent-[#DC0A14]" onchange="setAutoDaily(this.checked)"> 🟢 اجتماع يومي أوتوماتيكي (كيبدا بوحدو ملي كتحل هاد الصفحة، مرة ف النهار)</label>
@@ -953,7 +1025,7 @@ const DEPTS = [
   { k: 'security', label: '🛡️ حماية الموقع', color: '#38bdf8', agents: [['أمين', 'رئيس الأمن'], ['سارة', 'الطلبات المزورة'], ['كريم', 'الحسابات والعملات'], ['هدى', 'الخصوصية والقانون'], ['عمر', 'Firebase والنسخ']] },
   { k: 'dev', label: '🛠️ التطوير والخدمات', color: '#a78bfa', agents: [['مريم', 'تجربة المستخدم والمنتج'], ['رضا', 'السرعة وGoogle'], ['خديجة', 'ELVON AI'], ['أنس', 'خدمات جديدة']] },
   { k: 'aftersales', label: '🤝 ما بعد البيع', color: '#34d399', agents: [['فاطمة', 'خدمة الزبناء'], ['بلال', 'التوصيل والتتبع'], ['زينب', 'الإرجاع والضمان'], ['سفيان', 'التقييمات والشكايات'], ['هبة', 'الوفاء والعملات']] },
-  { k: 'creative', label: '🎬 الاستوديو الإبداعي', color: '#f472b6', agents: [['إلياس', 'المخرج الإبداعي'], ['دنيا', 'المونتاج والصوت'], ['مهدي', 'تصوير المنتجات'], ['ياسمين', 'الهوية والتصاميم']] },
+  { k: 'creative', label: '🎬 الاستوديو الإبداعي', color: '#f472b6', agents: [['إلياس', 'المخرج الإبداعي والمونتاج'], ['مهدي', 'تصوير المنتجات']] },
 ];
 const agentOf = (name) => { if (name === MANAGER.name) return { name, role: MANAGER.role, dept: { color: MANAGER.color } }; for (const d of DEPTS) { const a = d.agents.find(x => x[0] === name); if (a) return { name, role: a[1], dept: d }; } return { name, role: '', dept: DEPTS[0] }; };
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -961,13 +1033,43 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 window.setAutoDaily = (v) => lsSet('elvon_auto_meeting', !!v);
 let meetingRunning = false;
 window.renderTeam = () => {
-  $('org').innerHTML = `<div class="rounded-xl p-2.5 text-center border" style="border-color:${MANAGER.color};background:rgba(220,10,20,.08)"><p class="text-sm font-black">👔 ${MANAGER.name} • ${MANAGER.role}</p><p class="text-[10px] text-zinc-400">كيرفع ليك التقارير</p></div>
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${DEPTS.map(d => `<div class="rounded-xl bg-black border border-[#242429] p-2 space-y-1"><p class="text-[11px] font-black" style="color:${d.color}">${d.label}</p>${d.agents.map(a => `<p class="text-[10px] text-zinc-300 truncate"><b>${a[0]}</b> • ${a[1]}</p>`).join('')}</div>`).join('')}</div>`;
+  renderStaff();
   $('auto-daily').checked = lsGet('elvon_auto_meeting', true);
   const last = meetings[0];
   $('team-status').textContent = last ? `آخر اجتماع: ${new Date(last.createdAt).toLocaleString('ar-MA', { dateStyle: 'short', timeStyle: 'short' })}` : 'مازال ما كان حتى اجتماع';
   if (last && last.report && !meetingRunning) { $('team-report').innerHTML = reportHtml(last, 0); $('team-chat').innerHTML = (last.messages || []).map(bubble).join(''); }
   if (!meetingRunning && $('auto-daily').checked && (!last || Date.now() - (last.createdAt || 0) > 20 * 3600e3) && customers !== undefined) setTimeout(() => runMeeting(true), 1500);
+};
+
+// ===== بورد الموظفين: كل واحد عندو أداة حقيقية وتنبيهاتو من الرادار =====
+const STAFF_TOOL = {
+  'سلمى': ['campaign', 'حملة'], 'يوسف': ['social', 'المحتوى'], 'نادية': ['ads', 'الإعلانات'], 'حمزة': ['products', 'الأثمنة'], 'ريم': ['campaign', 'نصوص الحملة'], 'ليلى': ['customers', 'الزبناء'],
+  'أمين': ['sys', 'الحماية'], 'سارة': ['confirm', 'تأكيد الطلبات'], 'كريم': ['coins', 'العملات'], 'هدى': ['customers', 'الخصوصية'], 'عمر': ['sys', 'الربط'],
+  'مريم': ['products', 'المنتجات'], 'رضا': ['dev', 'السرعة'], 'خديجة': ['team', 'ELVON AI'], 'أنس': ['admin', 'الخدمات'],
+  'فاطمة': ['orders', 'الطلبات'], 'بلال': ['orders', 'التوصيل'], 'زينب': ['orders', 'الإرجاع'], 'سفيان': ['thanks', 'التقييمات'], 'هبة': ['coins', 'الوفاء'],
+  'إلياس': ['social', 'المحتوى والفيديو'], 'مهدي': ['products', 'تصاور المنتجات'],
+};
+const DEPT_ICON = { marketing: 'campaign', security: 'shield', dev: 'dev', aftersales: 'thanks', creative: 'social' };
+window.renderStaff = () => {
+  const box = $('org'); if (!box) return;
+  const now = Date.now(), live = (window.__radar || []).filter(f => !(radarSeen[f.key] && now - radarSeen[f.key] < DAY));
+  const card = (name, role, color, go) => {
+    const al = live.filter(f => f.who === name), hi = al.filter(f => f.sev === 3).length;
+    const t = go || (STAFF_TOOL[name] || ['team', '']);
+    return `<button onclick="tab('${t[0]}')" class="stf" style="--c:${color}">${al.length ? `<span class="al ${hi ? 'hi' : ''}">${al.length}</span>` : ''}<span class="av">${esc(name.slice(0, 1))}</span><span class="flex-1 min-w-0"><b>${esc(name)}</b><small>${esc(role)}</small><span class="go">${esc(t[1])}<svg class="mk-ic"><use href="#i-arrow"/></svg></span></span></button>`;
+  };
+  box.innerHTML = `<div class="stf-g" style="margin-bottom:.8rem">${card(MANAGER.name, MANAGER.role + ' • كيرفع ليك التقارير', MANAGER.color, ['dashboard', 'لوحة المتجر'])}</div>` +
+    DEPTS.map(d => { const n = live.filter(f => f.d === d.k).length; return `<div class="dept mb-3" style="--c:${d.color}"><div class="stf-h"><svg class="mk-ic"><use href="#i-${DEPT_ICON[d.k] || 'team'}"/></svg><b>${d.label.replace(/^\S+\s*/, '')}</b><span>${d.agents.length} موظفين${n ? ` • ${n} تنبيه` : ''}</span></div><div class="stf-g">${d.agents.map(a => card(a[0], a[1], d.color)).join('')}</div></div>`; }).join('');
+};
+// ملخص الزيارات ف لوحة المتجر (من sessions الحقيقية)
+window.renderDashTraffic = () => {
+  const box = $('d-traffic'); if (!box) return;
+  if (trErr) { box.innerHTML = `<p class="col-span-2 text-xs text-amber-300 leading-relaxed">⚠️ ما قدرتش نقرا الزيارات (${esc(trErr)}). حل تبويب الزيارات باش تشوف السبب.</p>`; return; }
+  if (!sessions) { box.innerHTML = '<p class="col-span-2 text-xs text-zinc-500">كنجيب الزيارات…</p>'; return; }
+  const t = trStats(7), v = t.S.length, ord = t.funnel[4][1];
+  const conv = v ? (ord / v * 100).toFixed(1) : '0';
+  const cell = (l, x, c) => `<div class="rounded-xl bg-black/40 border border-[#1f2432] p-2.5 text-center"><p class="text-lg font-black ${c || ''}" style="font-family:'Sora',sans-serif">${x}</p><p class="text-[10px] text-zinc-400 font-bold">${l}</p></div>`;
+  box.innerHTML = cell('زيارات', v) + cell('نسبة التحويل', conv + '%', 'text-emerald-400') + cell('سلات متروكة', t.ab.length, t.ab.length ? 'text-amber-300' : '') + cell('مبيعات ضايعة (MAD)', Math.round(t.lost), t.lost ? 'text-red-300' : '');
 };
 function storeContext() {
   const now = Date.now(), real = allOrders.filter(o => !/تجربة/.test(o.customer || '')), last30 = real.filter(o => now - (o.createdAt || 0) < 30 * DAY), last7 = real.filter(o => now - (o.createdAt || 0) < 7 * DAY);
@@ -1348,6 +1450,7 @@ function renderRadar() {
   const b = $('radar-badge'); b.textContent = hi; b.classList.toggle('hidden', !hi);
   document.title = (hi ? `(${hi}) ` : '') + 'ELVON Marketing AI';
   try { renderCommand(); } catch (e) { }
+  try { renderStaff(); } catch (e) { }
   const strip = $('radar-strip');
   if (hi) { const top = shown.find(f => f.sev === 3); const a = agentOf(top.who); strip.innerHTML = `<span class="text-2xl">🚨</span><span class="flex-1 min-w-0"><span class="block text-sm font-black">${hi} تنبيه عاجل من الفريق</span><span class="block text-[11px] text-zinc-300 truncate">${esc(a.name)}: ${esc(top.t)}</span></span><span class="text-[11px] font-black text-[#ff5a60] shrink-0">شوف ←</span>`; strip.classList.remove('hidden'); }
   else strip.classList.add('hidden');
@@ -1482,6 +1585,7 @@ window.renderDashboard = () => {
   // الزبناء
   const inactive = customers.filter(c => c.last && Date.now() - c.last > 60 * DAY).length;
   try { renderCommand(); } catch (e) { console.warn('cmd', e); }
+  try { if (!sessions && !trErr && !window.__trLoading) { window.__trLoading = 1; loadTraffic(); } else renderDashTraffic(); } catch (e) { }
   $('d-cust').innerHTML = [['الزبناء الكل', customers.length], ['جداد (هاد الفترة)', C.nw], ['دائمين (هاد الفترة)', C.ret], ['غير نشطين +60 يوم', inactive]]
     .map(([l, v]) => `<div class="rounded-xl bg-black/40 border border-[#1f2432] p-3"><p class="text-xl font-black">${v}</p><p class="text-[10px] text-zinc-400 font-bold">${l}</p></div>`).join('');
 };
@@ -1868,6 +1972,7 @@ window.loadTraffic = async () => {
   try { const snap = await getDocs(query(collection(db, 'sessions'), orderBy('t0', 'desc'), limit(3000))); sessions = []; snap.forEach(d => sessions.push({ ...d.data(), _id: d.id })); trErr = ''; }
   catch (e) { sessions = null; trErr = (e && e.code) || 'error'; }
   renderTraffic();
+  try { renderDashTraffic(); } catch (e) { }
 };
 function trStats(days) {
   const from = days === 1 ? new Date().setHours(0, 0, 0, 0) : Date.now() - days * DAY;
@@ -2335,6 +2440,17 @@ window.acManualTask = async () => {
 };
 
 window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'social', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'coins', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'coins') loadCoins(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads') { if (!adsData) loadAds(); lnInit(); } if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'social' && !socialData) loadSocial(); if (t === 'sys') { renderInt(); loadAudit(); } };
+
+// ===== شريط التنقل الجديد: dock/sheet ف الهاتف + شارات متزامنة =====
+(() => {
+  const _tab = window.tab;
+  window.tab = (t) => { _tab(t); const m = $('mk-more'); if (m) m.classList.toggle('on', !['dashboard', 'orders', 'confirm', 'team'].includes(t)); if (t === 'dashboard') { try { if (!sessions && !trErr) loadTraffic(); else renderDashTraffic(); } catch (e) { } } };
+  window.mkSheet = (open) => { $('mk-sheet').classList.toggle('hidden', !open); document.body.style.overflow = open ? 'hidden' : ''; };
+  const sync = () => document.querySelectorAll('.mk-bd2').forEach(b => { const src = $(b.dataset.for); if (!src) return; b.textContent = src.textContent; b.classList.toggle('hidden', src.classList.contains('hidden') || !src.textContent.trim() || src.textContent.trim() === '0'); });
+  ['confirm-badge', 'radar-badge', 'thanks-badge'].forEach(id => { const el = $(id); if (el) new MutationObserver(sync).observe(el, { childList: true, characterData: true, subtree: true, attributes: true }); });
+  sync();
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') mkSheet(false); });
+})();
 </script>
 </body>
 </html>
