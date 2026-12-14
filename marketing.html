@@ -198,7 +198,7 @@ header.sticky{background:rgba(8,8,10,.72)!important;backdrop-filter:blur(14px);-
 .stf .al.hi{background:var(--red);color:#fff;box-shadow:0 0 12px rgba(229,50,45,.6)}
 
 /* ===== ELVON Marketing AI — لوحة التحكم الذكية (dx) ===== */
-body.on-dash #app>.hero,body.on-dash #mk-topk{display:none!important}
+body.on-dash #mk-topk{display:none!important}
 .dx-hero{position:relative;overflow:hidden;border-radius:1.25rem;border:1px solid rgba(229,50,45,.28);padding:22px 20px;background:radial-gradient(70% 120% at 100% 0%,rgba(229,50,45,.42),transparent 60%),radial-gradient(60% 90% at 0% 100%,rgba(240,110,40,.16),transparent 60%),linear-gradient(160deg,#16070a,#0b0b0f 60%)}
 .dx-hero::after{content:"";position:absolute;inset:auto -10% -60% 35%;height:160%;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(229,50,45,.07) 22px 23px);pointer-events:none}
 .dx-hero h1{font:800 clamp(19px,3.2vw,28px)/1.35 'Noto Kufi Arabic','Readex Pro',sans-serif;margin:0}
@@ -269,6 +269,29 @@ body.on-dash #app>.hero,body.on-dash #mk-topk{display:none!important}
 .dx-in-card{animation:dxin .5s cubic-bezier(.22,1,.36,1) both}
 @keyframes dxin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.dx-in-card,.dx-dots i{animation:none!important}}
+
+/* ===== نفس الستايل ديال اللوحة على كل الأقسام ===== */
+#app>.hero{display:none!important}
+.dx-ph{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;border-radius:1.1rem;border:1px solid rgba(229,50,45,.24);padding:16px 18px;background:radial-gradient(60% 140% at 100% 0%,rgba(229,50,45,.32),transparent 62%),linear-gradient(160deg,#14070a,#0b0b0f 65%)}
+.dx-ph::after{content:"";position:absolute;inset:auto -10% -70% 40%;height:170%;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(229,50,45,.06) 22px 23px);pointer-events:none}
+.dx-ph .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex-shrink:0;background:#000;border:1px solid rgba(229,50,45,.5);box-shadow:0 0 24px rgba(229,50,45,.35);color:#ff5a52;position:relative;z-index:1}
+.dx-ph .ic svg{width:22px;height:22px}
+.dx-ph .tx{min-width:0;flex:1;position:relative;z-index:1}
+.dx-ph h2{font:800 clamp(17px,2.4vw,22px)/1.35 'Noto Kufi Arabic','Readex Pro',sans-serif;margin:0}
+.dx-ph p{color:#bdbdc7;font-size:12.5px;margin:3px 0 0}
+.dx-ph .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.dx-ph .chips:empty{display:none}
+section[id^="t-"]:not(#t-dashboard) .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;font:600 12.5px/1.2 'Readex Pro',sans-serif;min-height:38px;padding:.5rem .95rem;border:1px solid rgba(255,255,255,.12)}
+section[id^="t-"]:not(#t-dashboard) .btn.bg-\[\#DC0A14\]{border-color:transparent;background:linear-gradient(180deg,#ff4a42,#c8150e)!important;box-shadow:0 8px 22px -10px rgba(229,50,45,.85)}
+section[id^="t-"]:not(#t-dashboard) .btn.bg-black,section[id^="t-"]:not(#t-dashboard) .btn.bg-zinc-800,section[id^="t-"]:not(#t-dashboard) .btn.bg-\[\#111\]{background:rgba(255,255,255,.06)!important}
+section[id^="t-"] .inp{border-radius:12px!important;background:rgba(0,0,0,.42)!important;border:1px solid rgba(255,255,255,.1)!important;font-family:'Readex Pro',sans-serif}
+section[id^="t-"] .inp:focus{outline:none;border-color:#E5322D!important;box-shadow:0 0 0 3px rgba(229,50,45,.18)!important}
+section[id^="t-"]:not(#t-dashboard) .card>p.font-black:first-child,section[id^="t-"]:not(#t-dashboard) .card>div:first-child>p.font-black:first-child,section[id^="t-"]:not(#t-dashboard) .card>div:first-child>div>p.font-black:first-child{font-family:'Noto Kufi Arabic','Readex Pro',sans-serif;font-weight:700;letter-spacing:0}
+section[id^="t-"]:not(#t-dashboard) .card{transition:border-color .25s}
+section[id^="t-"]:not(#t-dashboard) .card:hover{border-color:rgba(229,50,45,.28)}
+section[id^="t-"]:not(#t-dashboard) .bg-black{background:rgba(0,0,0,.32)!important}
+section[id^="t-"]:not(#t-dashboard)>*{animation:dxin .45s cubic-bezier(.22,1,.36,1) both}
+@media(prefers-reduced-motion:reduce){section[id^="t-"]>*{animation:none!important}}
 </style>
 
 <style id="mk-office">
@@ -1939,6 +1962,57 @@ async function dxMeta(force) {
   dxMetaKey = key; dxMetaBusy = false; draw();
 }
 // ===== ELVON AI Copilot =====
+// ===== رأس لكل قسم + تنظيف الإيموجيات من العناوين (نفس ستايل اللوحة) =====
+const DX_TABS = {
+  team: ['فريق ELVON AI', 'الرادار، الاجتماعات، والمهام ديال الفريق'],
+  assist: ['المساعد', 'سول المساعد على أي حاجة ف المتجر'],
+  orders: ['الطلبات', 'كل الطلبات: بدل الحالة وتواصل مع الزبون'],
+  confirm: ['تأكيد الطلبات', 'أكد الطلبات الجديدة ف واتساب قبل ما تخرج'],
+  customers: ['الزبناء', 'اللي شراو منك، العروض، والموافقة على الرسائل'],
+  thanks: ['رسائل الشكر', 'شكر الزبون بعد ما توصلو السلعة'],
+  products: ['المنتجات', 'الأثمنة، المخزون، والتوصيل ديال كل منتج'],
+  campaign: ['حملة جديدة', 'صاوب عرض لزبنائك بكود تخفيض'],
+  ads: ['إعلانات Meta', 'الاقتراح، الموافقة، والتفعيل (الحملة كتصاوب متوقفة)'],
+  history: ['نتائج الحملات', 'شنو عطات كل حملة درتيها'],
+  social: ['المحتوى', 'Instagram وFacebook وTikTok: أفكار وستوريات'],
+  traffic: ['الزيارات', 'من فين كيجيو، مسار الشراء، والسلة المتروكة'],
+  coins: ['العجلة والأكواد', 'عجلة الحظ وأكواد التخفيض'],
+  admin: ['إدارة المتجر', 'إعدادات المتجر والتوصيل'],
+  dev: ['التطوير', 'تطوير الموقع والخدمات'],
+  sys: ['الربط والسجل', 'حالة الربط مع الخدمات والسجل'],
+  settings: ['معطيات الشركة', 'المعطيات اللي كيقرا فريق ELVON AI ف كل اجتماع'],
+};
+(function dxHeads() {
+  Object.entries(DX_TABS).forEach(([k, [t, sub]]) => {
+    const sec = document.getElementById('t-' + k); if (!sec || sec.querySelector(':scope>.dx-ph')) return;
+    const h = document.createElement('div'); h.className = 'dx-ph';
+    h.innerHTML = `<span class="ic"><svg class="mk-ic"><use href="#i-${k}"/></svg></span><div class="tx"><h2>${t}</h2><p>${sub}</p><div class="chips" id="dxph-${k}"></div></div>`;
+    sec.insertBefore(h, sec.firstChild);
+  });
+  const tk = document.getElementById('mk-topk'), cu = document.getElementById('t-customers');
+  if (tk && cu) cu.insertBefore(tk, cu.children[1] || null);
+})();
+function dxChips(t) {
+  const box = document.getElementById('dxph-' + t); if (!box) return;
+  const pill = (l, v, c) => `<span class="dx-pill"><i style="background:${c}"></i>${l}: <b>${v}</b></span>`;
+  try {
+    const R = realOrders();
+    if (t === 'orders') box.innerHTML = pill('الكل', R.length, '#a1a1aa') + pill('جديدة', R.filter(o => o.status === 'جديد').length, '#fbbf24') + pill('كتوجد / خرجات', R.filter(o => o.status === 'قيد التجهيز' || o.status === 'تم الشحن').length, '#38bdf8') + pill('توصلات', R.filter(o => o.status === PAID).length, '#34d399') + pill('ملغاة', R.filter(o => o.status === 'ملغي').length, '#f87171');
+    else if (t === 'confirm') { const w = R.filter(o => o.status === 'جديد'); box.innerHTML = pill('كيتسناو', w.length, '#fbbf24') + pill('فاتو 48 ساعة', w.filter(o => Date.now() - (o.createdAt || 0) > 2 * DAY).length, '#f87171'); }
+    else if (t === 'products') { const tr = products.filter(hasStock); box.innerHTML = pill('المنتجات', products.length, '#a1a1aa') + pill('نفدو', tr.filter(x => Number(x.stock) === 0).length, '#f87171') + pill('قربو يساليو', tr.filter(x => Number(x.stock) > 0 && Number(x.stock) <= 3).length, '#fbbf24') + pill('بلا ثمن الشراء', products.filter(x => !(cfg.costs && cfg.costs[x.id] != null)).length, '#a78bfa'); }
+    else if (t === 'customers') box.innerHTML = pill('الزبناء', customers.length, '#a1a1aa') + pill('وافقو على العروض', customers.filter(c => c.optIn && !c.optOut).length, '#34d399');
+  } catch (e) { }
+}
+const DX_EMO = /^[\s‍️⃣\p{Extended_Pictographic}\p{Regional_Indicator}]+/u;
+function dxStrip(root) {
+  (root || document).querySelectorAll('section[id^="t-"]:not(#t-dashboard) :is(p.font-black,h2,h3,.btn,label.font-black,span.font-black)').forEach(el => {
+    const n = el.firstChild; if (!n || n.nodeType !== 3) return;
+    if (DX_EMO.test(n.nodeValue)) { const v = n.nodeValue.replace(DX_EMO, ''); if (v.trim()) n.nodeValue = v; }
+  });
+}
+let dxStripT = 0;
+try { new MutationObserver(() => { clearTimeout(dxStripT); dxStripT = setTimeout(() => dxStrip(), 60); }).observe(document.getElementById('app'), { childList: true, subtree: true }); } catch (e) { }
+dxStrip();
 document.body.classList.add('on-dash');
 let dxHist = []; try { dxHist = JSON.parse(localStorage.getItem('dx_chat') || '[]').slice(-12); } catch (e) { dxHist = []; }
 const DX_SUG = ['حلل أداء المبيعات ديال هاد الفترة', 'أشمن منتج يستاهل حملة إعلانية دابا؟', 'علاش كيتلغاو الطلبات وكيفاش نقصهم؟', 'اقترح 3 أفكار محتوى لإنستغرام هاد السيمانة'];
@@ -2819,7 +2893,7 @@ window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList
 // ===== شريط التنقل الجديد: dock/sheet ف الهاتف + شارات متزامنة =====
 (() => {
   const _tab = window.tab;
-  window.tab = (t) => { _tab(t); document.body.classList.toggle('on-dash', t === 'dashboard'); const m = $('mk-more'); if (m) m.classList.toggle('on', !['dashboard', 'orders', 'confirm', 'team'].includes(t)); if (t === 'dashboard') { try { if (!sessions && !trErr) loadTraffic(); else renderDashTraffic(); } catch (e) { } } };
+  window.tab = (t) => { _tab(t); document.body.classList.toggle('on-dash', t === 'dashboard'); try { dxChips(t); dxStrip(); } catch (e) { } const m = $('mk-more'); if (m) m.classList.toggle('on', !['dashboard', 'orders', 'confirm', 'team'].includes(t)); if (t === 'dashboard') { try { if (!sessions && !trErr) loadTraffic(); else renderDashTraffic(); } catch (e) { } } };
   window.mkSheet = (open) => { $('mk-sheet').classList.toggle('hidden', !open); document.body.style.overflow = open ? 'hidden' : ''; };
   const sync = () => document.querySelectorAll('.mk-bd2').forEach(b => { const src = $(b.dataset.for); if (!src) return; b.textContent = src.textContent; b.classList.toggle('hidden', src.classList.contains('hidden') || !src.textContent.trim() || src.textContent.trim() === '0'); });
   ['confirm-badge', 'radar-badge', 'thanks-badge'].forEach(id => { const el = $(id); if (el) new MutationObserver(sync).observe(el, { childList: true, characterData: true, subtree: true, attributes: true }); });
