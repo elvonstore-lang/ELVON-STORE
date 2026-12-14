@@ -864,7 +864,7 @@ html body #order-success-modal a#os-wa{color:#052e16!important}
 #ev-load{position:fixed;top:0;left:0;right:0;height:2px;z-index:300;background:linear-gradient(90deg,#DA291C,#FF8A5B);transform-origin:left;animation:evLoad 2.6s cubic-bezier(.1,.8,.2,1) forwards;pointer-events:none;transition:opacity .4s}
 #ev-load.done{animation:none;transform:scaleX(1);opacity:0}
 /* زر إيقاف الحركة */
-.ev-pause{position:absolute;top:12px;inset-inline-start:12px;z-index:3;font:700 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:rgba(255,255,255,.7);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:2px;padding:6px 8px;cursor:pointer;direction:ltr}
+.ev-pause{position:absolute;top:18px;inset-inline-start:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:3;font:700 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:rgba(255,255,255,.7);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:2px;padding:6px 8px;cursor:pointer;direction:ltr}
 .ev-pause:hover{color:#fff;border-color:rgba(255,255,255,.4)}
 html.ev-still .ev-orb::after,html.ev-still .ev3-feat img{animation:none!important}
 html.ev-still .ev-orb{transform:none!important}
@@ -1016,14 +1016,10 @@ html[data-theme="day"]{--g-bg:rgba(255,255,255,.7);--g-bd:rgba(17,17,20,.09);--g
 @media(max-width:1023px){
 /* خلفية فيها ألوان باش الزجاج يبان */
 html[data-theme="night"] body{background-image:radial-gradient(520px 360px at 90% -4%,rgba(229,50,45,.32),transparent 70%),radial-gradient(460px 340px at -8% 30%,rgba(255,122,69,.16),transparent 70%),radial-gradient(520px 420px at 70% 78%,rgba(168,26,16,.2),transparent 72%)!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
-/* هيدر: سطر الشعار + أيقونات، وتحتو بحث زجاجي كبير */
-html body header.glass-header>div>div{flex-wrap:wrap!important;height:auto!important;padding:10px 0 12px;row-gap:10px}
-html body header.glass-header>div>div>div:first-child{order:1;margin-inline-end:auto}
-html body header.glass-header>div>div>.hwheel{order:2}
-html body header.glass-header>div>div>div:last-child{order:3}
-html body header.glass-header #search-wrap{order:4;flex:0 0 100%!important;max-width:none!important;margin:0!important}
-html body header.glass-header #main-search-input{height:54px!important;border-radius:27px!important;font-size:14px!important;padding-inline:20px 58px!important;background:var(--g-bg)!important;border:1px solid var(--g-bd)!important;box-shadow:inset 0 1px 0 var(--g-hi)!important;color:var(--g-tx)!important}
-html body header.glass-header #search-wrap .sbtn{left:6px!important;right:auto!important;top:50%;transform:translateY(-50%);width:42px!important;height:42px!important;border-radius:50%!important;background:linear-gradient(135deg,#F0403A,#C8201A)!important;color:#fff!important;box-shadow:0 6px 18px rgba(229,50,45,.45)}
+/* هيدر: سطر وحد: الشعار + العجلة + البحث + الأيقونات */
+html body header.glass-header #search-wrap{flex:1 1 auto!important;min-width:0;max-width:none!important;margin:0 8px!important}
+html body header.glass-header #main-search-input{height:42px!important;border-radius:21px!important;font-size:13px!important;padding-inline:14px 44px!important;background:var(--g-bg)!important;border:1px solid var(--g-bd)!important;box-shadow:inset 0 1px 0 var(--g-hi)!important;color:var(--g-tx)!important}
+html body header.glass-header #search-wrap .sbtn{left:4px!important;right:auto!important;top:50%;transform:translateY(-50%);width:34px!important;height:34px!important;border-radius:50%!important;background:linear-gradient(135deg,#F0403A,#C8201A)!important;color:#fff!important;box-shadow:0 4px 14px rgba(229,50,45,.4)}
 /* شيبس الأقسام زجاجية */
 .cat-tile{width:78px!important;padding:11px 6px 9px!important;border-radius:22px!important;background:var(--g-bg)!important;border:1px solid var(--g-bd)!important;box-shadow:inset 0 1px 0 var(--g-hi);transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .25s}
 .cat-tile .ct-ic{width:auto!important;height:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:25px!important}
@@ -1034,7 +1030,7 @@ html body .cat-tile .ct-lb,html body .cat-tile span{color:var(--g-mute)!importan
 .cat-tile.on .ct-lb,.cat-tile.active .ct-lb,.cat-tile.on span{color:var(--g-tx)!important}
 .cat-tile.on::after{content:"";position:absolute;bottom:-5px;left:50%;width:18px;height:3px;margin-left:-9px;border-radius:3px;background:#FF5A52}
 /* الكارت السينمائي (المنتج المميز) */
-html[data-theme="night"] body .ev3-hero{background:transparent!important;border:0!important;box-shadow:none!important;padding:40px 0 0!important}
+html[data-theme="night"] body .ev3-hero{background:transparent!important;border:0!important;box-shadow:none!important;padding:6px 0 0!important}
 html[data-theme="night"] body .ev3-hero::before{display:none!important}
 html body .ev3-feat{border-radius:30px!important;border:1px solid var(--g-bd)!important;box-shadow:0 24px 60px rgba(0,0,0,.45)!important;min-height:0!important}
 html body .ev3-feat.on img{aspect-ratio:4/5!important;max-height:none!important;width:100%}
@@ -1069,6 +1065,9 @@ html body #product-view>div:last-child{padding:16px 12px 8px}
 #theme-toggle svg{width:20px;height:20px}
 html[data-theme="night"] #theme-toggle .ic-moon{display:none}
 html[data-theme="day"] #theme-toggle .ic-sun{display:none}
+/* الهيرو: غير كارت المنتج المميز (بلا نص) */
+html body .ev3-hero{grid-template-columns:1fr!important;justify-items:center}
+html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
 </style>
 <script>(function(){var d=0;try{d=localStorage.getItem('ev_theme')==='day'}catch(e){}var n=document.getElementById('ev-night');if(d&&n)n.media='not all';document.documentElement.setAttribute('data-theme',d?'day':'night')})();</script>
 
@@ -1240,16 +1239,6 @@ html[data-theme="day"] #theme-toggle .ic-sun{display:none}
 
         <!-- Hero (v3) -->
         <section id="ev3-hero" class="ev3-hero" aria-label="ELVON STORE">
-            <div>
-                <span class="ev-orb" aria-hidden="true"></span>
-                <h1>إكسسوارات الهاتف.<span>كل ما تحتاج ف بلاصة وحدة.</span></h1>
-                <p class="ev3-sub">اطلب من التيليفون ف دقيقة. الدفع عند الاستلام، والتوصيل ف المغرب كامل.</p>
-                <div class="ev3-cta">
-                    <button type="button" class="ev3-btn" onclick="ev3Shop()">تسوق دابا</button>
-                    <button type="button" class="ev3-btn ghost" onclick="openElvonAiModal()">✨ سول ELVON AI</button>
-                </div>
-
-            </div>
             <div class="ev3-featwrap" id="ev3-featwrap">
                 <button type="button" id="ev3-feat" class="ev3-feat" aria-label="المنتج المميز"></button>
                 <button type="button" class="ev3-arr prev" onclick="evFeatGo(-1)" aria-label="السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
