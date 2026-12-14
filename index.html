@@ -5667,8 +5667,8 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
   function tag(el, d) { if (!io || el.dataset.rv) return; el.dataset.rv = '1'; el.style.setProperty('--d', d + 'ms'); el.classList.add('ev-rv'); io.observe(el); }
   function scan() {
     if (!io) return;
-    var n = 0; document.querySelectorAll('.pc:not([data-rv]),.dmini:not([data-rv])').forEach(function (c) { tag(c, (n++ % 6) * 70); });
-    document.querySelectorAll('.deal-box:not([data-rv]),.ev-h2:not([data-rv]),#ev-new:not([data-rv]),#support-section>div:not([data-rv])').forEach(function (c, i) { tag(c, i * 90); });
+    /* المنتجات (البطاقات وصفوف العروض) ما كتتحركش ملي كتسكرول: كتبان ثابتة */
+    document.querySelectorAll('.ev-h2:not([data-rv]),#support-section>div:not([data-rv])').forEach(function (c, i) { tag(c, i * 90); });
   }
   var q = 0; function schedule() { if (q) return; q = requestAnimationFrame(function () { q = 0; scan(); }); }
   ['store-products-grid', 'deals-banner-grid', 'ev-new'].forEach(function (id) { var el = document.getElementById(id); if (el) new MutationObserver(schedule).observe(el, { childList: true, subtree: true }); });
