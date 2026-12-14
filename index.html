@@ -720,6 +720,17 @@ h1,h2,h3,.ev-h2,.ev3-hero h1,#product-view h1{font-family:var(--f-head)!importan
 #product-view p,#product-view li{line-height:1.85}
 #bottom-nav button{font-weight:600!important}
 .ev-benefits{font-weight:500!important;font-size:12px}
+/* جودة: تباين الألوان + ثبات التخطيط (CLS) */
+.pc .po,.dmini .do,.dmini .dop{color:#6B6B70!important}
+#lightning-timer{color:#A8140A!important;background:#FDECEA!important;border-color:rgba(168,20,10,.35)!important}
+.ev3-feat{display:block;min-height:min(88vw,330px);background:linear-gradient(110deg,rgba(255,255,255,.05) 30%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.05) 70%) 0 0/200% 100%,rgba(255,255,255,.04);animation:evShim 1.6s linear infinite}
+.ev3-feat.on{animation:evReveal 1.15s var(--ev-ease) .3s backwards;background:rgba(255,255,255,.06)}
+.ev3-feat.off{display:none}
+@keyframes evShim{to{background-position:-200% 0}}
+.ev3-feat.on img{aspect-ratio:1/1;max-height:330px}
+#ev-new{min-height:0}
+.deal-row{min-height:170px}
+
 /* صفحة التأكيد بعد الطلب (luxe) */
 #order-success-modal>div:nth-child(2){background:var(--l-black)!important;border:1px solid var(--l-hair)!important;border-radius:6px!important;color:#fff}
 #order-success-modal #os-icon{border-radius:50%;background:var(--l-red)!important;box-shadow:0 0 0 8px rgba(218,41,28,.15),0 0 40px rgba(218,41,28,.35)!important}
@@ -1050,7 +1061,7 @@ html.ev-still .ev-orb{transform:none!important}
                         <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
-                <div id="lightning-deals-row" class="deal-row"></div>
+                <div id="lightning-deals-row" class="deal-row" tabindex="0" role="region" aria-label="عروض البرق"></div>
             </div>
 
             <div class="deal-box">
@@ -1067,7 +1078,7 @@ html.ev-still .ev-orb{transform:none!important}
                         <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
-                <div id="clearance-deals-row" class="deal-row"></div>
+                <div id="clearance-deals-row" class="deal-row" tabindex="0" role="region" aria-label="تخفيضات التصفية"></div>
             </div>
         </section>
 
@@ -2887,10 +2898,10 @@ html.ev-still .ev-orb{transform:none!important}
         function ev3Hero() {
             const box = document.getElementById('ev3-feat'); if (!box || !Array.isArray(products)) return;
             const pool = products.filter(p => p && p.images && p.images[0] && stockLeft(p) > 0);
-            if (!pool.length) { box.classList.remove('on'); return; }
+            if (!pool.length) { box.classList.remove('on'); if (products.length === 0 && !catalogLoading) box.classList.add('off'); return; }
             const score = p => (p.deal === 'lightning' ? 1000 : 0) + (p.oldPrice > p.price ? Math.round((p.oldPrice - p.price) / p.oldPrice * 100) : 0);
             const p = pool.slice().sort((a, b) => score(b) - score(a))[0];
-            box.innerHTML = `<img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="eager" decoding="async"><div class="cap"><b>${esc(p.name)}</b><em dir="ltr">${p.price} DH</em></div>`;
+            box.innerHTML = `<img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="eager" fetchpriority="high" decoding="async"><div class="cap"><b>${esc(p.name)}</b><em dir="ltr">${p.price} DH</em></div>`;
             box.onclick = () => openProductDetail(p.id);
             box.classList.add('on');
         }
