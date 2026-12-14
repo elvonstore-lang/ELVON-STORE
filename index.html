@@ -46,7 +46,7 @@
     <!-- خطوط جوجل: Cairo -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Alexandria:wght@500;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&family=Sora:wght@600;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS -->
     <!-- tw.css: Tailwind مبني مسبقا (أسرع بزاف من cdn.tailwindcss.com). ملي تزيد classes جداد عاود بنيه: npx tailwindcss@3.4.17 -c tailwind.config.js -o tw.css --minify -->
@@ -698,7 +698,7 @@ button:active:not(:disabled){transform:scale(.975)}
 ::selection{background:var(--l-red);color:#fff}
 :focus-visible{outline:2px solid var(--l-red);outline-offset:2px}
 /* ===== ELVON typography v1: IBM Plex Sans Arabic (نص) + Alexandria (عناوين) ===== */
-:root{--f-body:'IBM Plex Sans Arabic','Cairo',system-ui,sans-serif;--f-head:'Alexandria','IBM Plex Sans Arabic','Cairo',sans-serif}
+:root{--f-body:'Readex Pro','Cairo',system-ui,sans-serif;--f-head:'Sora','Noto Kufi Arabic','Readex Pro','Cairo',sans-serif}
 html body,body button,body input,body select,body textarea{font-family:var(--f-body)!important}
 body{font-feature-settings:"kern","liga";text-rendering:optimizeLegibility;line-height:1.65}
 .font-black,.font-extrabold{font-weight:700!important}
@@ -870,6 +870,103 @@ html.ev-still .ev-orb::after,html.ev-still .ev3-feat img{animation:none!importan
 html.ev-still .ev-orb{transform:none!important}
 @media (prefers-reduced-motion:reduce){.ev-rv{opacity:1!important;transform:none!important}.ev-pause{display:none}}
 </style>
+<style id="ev-night">
+/* ===== ELVON NIGHT (2027): تصميم غامق مستوحى من المرجع، بالأسود والأحمر ديال ELVON ===== */
+:root{--n-bg:#08080A;--n-s1:#121216;--n-s2:#1A1A20;--n-in:#0D0D10;--n-line:rgba(255,255,255,.08);--n-txt:#F5F5F7;--n-mute:#9C9CA6;--n-red:#E5322D;--n-red2:#DA291C;--n-red3:#A81A10;--n-glow:rgba(229,50,45,.28);
+--lt-bg:#08080A;--lt-surface:#121216;--lt-hover:#1A1A20;--lt-border:rgba(255,255,255,.08);--lt-text:#F5F5F7;--lt-text2:#D4D4DA;--lt-muted:#9C9CA6;
+--v2-bg:#08080A;--v2-ink:#F5F5F7;--v2-mute:#9C9CA6;--v2-line:rgba(255,255,255,.08);--a-bg:#08080A;--a-ink:#F5F5F7;--a-mute:#9C9CA6;--a-soft:#1A1A20;--a-line:rgba(255,255,255,.08)}
+html,body{background:var(--n-bg)!important;color:var(--n-txt)!important;color-scheme:dark}
+body{background-image:radial-gradient(900px 420px at 85% -6%,rgba(229,50,45,.14),transparent 70%),radial-gradient(700px 380px at -10% 38%,rgba(229,50,45,.07),transparent 70%)!important;background-repeat:no-repeat!important}
+/* النصوص والأسطح (رجعنا الأصل الغامق) */
+.text-white{color:var(--n-txt)!important}
+.text-zinc-100,.text-zinc-200,.text-zinc-300{color:#D4D4DA!important}
+.text-zinc-400,.text-zinc-500{color:var(--n-mute)!important}
+.bg-elvon-black,.bg-elvon-dark,.bg-elvon-card{background-color:var(--n-s1)!important}
+.bg-elvon-cardHover,.hover\:bg-elvon-cardHover:hover{background-color:var(--n-s2)!important}
+.bg-zinc-900,.bg-zinc-950,.bg-zinc-800{background-color:var(--n-s2)!important}
+.border-elvon-border,.border-zinc-800,.border-zinc-700{border-color:var(--n-line)!important}
+.divide-elvon-border>*+*{border-color:var(--n-line)!important}
+.placeholder-zinc-500::placeholder{color:#6B6B75!important}
+input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-black,select.bg-elvon-black,textarea.bg-elvon-black,#cart-panel input,#cart-panel select,#cart-panel textarea,#wa-order-modal-form input,#wa-order-modal-form select,#wa-order-modal-form textarea{background:var(--n-in)!important;color:var(--n-txt)!important;border:1px solid var(--n-line)!important;border-radius:14px!important}
+#cart-panel input:focus,#cart-panel select:focus,#wa-order-modal-form input:focus,#wa-order-modal-form select:focus{border-color:var(--n-red)!important;box-shadow:0 0 0 3px var(--n-glow)!important}
+/* الهيدر: شريط زجاجي عايم */
+html body .ev-benefits{background:transparent!important;border-bottom:0!important;color:var(--n-mute)!important}
+html body header.glass-header{margin:8px 10px 0;top:8px!important;border-radius:20px;border:1px solid var(--n-line)!important;background:rgba(18,18,22,.74)!important;-webkit-backdrop-filter:blur(18px) saturate(140%)!important;backdrop-filter:blur(18px) saturate(140%)!important;box-shadow:0 10px 40px rgba(0,0,0,.45)!important}
+html body .glass-header #main-search-input{background:var(--n-in)!important;border:1px solid var(--n-line)!important;border-radius:14px!important}
+html body .glass-header #main-search-input:focus{border-color:var(--n-red)!important;background:#15151A!important;box-shadow:0 0 0 3px var(--n-glow)!important}
+html body .glass-header .hwheel,.hcart:hover{background:var(--n-s2)!important;border:1px solid var(--n-line)!important;border-radius:14px!important}
+/* Hero: بطاقة كبيرة بضو أحمر */
+html body .ev3-hero{background:linear-gradient(180deg,#14141A,#0E0E12)!important;border:1px solid var(--n-line)!important;border-radius:26px!important;box-shadow:0 30px 80px rgba(0,0,0,.5)!important}
+html body .ev3-hero::before{background:radial-gradient(520px 340px at 82% 20%,rgba(229,50,45,.42),transparent 68%),radial-gradient(360px 240px at 6% 110%,rgba(229,50,45,.16),transparent 70%)!important}
+html body .ev3-hero h1{font-weight:700!important;color:#fff!important;letter-spacing:-.03em!important}
+html body .ev3-hero .ev3-btn{border-radius:999px!important;background:linear-gradient(135deg,#F0403A,#C8201A)!important;color:#fff!important;box-shadow:0 10px 28px var(--n-glow)!important;letter-spacing:0;font-size:15px}
+html body .ev3-hero .ev3-btn.ghost{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:none!important}
+html body .ev3-feat{background:var(--n-in)!important;border-radius:20px!important;border:1px solid var(--n-line)}
+html body .ev3-feat::before{border-radius:999px!important}
+/* أقسام + عناوين */
+.ev-h2{color:#fff!important}
+.ev-h2::before{border-radius:3px}
+html body .deal-box,html body #store-view section>div[class*="rounded"],html body #support-section>div{background:var(--n-s1)!important;border:1px solid var(--n-line)!important;border-radius:22px!important;box-shadow:none!important}
+.dmini{background:transparent!important}.dmini .di{background:var(--n-in)!important;border-radius:14px!important}
+.dmini .dt,.dmini .dp{color:var(--n-txt)!important}
+.pc .po,.dmini .do,.dmini .dop{color:#7D7D88!important}
+#lightning-timer{color:#FF8A84!important;background:rgba(229,50,45,.14)!important;border-color:rgba(229,50,45,.4)!important}
+.cat-tile .ct-ic{background:var(--n-s1)!important;border:1px solid var(--n-line)!important;box-shadow:none!important}
+.cat-tile.on .ct-ic,.cat-tile.active .ct-ic{background:linear-gradient(135deg,#F0403A,#C8201A)!important;border-color:transparent!important}
+.cat-tile span,.cat-tile .ct-n{color:#D4D4DA!important}
+#category-pills button,#category-pills .cat{border-radius:999px!important}
+/* بطاقات المنتجات: بحال المرجع */
+html body .pc{background:var(--n-s1)!important;border:1px solid var(--n-line)!important;border-radius:22px!important;box-shadow:none!important;padding:10px}
+html body .pc .pi{background:var(--n-in)!important;border-radius:16px!important}
+html body .pc .pb{padding:12px 4px 2px!important}
+html body .pc .pt{color:var(--n-txt)!important}
+html body .pc .pp{color:#fff!important}
+html body .pc .padd{position:static!important;width:100%!important;height:40px!important;margin-top:12px;border-radius:12px!important;border:1px solid rgba(229,50,45,.7)!important;background:transparent!important;color:#FF6B64!important;display:flex!important;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:13px;transition:background .2s,color .2s,box-shadow .2s}
+html body .pc .padd::after{content:"أضف للسلة"}
+html body .pc .padd svg{width:16px;height:16px}
+html body .pc .padd:hover,html body .pc .padd:active{background:linear-gradient(135deg,#F0403A,#C8201A)!important;color:#fff!important;box-shadow:0 8px 22px var(--n-glow)}
+html body .pc .padd.done{background:#16A34A!important;border-color:#16A34A!important;color:#fff!important}
+html body .pc .padd.done::after{content:"تزادت ✓"}
+html body .pc .chip{background:rgba(255,255,255,.06);color:#D4D4DA}
+html body .pc .chip.low{color:#FBBF24;background:rgba(251,191,36,.12)}
+@media(hover:hover){html body .pc:hover{border-color:rgba(229,50,45,.55)!important;box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 0 1px rgba(229,50,45,.25)!important}}
+/* صفحة المنتج + السلة + الطلب */
+#product-view .pdp-benefits{background:var(--n-s1)!important;border:1px solid var(--n-line)!important;border-radius:16px!important}
+#product-view [class*="rounded-3xl"],#product-view [class*="rounded-2xl"]{border-radius:22px!important}
+#product-view [class*="rounded-xl"],#product-view [class*="rounded-lg"]{border-radius:14px!important}
+#product-view button[class*="bg-[#DC0A14]"],#product-view button[class*="bg-gradient"],#cart-panel button[type="submit"],#wa-order-modal-form button[type="submit"],html body #sticky-buy #sticky-order{background:linear-gradient(135deg,#F0403A,#C8201A)!important;border-radius:999px!important;box-shadow:0 10px 28px var(--n-glow)!important}
+html body #sticky-buy{background:rgba(14,14,18,.9)!important;border-top:1px solid var(--n-line)!important}
+html body #sticky-buy #sticky-cart{border-radius:999px!important;border-color:rgba(255,255,255,.22)!important}
+#cart-panel{background:#0E0E12!important;border-radius:0!important}
+#cart-panel [class*="rounded-xl"],#cart-panel [class*="rounded-2xl"]{border-radius:16px!important}
+#order-success-modal>div>div,#whatsapp-order-modal>div>div,#elvon-ai-modal>div>div{border-radius:24px!important}
+html body #bottom-nav{background:rgba(18,18,22,.8)!important;border:1px solid var(--n-line)!important;border-radius:22px!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+html body #bottom-nav button.on,html body #bottom-nav button.active{background:linear-gradient(135deg,#F0403A,#C8201A)!important;border-radius:16px!important}
+[class*="bg-elvon-black/"],[class*="bg-elvon-card/"],[class*="bg-elvon-dark/"]{background-color:rgba(255,255,255,.04)!important}
+html body [class*="text-[#DC0A14]"]{color:#FF6B64!important}
+</style>
+<style id="ev-type2">
+/* خط جديد: Noto Kufi (عناوين عربية) + Sora (أرقام وحروف لاتينية) + Readex Pro (نص) */
+html body h1,html body h2,html body h3,html body .ev-h2,html body .ev3-hero h1,html body #product-view h1{font-family:var(--f-head)!important;letter-spacing:0!important;line-height:1.35!important}
+html body .ev3-hero h1{font-weight:800!important;font-size:clamp(34px,8.4vw,44px)!important;line-height:1.3!important}
+@media(min-width:768px){html body .ev3-hero h1{font-size:58px!important}}
+html body .ev3-hero h1 span{font-weight:700!important;font-size:.44em!important;line-height:1.6!important;letter-spacing:0!important}
+html body .pc .pp,html body .dmini .dp,html body #sticky-price{font-family:'Sora','Readex Pro',sans-serif!important;font-weight:700!important;letter-spacing:-.01em}
+html body .pc .pt{font-weight:500!important;line-height:1.6!important}
+html body .ev3-btn,html body .pc .padd{font-weight:600!important}
+html body #elvon-ai-banner{background:linear-gradient(135deg,#1C0B0D,#121216 60%)!important;border:1px solid rgba(229,50,45,.35)!important;border-radius:24px!important}
+html body #elvon-ai-banner h2{color:#fff!important}html body #elvon-ai-banner p{color:#B4B4BC!important}
+/* وصل جديد */
+#ev-new .ev-new-badge,.ev-badge{border-radius:999px}
+/* زر الوضع ليلي/نهاري */
+#theme-toggle{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:14px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.12);transition:background .2s,transform .15s}
+#theme-toggle:hover{background:rgba(255,255,255,.08)}
+#theme-toggle svg{width:20px;height:20px}
+html[data-theme="night"] #theme-toggle .ic-moon{display:none}
+html[data-theme="day"] #theme-toggle .ic-sun{display:none}
+</style>
+<script>(function(){var d=0;try{d=localStorage.getItem('ev_theme')==='day'}catch(e){}var n=document.getElementById('ev-night');if(d&&n)n.media='not all';document.documentElement.setAttribute('data-theme',d?'day':'night')})();</script>
+
 </head>
 <body class="antialiased selection:bg-[#DC0A14] selection:text-white pb-16 sm:pb-0">
     <!-- عملة ELVON -->
@@ -1003,6 +1100,11 @@ html.ev-still .ev-orb{transform:none!important}
                     <button onclick="openElvonAiModal()" class="hidden h-10 px-3 items-center gap-1.5 rounded-xl bg-elvon-card hover:bg-elvon-cardHover border border-[#DC0A14]/50 text-white text-xs font-black transition-all" title="ELVON AI مساعد التسوق الذكي">
                         <i data-lucide="sparkles" class="w-4 h-4 text-[#DC0A14]"></i>
                         <span>ELVON AI</span>
+                    </button>
+
+                    <button id="theme-toggle" type="button" onclick="evSetTheme()" aria-label="تبديل الوضع ليلي/نهاري" title="الوضع ليلي / نهاري">
+                        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
                     </button>
 
                     <button onclick="toggleCartDrawer(true)" class="hcart" title="السلة" aria-label="السلة">
@@ -5482,6 +5584,20 @@ html.ev-still .ev-orb{transform:none!important}
     hero.appendChild(pb);
   }
 } catch (err) { try { console.warn('ev-motion', err); } catch (e) {} } })();
+</script>
+<script>
+/* الوضع ليلي/نهاري: يبدا ليلي، وكيتحفظ ف المتصفح */
+function evSetTheme(t){
+  var cur=document.documentElement.getAttribute('data-theme')||'night';
+  t=(t==='day'||t==='night')?t:(cur==='night'?'day':'night');
+  var n=document.getElementById('ev-night'); if(n) n.media=(t==='day')?'not all':'all';
+  document.documentElement.setAttribute('data-theme',t);
+  try{localStorage.setItem('ev_theme',t)}catch(e){}
+  var b=document.getElementById('theme-toggle'); if(b) b.setAttribute('aria-pressed',t==='night'?'true':'false');
+  var m=document.querySelector('meta[name="theme-color"]'); if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}
+  m.content=(t==='night')?'#08080A':'#181818';
+}
+(function(){var b=document.getElementById('theme-toggle'); if(b) b.setAttribute('aria-pressed',document.documentElement.getAttribute('data-theme')==='night'?'true':'false')})();
 </script>
 </body>
 </html>
