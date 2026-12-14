@@ -1068,6 +1068,17 @@ html[data-theme="day"] #theme-toggle .ic-sun{display:none}
 /* الهيرو: غير كارت المنتج المميز (بلا نص) */
 html body .ev3-hero{grid-template-columns:1fr!important;justify-items:center}
 html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
+/* شريط التنقل ف الهاتف: 4 أزرار (عروض البرق، المفضلة، تتبع الطلب، ELVON AI) */
+@media(max-width:1023px){
+.ev-nav{display:block!important;border-top:1px solid var(--g-bd)}
+.ev-nav-in{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px 8px 6px;max-width:none}
+.ev-nav button:nth-child(1),.ev-nav button:nth-child(2),.ev-nav button:nth-child(4){display:none!important}
+.ev-nav button{padding:9px 2px!important;font-size:12.5px!important;font-weight:600!important;color:var(--g-mute)!important;white-space:nowrap;border-radius:12px}
+.ev-nav button.on,.ev-nav button:active{color:var(--g-tx)!important}
+.ev-nav button{position:relative}
+.ev-nav button::after{content:"";position:absolute;inset-inline:18%;bottom:0;height:3px;border-radius:3px;background:#E5322D;box-shadow:0 0 10px rgba(229,50,45,.7);transform:scaleX(0);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.ev-nav button.on::after{transform:scaleX(1)}
+}
 </style>
 <script>(function(){var d=0;try{d=localStorage.getItem('ev_theme')==='day'}catch(e){}var n=document.getElementById('ev-night');if(d&&n)n.media='not all';document.documentElement.setAttribute('data-theme',d?'day':'night')})();</script>
 
@@ -3135,6 +3146,7 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
         // تنقل أوتوماتيكي هادئ (كيوقف إلا كان "تقليل الحركة" ولا زر MOTION موقف ولا الماوس فوق الكارت)
         (function () { setInterval(() => { try { const F = window.__evF; if (!F || F.list.length < 2 || document.hidden) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('ev-still')) return; const w = document.getElementById('ev3-featwrap'); if (w && w.matches(':hover')) return; if (Date.now() - (window.__evFT || 0) < 5000) return; evFeatGo(1); } catch (e) {} }, 6000); })();
         function evNavOn(btn) { document.querySelectorAll('#ev-nav button').forEach(b => b.classList.toggle('on', b === btn)); }
+        document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#ev-nav button'); if (b) evNavOn(b); });
         (function () { let n = 0; const iv = setInterval(() => { try { ev3Hero(); } catch (e) {} if (++n > 25 || (document.getElementById('ev3-feat') || {}).classList && document.getElementById('ev3-feat').classList.contains('on')) clearInterval(iv); }, 600); })();
         // وصل جديد: غير منتجات حقيقية، الترتيب حسب وقت الإضافة (الرقم ف الـ id)
         function evNew() {
