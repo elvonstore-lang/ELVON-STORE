@@ -197,6 +197,47 @@ header.sticky{background:rgba(8,8,10,.72)!important;backdrop-filter:blur(14px);-
 .stf .al{position:absolute;top:8px;inset-inline-end:8px;font-size:.62rem;font-weight:800;padding:1px 7px;border-radius:99px;background:rgba(229,50,45,.18);color:#ff8a83;border:1px solid rgba(229,50,45,.4)}
 .stf .al.hi{background:var(--red);color:#fff;box-shadow:0 0 12px rgba(229,50,45,.6)}
 </style>
+
+<style id="mk-office">
+/* غرفة الاجتماع: الفريق كيكتب وكيتشاور مباشرة */
+.office{border:1px solid var(--line);border-radius:1.25rem;background:radial-gradient(70% 50% at 100% 0%,rgba(229,50,45,.12),transparent 70%),rgba(14,14,19,.82);overflow:hidden}
+.off-h{display:flex;align-items:center;gap:.7rem;padding:.8rem 1rem;border-bottom:1px solid var(--line)}
+.off-h b{white-space:nowrap;font-family:'Sora',sans-serif;letter-spacing:.14em;font-size:.8rem;color:#ff8a83;margin-inline-start:auto}
+.off-live{display:inline-flex;align-items:center;gap:.45rem;font-size:.72rem;font-weight:700;color:#b8b8c4}
+.off-live i{width:8px;height:8px;border-radius:50%;background:#6b6b76}
+.office.on .off-live i{background:#34ffb1;box-shadow:0 0 10px #34ffb1;animation:pulse 1.6s ease-in-out infinite}
+.off-btn{white-space:nowrap;font-size:.7rem;font-weight:700;padding:.35rem .7rem;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#e4e4ea}
+.off-btn:hover{border-color:rgba(229,50,45,.5)}
+.off-rail{display:flex;gap:.9rem;overflow-x:auto;padding:.7rem 1rem;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.off-rail::-webkit-scrollbar{display:none}
+.off-grp{display:flex;gap:4px;align-items:center;padding-inline-end:.9rem;border-inline-end:1px solid var(--line);flex:none}
+.off-grp:last-child{border:0}
+.off-av{position:relative;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:800;color:#0b0b0e;background:var(--c);opacity:.38;transition:opacity .2s,transform .2s,box-shadow .2s;flex:none}
+.off-av.sp{opacity:1;transform:scale(1.18);box-shadow:0 0 0 2px #08080A,0 0 0 4px var(--c),0 0 18px var(--c)}
+.off-av.sp::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--c);animation:offring 1.3s ease-out infinite}
+@keyframes offring{from{opacity:.8;transform:scale(.9)}to{opacity:0;transform:scale(1.5)}}
+.off-chat{display:flex;flex-direction:column;gap:.75rem;padding:1rem;max-height:560px;overflow-y:auto;scroll-behavior:smooth}
+.off-empty{font-size:.78rem;color:#7d7d89;text-align:center;padding:1.5rem 0}
+.msg{display:flex;gap:.6rem;align-items:flex-start;animation:msgin .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes msgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem;color:#0b0b0e;background:var(--c);flex:none}
+.msg.mgr .av{color:#fff}
+.msg .bb{flex:1;min-width:0;border:1px solid color-mix(in srgb,var(--c) 28%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 8%,transparent),transparent),rgba(10,10,14,.7);border-radius:.4rem 1rem 1rem 1rem;padding:.55rem .8rem}
+.msg .who{display:flex;align-items:baseline;gap:.5rem;font-size:.72rem;margin-bottom:2px}
+.msg .who b{color:var(--c);font-weight:800}
+.msg .who small{color:#7d7d89;font-size:.64rem}
+.msg .tx{font-size:.84rem;line-height:1.75;white-space:pre-line;color:#ececf1}
+.msg .mn{color:#ff8a83;font-weight:700;background:rgba(229,50,45,.12);border-radius:5px;padding:0 4px}
+.msg .rp{font-size:.68rem;color:#9a9aa6;border-inline-start:2px solid var(--c);padding:1px 8px;margin:2px 0 5px;background:rgba(255,255,255,.03);border-radius:4px;line-height:1.5}
+.msg .rp span{color:var(--c);font-weight:800;margin-inline-end:6px}
+.dots{display:inline-flex;gap:4px;align-items:center;height:1.2em}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--c,#999);animation:dot 1s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+.msg.think .bb{border-style:dashed}
+.msg.think .tx{font-size:.74rem;color:#9a9aa6;display:flex;align-items:center;gap:.6rem}
+@media(prefers-reduced-motion:reduce){.msg,.off-av.sp::after,.dots i{animation:none!important}}
+</style>
 </head>
 <body class="min-h-screen">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol><symbol id="i-team" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3.5"/><path d="M12 8V4.5M9 13.5h.01M15 13.5h.01M9.5 17h5"/><circle cx="12" cy="3.5" r="1.2"/></symbol><symbol id="i-orders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></symbol><symbol id="i-confirm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.2 3 3 5-6"/></symbol><symbol id="i-customers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/></symbol><symbol id="i-thanks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol><symbol id="i-products" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol><symbol id="i-campaign" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3a1 1 0 0 0 1 1h2l4.5 4V7L6 10H4a1 1 0 0 0-1 1z"/><path d="M14.5 8.5a5 5 0 0 1 0 7M17.5 5.5a9 9 0 0 1 0 13"/></symbol><symbol id="i-ads" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol><symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></symbol><symbol id="i-social" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="12" rx="2.5"/><path d="m17 10.5 4-2.3v7.6l-4-2.3"/></symbol><symbol id="i-traffic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></symbol><symbol id="i-assist" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.5A8 8 0 1 1 21 12z"/><path d="M9 11.5h.01M12 11.5h.01M15 11.5h.01"/></symbol><symbol id="i-dev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></symbol><symbol id="i-admin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9 5.5 4h13L20 9M4 9v11h16V9M4 9h16M10 20v-6h4v6"/></symbol><symbol id="i-sys" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></symbol><symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></symbol><symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></symbol><symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8 7.5 9.5 4.4-1.5 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></symbol></svg>
@@ -587,9 +628,13 @@ header.sticky{background:rgba(8,8,10,.72)!important;backdrop-filter:blur(14px);-
         <button id="team-btn" onclick="runMeeting(false)" class="btn w-full bg-gradient-to-l from-[#DC0A14] to-[#ff5a60] text-base py-3">🎙️ اجتماع دابا</button>
         <p id="team-status" class="text-[11px] text-zinc-500 text-center"></p>
       </div>
-      <div id="calendar-box"></div>
+      <section id="team-live-box" class="office" aria-label="غرفة الاجتماع">
+        <div class="off-h"><span class="off-live" id="off-live"><i></i><span id="off-state">غرفة الاجتماع</span></span><b>ELVON HQ</b><button onclick="replayMeeting()" class="off-btn">▶ إعادة العرض</button></div>
+        <div id="off-rail" class="off-rail" aria-label="الموظفين"></div>
+        <div id="team-chat" class="off-chat" aria-live="polite"><p class="off-empty">كليكي "اجتماع دابا" وشوف الفريق كيتشاورو ويكتبو بوحدهم هنا.</p></div>
+      </section>
       <div id="team-report"></div>
-      <details id="team-live-box" class="card p-3"><summary class="cursor-pointer text-sm font-black">📝 المحضر الكامل ديال الاجتماع</summary><div id="team-chat" class="space-y-2 mt-3"></div></details>
+      <div id="calendar-box"></div>
       <div id="team-history" class="space-y-2"></div>
     
       </div>
@@ -1037,7 +1082,7 @@ window.renderTeam = () => {
   $('auto-daily').checked = lsGet('elvon_auto_meeting', true);
   const last = meetings[0];
   $('team-status').textContent = last ? `آخر اجتماع: ${new Date(last.createdAt).toLocaleString('ar-MA', { dateStyle: 'short', timeStyle: 'short' })}` : 'مازال ما كان حتى اجتماع';
-  if (last && last.report && !meetingRunning) { $('team-report').innerHTML = reportHtml(last, 0); $('team-chat').innerHTML = (last.messages || []).map(bubble).join(''); }
+  if (last && last.report && !meetingRunning) { $('team-report').innerHTML = reportHtml(last, 0); $('team-chat').innerHTML = bubbles(last.messages); renderOffRail(); }
   if (!meetingRunning && $('auto-daily').checked && (!last || Date.now() - (last.createdAt || 0) > 20 * 3600e3) && customers !== undefined) setTimeout(() => runMeeting(true), 1500);
 };
 
@@ -1105,11 +1150,73 @@ function memoryText() {
     return `${fmtDate(m.createdAt)}: ` + (r.approvals || []).map((a, i) => `[${ans[i] === 'yes' ? 'وافق' : ans[i] === 'no' ? 'رفض' : 'ما جاوبش'}] ${a.title}`).join(' | ') + ' || المهام: ' + (r.tasks || []).map((t, i) => `${t.owner}: ${t.task} (${done[i] ? 'تدارت' : 'مازال'})`).join(' | ');
   }).join('\n').slice(0, 1500);
 }
-function bubble(m) {
-  const a = agentOf(m.agent);
-  return `<div class="flex gap-2 items-start"><div class="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-sm font-black ${a.name === MANAGER.name ? 'text-white' : 'text-black'}" style="background:${a.dept.color}">${esc(a.name.slice(0, 1))}</div>
-    <div class="card px-3 py-2 flex-1"><p class="text-[11px] font-black" style="color:${a.dept.color}">${esc(a.name)} <span class="text-zinc-500 font-bold">• ${esc(a.role)}</span></p><p class="text-[13px] leading-relaxed mt-0.5 whitespace-pre-line">${esc(m.text)}</p></div></div>`;
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const staffNames = () => [MANAGER.name, ...DEPTS.flatMap(d => d.agents.map(a => a[0]))];
+const nameRe = (n) => new RegExp('(^|[\\s،:(«"\\-])([وبل]?)' + n + '(?![\\u0621-\\u064A])', 'g');
+function mentionize(text, self) {
+  let h = esc(text);
+  staffNames().filter(n => n !== self).sort((a, b) => b.length - a.length).forEach(n => { h = h.replace(nameRe(n), (x, pre, pf) => pre + pf + '<span class="mn">@' + n + '</span>'); });
+  return h;
 }
+// كل رسالة: اسم الموظف + دورو، وإلا كان كيجاوب على واحد قبلو كيبان اقتباس صغير
+function bubble(m, prev) {
+  const a = agentOf(m.agent), isMgr = a.name === MANAGER.name, txt = String(m.text || '');
+  let reply = '';
+  if (Array.isArray(prev) && prev.length) {
+    const cands = staffNames().filter(n => n !== a.name && txt.indexOf(n) >= 0 && prev.some(p => p.agent === n)).sort((x, y) => txt.indexOf(x) - txt.indexOf(y));
+    if (cands[0]) { const q = [...prev].reverse().find(p => p.agent === cands[0]); reply = `<div class="rp"><span>↩ ${esc(cands[0])}</span>${esc(String(q.text).replace(/\s+/g, ' ').slice(0, 80))}…</div>`; }
+  }
+  return `<div class="msg ${isMgr ? 'mgr' : ''}" style="--c:${a.dept.color}"><div class="av">${esc(a.name.slice(0, 1))}</div><div class="bb"><p class="who"><b>${esc(a.name)}</b><small>${esc(a.role)}</small></p>${reply}<p class="tx">${mentionize(txt, a.name)}</p></div></div>`;
+}
+const bubbles = (l) => (l || []).map((m, i) => bubble(m, l.slice(0, i))).join('');
+// الرايل: صور الموظفين، اللي كيهضر كيضوي
+window.renderOffRail = () => {
+  const r = $('off-rail'); if (!r) return;
+  r.innerHTML = `<div class="off-grp"><span class="off-av" data-n="${esc(MANAGER.name)}" style="--c:${MANAGER.color};color:#fff" title="${esc(MANAGER.name)}">${esc(MANAGER.name.slice(0, 1))}</span></div>` + DEPTS.map(d => `<div class="off-grp" data-d="${d.k}">${d.agents.map(a => `<span class="off-av" data-n="${esc(a[0])}" style="--c:${d.color}" title="${esc(a[0])} • ${esc(a[1])}">${esc(a[0].slice(0, 1))}</span>`).join('')}</div>`).join('');
+};
+const offSpeak = (names) => { const set = new Set([].concat(names || [])); document.querySelectorAll('#off-rail .off-av').forEach(e => e.classList.toggle('sp', set.has(e.dataset.n))); };
+const offScroll = () => { const c = $('team-chat'); if (c) c.scrollTop = c.scrollHeight; };
+const offOn = (v, t) => { const o = $('team-live-box'); if (o) o.classList.toggle('on', !!v); if ($('off-state')) $('off-state').textContent = t || (v ? 'الاجتماع كيدوز مباشرة' : 'غرفة الاجتماع'); };
+// قسم كيتشاورو (قبل ما يجاوبو)
+const offThink = (d) => {
+  offSpeak(d.agents.map(a => a[0]));
+  $('team-chat').insertAdjacentHTML('beforeend', `<div id="typing" class="msg think" style="--c:${d.color}"><div class="av">…</div><div class="bb"><p class="tx"><span class="dots"><i></i><i></i><i></i></span>${esc(d.label.replace(/^\S+\s*/, ''))} كيتشاورو بيناتهم...</p></div></div>`);
+  offScroll();
+};
+const offThinkEnd = () => { $('typing')?.remove(); offSpeak([]); };
+// الرسالة كتبان بنقط الكتابة، من بعد كتكتب كلمة بكلمة
+async function liveSay(m, prev) {
+  const chat = $('team-chat'), a = agentOf(m.agent), reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (chat.querySelector('.off-empty')) chat.innerHTML = '';
+  const w = document.createElement('div'); w.innerHTML = bubble(m, prev); const el = w.firstElementChild, tx = el.querySelector('.tx'), full = tx.innerHTML;
+  offSpeak([a.name]);
+  if (reduce) { chat.appendChild(el); offScroll(); await sleep(200); offSpeak([]); return; }
+  el.style.setProperty('--c', a.dept.color); tx.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>'; chat.appendChild(el); offScroll();
+  await sleep(450 + Math.min(500, txtLen(m.text) * 2));
+  const toks = full.split(/(<[^>]+>)/), total = toks.reduce((n, t) => n + (t[0] === '<' ? 0 : (t.match(/\S+/g) || []).length), 0), step = Math.max(14, Math.min(55, 1700 / Math.max(total, 1)));
+  for (let n = 2; ; n += 2) {
+    let left = n, out = '', depth = 0, done = true;
+    for (const t of toks) {
+      if (t[0] === '<') { out += t; depth += t[1] === '/' ? -1 : 1; continue; }
+      const ws = t.split(/(\s+)/); let seg = '';
+      for (const x of ws) { if (/\S/.test(x)) { if (left <= 0) { done = false; break; } left--; } seg += x; }
+      out += seg; if (!done) break;
+    }
+    tx.innerHTML = out + '</span>'.repeat(Math.max(0, depth)); offScroll();
+    if (done) { tx.innerHTML = full; break; }
+    await sleep(step);
+  }
+  offScroll(); await sleep(120); offSpeak([]);
+}
+const txtLen = (t) => String(t || '').length;
+window.replayMeeting = async () => {
+  if (meetingRunning) return; const last = meetings[0];
+  if (!last || !(last.messages || []).length) return toast('مازال ما كاين حتى اجتماع');
+  meetingRunning = true; offOn(true, 'إعادة عرض آخر اجتماع'); $('team-chat').innerHTML = '';
+  const seen = [];
+  for (const m of last.messages) { await liveSay(m, seen.slice()); seen.push(m); await sleep(150); }
+  meetingRunning = false; offOn(false);
+};
 function reportHtml(m, idx) {
   const r = m.report; if (!r) return '';
   const ans = m.answers || {}, done = m.done || {};
@@ -1137,22 +1244,22 @@ window.runMeeting = async (auto) => {
   if (meetingRunning) return; meetingRunning = true;
   const btn = $('team-btn'); btn.disabled = true;
   const extra = $('team-topic').value.trim(), context = storeContext(), memory = memoryText(), all = [];
-  $('team-report').innerHTML = ''; $('team-chat').innerHTML = ''; $('team-live-box').open = true;
-  const say = (m) => { all.push(m); $('team-chat').insertAdjacentHTML('beforeend', bubble(m)); };
+  $('team-report').innerHTML = ''; $('team-chat').innerHTML = ''; renderOffRail(); offOn(true);
+  const say = async (m) => { const prev = all.slice(); all.push(m); await liveSay(m, prev); };
   const transcript = () => all.map(m => m.agent + ': ' + m.text).join('\n').slice(-2600);
   btn.textContent = '👔 عثمان كيحل الاجتماع...';
   const ag = await teamCall({ mode: 'team', dept: 'agenda', topic: extra || 'الاجتماع اليومي: المدير كيختار المواضيع', context, memory });
-  if (!ag) { meetingRunning = false; btn.disabled = false; btn.textContent = '🎙️ اجتماع دابا'; $('team-chat').innerHTML = '<p class="text-xs text-red-300">ما قدرش الفريق يتجمع دابا (الحد ديال الذكاء الاصطناعي المجاني). عاود من بعد شوية.</p>'; return; }
+  if (!ag) { meetingRunning = false; offOn(false); btn.disabled = false; btn.textContent = '🎙️ اجتماع دابا'; $('team-chat').innerHTML = '<p class="text-xs text-red-300">ما قدرش الفريق يتجمع دابا (الحد ديال الذكاء الاصطناعي المجاني). عاود من بعد شوية.</p>'; return; }
   const topics = (ag.topics || []).concat(extra ? ['موضوع من مول الشركة: ' + extra] : []);
-  say({ agent: MANAGER.name, text: ag.opening + '\n\nجدول الأعمال:\n' + topics.map((t, i) => `${i + 1}) ${t}`).join('\n') });
+  await say({ agent: MANAGER.name, text: ag.opening + '\n\nجدول الأعمال:\n' + topics.map((t, i) => `${i + 1}) ${t}`).join('\n') });
   const topic = topics.join(' • ');
   for (const d of DEPTS) {
     btn.textContent = `🎙️ كيهضر قسم ${d.label}...`;
-    $('team-chat').insertAdjacentHTML('beforeend', `<p id="typing" class="text-xs text-zinc-500 px-2">${d.label} كيكتبو...</p>`);
+    offThink(d);
     const r = await teamCall({ mode: 'team', dept: d.k, topic, context, memory, transcript: transcript() });
-    $('typing')?.remove();
+    offThinkEnd();
     if (!r) { $('team-chat').insertAdjacentHTML('beforeend', `<p class="text-xs text-red-300 px-2">${d.label}: ما قدروش يجاوبو دابا.</p>`); continue; }
-    for (const m of r.messages) { say(m); await new Promise(x => setTimeout(x, 250)); }
+    for (const m of r.messages) { await say(m); await sleep(180); }
   }
   btn.textContent = '📨 عثمان كيكتب التقرير...';
   const rp = await teamCall({ mode: 'team', dept: 'report', topic, context, memory, transcript: transcript() });
@@ -1160,14 +1267,14 @@ window.runMeeting = async (auto) => {
   const id = 'MEET_' + Date.now().toString(36);
   try { await setDoc(doc(db, 'orders', id), rec); } catch (e) {}
   meetings.unshift({ ...rec, _id: id });
-  $('team-live-box').open = false; refreshReports();
+  offOn(false); refreshReports();
   $('team-status').textContent = 'آخر اجتماع: دابا'; $('team-topic').value = '';
   meetingRunning = false; btn.disabled = false; btn.textContent = '🎙️ اجتماع دابا';
   toast(rp ? '📨 وصلك تقرير المدير' : 'سالا الاجتماع، ولكن التقرير ما تكتبش');
 };
 window.renderMeetings = () => {
   $('team-history').innerHTML = meetings.length > 1 ? '<p class="text-sm font-black mt-2">🗂️ الاجتماعات اللي فاتو</p>' + meetings.slice(1, 15).map((m, j) => `<details class="card p-3"><summary class="cursor-pointer text-sm font-bold">${fmtDate(m.createdAt)} • ${esc(String(m.topic || '').slice(0, 80))}</summary>
-    <div class="space-y-2 mt-3">${reportHtml(m, j + 1)}<details><summary class="cursor-pointer text-xs text-zinc-400 font-bold">📝 المحضر</summary><div class="space-y-2 mt-2">${(m.messages || []).map(bubble).join('')}</div></details></div></details>`).join('') : '';
+    <div class="space-y-2 mt-3">${reportHtml(m, j + 1)}<details><summary class="cursor-pointer text-xs text-zinc-400 font-bold">📝 المحضر</summary><div class="space-y-2 mt-2">${bubbles(m.messages)}</div></details></div></details>`).join('') : '';
 };
 
 // ===== المؤشرات ديال التأكيد والتوصيل =====
@@ -1471,7 +1578,7 @@ window.askDept = async (k) => {
   const items = radar.filter(f => f.d === k).map(f => `${f.who}: ${f.t} (${f.x})`).join(' • ');
   const r = await teamCall({ mode: 'team', dept: k, topic: 'تحليل سريع لتنبيهات الرادار ديال القسم ديالكم وإعطاء الحل خطوة بخطوة: ' + items, context: storeContext(), memory: memoryText() });
   btn.disabled = false; btn.textContent = '🧠 خلي القسم يحلل ويعطي الحل';
-  box.innerHTML = r && r.messages ? r.messages.map(bubble).join('') : '<p class="text-xs text-red-300">ما قدروش يجاوبو دابا (الحد ديال الذكاء الاصطناعي المجاني)، عاود من بعد شوية.</p>';
+  box.innerHTML = r && r.messages ? bubbles(r.messages) : '<p class="text-xs text-red-300">ما قدروش يجاوبو دابا (الحد ديال الذكاء الاصطناعي المجاني)، عاود من بعد شوية.</p>';
 };
 function notify(title, body) {
   try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body, icon: 'favicon.svg', tag: title }); } catch (e) {}
@@ -1637,7 +1744,7 @@ window.aiAnalyze = async () => {
   const topic = `حلل أداء المتجر (${p.label}): المبيعات ${Math.round(S.sales)} MAD${SP ? ' والفترة اللي قبلها ' + Math.round(SP.sales) + ' MAD' : ''}، الطلبات ${S.orders} (مكتملة ${S.delivered}، ملغاة ${S.cancelled}، جديدة ${S.pending})، متوسط الطلب ${Math.round(S.avg)} MAD. عطيني 3 توصيات عملية محددة (منتجات للإشهار، عرض، ومخزون) بالدارجة، ومتخترعش أرقام ماكاينينش.`;
   const r = await teamCall({ mode: 'team', dept: 'marketing', topic, context: storeContext(), memory: memoryText() });
   btn.disabled = false; btn.textContent = 'حلل دابا';
-  box.innerHTML = r && r.messages ? r.messages.map(bubble).join('') : '<p class="text-xs text-red-300">ما قدروش يجاوبو دابا، عاود من بعد شوية.</p>';
+  box.innerHTML = r && r.messages ? bubbles(r.messages) : '<p class="text-xs text-red-300">ما قدروش يجاوبو دابا، عاود من بعد شوية.</p>';
 };
 // ===== تصدير CSV =====
 function csvDownload(name, headers, rows) {
@@ -1799,7 +1906,7 @@ window.askAssist = async () => {
   $('as-out').innerHTML = '<p class="text-xs text-zinc-400">... كنجمع الأرقام ونسول الفريق</p>';
   const r = await teamCall({ mode: 'team', dept: $('as-dept').value, topic: q, context: storeContext() + '\n' + radarText() + '\n' + adsText() + '\n' + trafficText() + '\n' + postsText(), memory: '' });
   btn.disabled = false; btn.textContent = '🧠 سول';
-  $('as-out').innerHTML = r && r.messages ? r.messages.map(bubble).join('') : '<p class="text-xs text-red-300">ما جاوبش دابا (الذكاء الاصطناعي واصل للحد أو السيرفر مشغول). عاود من بعد شوية.</p>';
+  $('as-out').innerHTML = r && r.messages ? bubbles(r.messages) : '<p class="text-xs text-red-300">ما جاوبش دابا (الذكاء الاصطناعي واصل للحد أو السيرفر مشغول). عاود من بعد شوية.</p>';
   audit('سؤال للمساعد', q);
 };
 
