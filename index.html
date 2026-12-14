@@ -1009,6 +1009,60 @@ html body .pc .pi .v2-off{background:linear-gradient(135deg,#F0403A,#C8201A)!imp
 @media(prefers-reduced-motion:reduce){.ev3-feat{transition:none}}
 /* تبسيط الأعلى: حيدنا الشريط الفوقاني (المزايا) */
 .ev-benefits{display:none!important}
+/* ===== iOS Liquid Glass (مرجع الفيديو): بحث زجاجي، شيبس، كارت سينمائي، شيت ديال المنتج، FAB وسط ===== */
+html[data-theme="night"]{--g-bg:rgba(255,255,255,.075);--g-bd:rgba(255,255,255,.17);--g-tx:#fff;--g-mute:rgba(255,255,255,.62);--g-hi:rgba(255,255,255,.4)}
+html[data-theme="day"]{--g-bg:rgba(255,255,255,.7);--g-bd:rgba(17,17,20,.09);--g-tx:#111114;--g-mute:rgba(17,17,20,.6);--g-hi:rgba(255,255,255,.9)}
+@keyframes evSheet{from{opacity:.4;transform:translateY(70px)}to{opacity:1;transform:none}}
+@media(max-width:1023px){
+/* خلفية فيها ألوان باش الزجاج يبان */
+html[data-theme="night"] body{background-image:radial-gradient(520px 360px at 90% -4%,rgba(229,50,45,.32),transparent 70%),radial-gradient(460px 340px at -8% 30%,rgba(255,122,69,.16),transparent 70%),radial-gradient(520px 420px at 70% 78%,rgba(168,26,16,.2),transparent 72%)!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
+/* هيدر: سطر الشعار + أيقونات، وتحتو بحث زجاجي كبير */
+html body header.glass-header>div>div{flex-wrap:wrap!important;height:auto!important;padding:10px 0 12px;row-gap:10px}
+html body header.glass-header>div>div>div:first-child{order:1;margin-inline-end:auto}
+html body header.glass-header>div>div>.hwheel{order:2}
+html body header.glass-header>div>div>div:last-child{order:3}
+html body header.glass-header #search-wrap{order:4;flex:0 0 100%!important;max-width:none!important;margin:0!important}
+html body header.glass-header #main-search-input{height:54px!important;border-radius:27px!important;font-size:14px!important;padding-inline:20px 58px!important;background:var(--g-bg)!important;border:1px solid var(--g-bd)!important;box-shadow:inset 0 1px 0 var(--g-hi)!important;color:var(--g-tx)!important}
+html body header.glass-header #search-wrap .sbtn{left:6px!important;right:auto!important;top:50%;transform:translateY(-50%);width:42px!important;height:42px!important;border-radius:50%!important;background:linear-gradient(135deg,#F0403A,#C8201A)!important;color:#fff!important;box-shadow:0 6px 18px rgba(229,50,45,.45)}
+/* شيبس الأقسام زجاجية */
+.cat-tile{width:78px!important;padding:11px 6px 9px!important;border-radius:22px!important;background:var(--g-bg)!important;border:1px solid var(--g-bd)!important;box-shadow:inset 0 1px 0 var(--g-hi);transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .25s}
+.cat-tile .ct-ic{width:auto!important;height:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:25px!important}
+.cat-tile .ct-ic svg{width:26px!important;height:26px!important}
+html body .cat-tile .ct-lb,html body .cat-tile span{color:var(--g-mute)!important;font-weight:600!important;font-size:11px!important}
+.cat-tile:active{transform:scale(.94)}
+.cat-tile.on,.cat-tile.active{background:linear-gradient(180deg,rgba(255,92,84,.5),rgba(218,41,28,.28))!important;border-color:rgba(255,120,110,.6)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px rgba(229,50,45,.28)!important;position:relative}
+.cat-tile.on .ct-lb,.cat-tile.active .ct-lb,.cat-tile.on span{color:var(--g-tx)!important}
+.cat-tile.on::after{content:"";position:absolute;bottom:-5px;left:50%;width:18px;height:3px;margin-left:-9px;border-radius:3px;background:#FF5A52}
+/* الكارت السينمائي (المنتج المميز) */
+html[data-theme="night"] body .ev3-hero{background:transparent!important;border:0!important;box-shadow:none!important;padding:40px 0 0!important}
+html[data-theme="night"] body .ev3-hero::before{display:none!important}
+html body .ev3-feat{border-radius:30px!important;border:1px solid var(--g-bd)!important;box-shadow:0 24px 60px rgba(0,0,0,.45)!important;min-height:0!important}
+html body .ev3-feat.on img{aspect-ratio:4/5!important;max-height:none!important;width:100%}
+html body .ev3-feat .cap{inset-inline:0!important;bottom:0!important;border:0!important;border-radius:0!important;padding:56px 18px 18px!important;background:linear-gradient(180deg,transparent,rgba(0,0,0,.78))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .ev3-feat .cap b{font-size:17px!important;font-weight:600!important;-webkit-line-clamp:2!important;color:#fff!important}
+html body .ev3-feat .cap em{padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:15px!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+html body .ev3-featwrap::before{display:none}
+/* بطاقات المنتجات زجاجية */
+html body .pc{border-radius:26px!important;background:var(--g-bg)!important;border:1px solid var(--g-bd)!important;box-shadow:inset 0 1px 0 var(--g-hi)!important}
+html body .pc .pi{border-radius:20px!important}
+/* شريط التنقل: الزر الوسطي (بحث) FAB مرفوع */
+html body #bottom-nav button:nth-child(3){font-size:0!important;width:62px;height:62px;margin:-26px auto 0;border-radius:50%!important;background:linear-gradient(145deg,#FF5A52,#C8201A)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 12px 30px rgba(229,50,45,.55)!important;color:#fff!important;min-height:0!important;align-self:center}
+html body #bottom-nav button:nth-child(3) svg{width:26px;height:26px;margin:0}
+/* صفحة المنتج: شيت يطلع فوق الصورة */
+html body #product-view{padding:0!important;margin-top:-6px}
+html body #product-view>.grid{gap:0!important}
+html body #product-view .pdp-gal{position:relative;border:0!important;background:transparent!important;border-radius:0!important;padding:0!important}
+html body #product-view .pdp-gal>div.sm\:hidden{position:absolute;bottom:52px;inset-inline:14px;margin:0!important;z-index:3;padding:6px;border-radius:20px;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html body #product-view .pdp-main{border:0!important;border-radius:0 0 0 0!important;aspect-ratio:1/1.08!important}
+html body #product-view .pdp-main>button:first-child{top:calc(12px + env(safe-area-inset-top))!important;width:42px!important;height:42px!important;background:rgba(255,255,255,.22)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.4)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)!important}
+html body #product-view>.grid>div:nth-child(2){margin-top:-38px;position:relative;z-index:2;animation:evSheet .6s cubic-bezier(.32,.72,0,1) both}
+html body #product-view>.grid>div:nth-child(2)>div{border-radius:32px 32px 0 0!important;border-width:1px 0 0!important;padding-top:26px!important;background:var(--g-bg)!important;-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%)}
+html body #product-view>.grid>div:nth-child(2)>div::before{content:"";position:absolute;top:9px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:5px;background:var(--g-mute);opacity:.5}
+html body #product-view>.grid>div:nth-child(3){position:relative;z-index:2}
+html body #product-view>.grid>div:nth-child(3)>div,html body #product-view>.grid>div:nth-child(3)>details{border-radius:0!important;border-width:0 0 1px!important;background:var(--g-bg)!important}
+html body #product-view>div:last-child{padding:16px 12px 8px}
+}
+@media(prefers-reduced-motion:reduce){html body #product-view>.grid>div:nth-child(2){animation:none}}
 /* زر الوضع ليلي/نهاري */
 #theme-toggle{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:14px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.12);transition:background .2s,transform .15s}
 #theme-toggle:hover{background:rgba(255,255,255,.08)}
