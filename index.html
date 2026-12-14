@@ -971,6 +971,42 @@ html body #bottom-nav button.on,html body #bottom-nav button.active{color:#fff!i
 html body #bottom-nav button.on svg,html body #bottom-nav button.active svg{transform:scale(1.14)}
 }
 html[data-theme="night"] body header.glass-header{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04))!important;-webkit-backdrop-filter:blur(26px) saturate(190%)!important;backdrop-filter:blur(26px) saturate(190%)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 36px rgba(0,0,0,.4)!important}
+/* ===== مرجع التصميم: شريط التنقل + كاروسيل + شريط الثقة + قلب المفضلة ===== */
+.ev3-featwrap{position:relative;width:100%}
+.ev3-featwrap::before{content:"";position:absolute;inset:-5% -3%;border-radius:50%;border:2px solid rgba(229,50,45,.5);box-shadow:0 0 70px rgba(229,50,45,.4),inset 0 0 70px rgba(229,50,45,.18);pointer-events:none;z-index:0}
+.ev3-featwrap .ev3-feat{position:relative;z-index:1}
+.ev3-feat.sw{opacity:.0;transform:scale(.97)}
+.ev3-feat{transition:opacity .18s,transform .18s}
+.ev3-arr{display:none;position:absolute;top:44%;z-index:3;width:42px;height:42px;border-radius:50%;align-items:center;justify-content:center;color:#fff;background:rgba(10,10,14,.62);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .2s,transform .2s}
+.ev3-arr svg{width:20px;height:20px}
+.ev3-arr:hover{background:rgba(229,50,45,.85)}.ev3-arr:active{transform:scale(.92)}
+.ev3-arr.prev{inset-inline-end:6px}.ev3-arr.next{inset-inline-start:6px}
+.ev3-featwrap.multi .ev3-arr{display:flex}
+.ev3-dots{display:flex;gap:6px;justify-content:center;margin-top:12px;min-height:7px}
+.ev3-dots i{width:7px;height:7px;border-radius:999px;background:rgba(255,255,255,.28);transition:width .3s,background .3s}
+.ev3-dots i.on{width:22px;background:#E5322D}
+/* شريط الثقة */
+.ev-trust{display:grid;grid-template-columns:repeat(2,1fr);border:1px solid rgba(255,255,255,.09);border-radius:22px;background:linear-gradient(180deg,#14141A,#0E0E12);overflow:hidden}
+.ev-tr{display:flex;align-items:center;gap:12px;padding:16px 14px;text-align:start;color:#fff;background:transparent;border:0;border-inline-start:1px solid rgba(255,255,255,.07);border-top:1px solid rgba(255,255,255,.07);cursor:default}
+.ev-tr:nth-child(-n+2){border-top:0}.ev-tr:nth-child(odd){border-inline-start:0}
+button.ev-tr{cursor:pointer;transition:background .2s}button.ev-tr:hover{background:rgba(229,50,45,.1)}
+.ev-tr svg{width:30px;height:30px;color:#E5322D;flex:none}
+.ev-tr b{display:block;font-size:13px;font-weight:600;color:#fff;line-height:1.4}
+.ev-tr span{display:block;font-size:11.5px;color:#9C9CA6;margin-top:2px;line-height:1.4}
+@media(min-width:900px){.ev-trust{grid-template-columns:repeat(4,1fr)}.ev-tr{border-top:0!important;border-inline-start:1px solid rgba(255,255,255,.07)!important;padding:20px 22px}.ev-tr:first-child{border-inline-start:0!important}.ev-tr b{font-size:15px}.ev-tr span{font-size:12.5px}}
+/* شريط التنقل (كومبيوتر فقط) */
+.ev-nav{display:none}
+@media(min-width:1024px){.ev-nav{display:block;border-top:1px solid rgba(255,255,255,.08)}.ev-nav-in{max-width:80rem;margin:0 auto;padding:0 24px;display:flex;gap:6px;justify-content:center}
+.ev-nav button{position:relative;padding:13px 16px;font-size:14px;font-weight:500;color:#D4D4DA;background:transparent;border:0;transition:color .2s}
+.ev-nav button::after{content:"";position:absolute;inset-inline:14px;bottom:0;height:2px;background:#E5322D;border-radius:2px;transform:scaleX(0);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.ev-nav button:hover{color:#fff}.ev-nav button:hover::after,.ev-nav button.on::after{transform:scaleX(1)}.ev-nav button.on{color:#fff;font-weight:600}}
+/* قلب المفضلة + شارة التخفيض */
+.pc .pw{position:absolute;bottom:8px;inset-inline-end:8px;z-index:3;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(10,10,14,.55);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}
+.pc .pw svg{width:17px;height:17px;fill:none;stroke:currentColor}
+.pc .pw:active{transform:scale(.85)}
+.pc .pw.on{color:#FF4D55;background:rgba(229,50,45,.18);border-color:rgba(229,50,45,.55)}.pc .pw.on svg{fill:currentColor}
+html body .pc .pi .v2-off{background:linear-gradient(135deg,#F0403A,#C8201A)!important;color:#fff!important;border-radius:10px!important;font-weight:700;box-shadow:0 4px 12px rgba(229,50,45,.35)!important}
+@media(prefers-reduced-motion:reduce){.ev3-feat{transition:none}}
 /* زر الوضع ليلي/نهاري */
 #theme-toggle{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:14px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.12);transition:background .2s,transform .15s}
 #theme-toggle:hover{background:rgba(255,255,255,.08)}
@@ -1127,6 +1163,15 @@ html[data-theme="day"] #theme-toggle .ic-sun{display:none}
                 </div>
             </div>
         </div>
+    <nav id="ev-nav" class="ev-nav" aria-label="التنقل الرئيسي"><div class="ev-nav-in">
+        <button type="button" class="on" onclick="bnHome();evNavOn(this)">الرئيسية</button>
+        <button type="button" onclick="bnCats();evNavOn(this)">الأقسام</button>
+        <button type="button" onclick="filterByDeal('lightning');evNavOn(this)">عروض البرق ⚡</button>
+        <button type="button" onclick="filterByDeal('clearance');evNavOn(this)">التخفيضات 🔥</button>
+        <button type="button" onclick="openWishlistModal()">المفضلة</button>
+        <button type="button" onclick="openTrackOrderModal()">تتبع الطلب</button>
+        <button type="button" onclick="openElvonAiModal()">ELVON AI ✨</button>
+    </div></nav>
     </header>
 
     <!-- ===================================================================== -->
@@ -1149,13 +1194,22 @@ html[data-theme="day"] #theme-toggle .ic-sun{display:none}
                     <button type="button" class="ev3-btn" onclick="ev3Shop()">تسوق دابا</button>
                     <button type="button" class="ev3-btn ghost" onclick="openElvonAiModal()">✨ سول ELVON AI</button>
                 </div>
-                <div class="ev3-trust">
-                    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>الدفع عند الاستلام</span>
-                    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>التوصيل ف المغرب كامل</span>
-                    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>إرجاع خلال 48 ساعة</span>
-                </div>
+
             </div>
-            <button type="button" id="ev3-feat" class="ev3-feat" aria-label="المنتج المميز"></button>
+            <div class="ev3-featwrap" id="ev3-featwrap">
+                <button type="button" id="ev3-feat" class="ev3-feat" aria-label="المنتج المميز"></button>
+                <button type="button" class="ev3-arr prev" onclick="evFeatGo(-1)" aria-label="السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+                <button type="button" class="ev3-arr next" onclick="evFeatGo(1)" aria-label="التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+                <div class="ev3-dots" id="ev3-dots" aria-hidden="true"></div>
+            </div>
+        </section>
+
+
+        <section id="ev-trust" class="ev-trust" aria-label="مزايا ELVON">
+            <div class="ev-tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2.5"/><path d="M2 10h20M6 15h3"/></svg><div><b>الدفع عند الاستلام</b><span>خلص ملي توصلك السلعة</span></div></div>
+            <div class="ev-tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7.5" cy="17.5" r="1.7"/><circle cx="17.5" cy="17.5" r="1.7"/></svg><div><b>توصيل ف المغرب كامل</b><span>فابور فوق 300 درهم</span></div></div>
+            <div class="ev-tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><div><b>إرجاع خلال 48 ساعة</b><span>استبدال أو إرجاع</span></div></div>
+            <button type="button" class="ev-tr" onclick="openElvonAiModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><div><b>ELVON AI</b><span>مساعد كيعاونك تختار</span></div></button>
         </section>
 
         <!-- قسم العروض الحصرية وعروض البرق (24 ساعة) -->
@@ -2959,6 +3013,7 @@ html[data-theme="day"] #theme-toggle .ic-sun{display:none}
                             <img src="${esc(img)}" data-pid="${esc(p.id)}" alt="${esc(p.name)}" loading="lazy" decoding="async" class="${img === PIXEL ? 'skel' : ''}">
                             ${dealTag ? `<div class="ptags">${dealTag}</div>` : ''}
                             ${discount > 0 ? `<span class="v2-off" dir="ltr">-${discount}%</span>` : ''}
+                            <button type="button" class="pw${wishlist.includes(p.id) ? ' on' : ''}" onclick="event.stopPropagation();toggleWishlist(${jsa(p.id)})" aria-label="المفضلة" aria-pressed="${wishlist.includes(p.id)}"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.6l8.8-8.6a5.2 5.2 0 0 0 0-7.4z"/></svg></button>
                             ${left <= 0 ? '<div class="pout"><span>نفد المخزون</span></div>' : ''}
                         </div>
                         <div class="pb">
@@ -3015,11 +3070,28 @@ html[data-theme="day"] #theme-toggle .ic-sun{display:none}
             const pool = products.filter(p => p && p.images && p.images[0] && stockLeft(p) > 0);
             if (!pool.length) { box.classList.remove('on'); if (products.length === 0 && !catalogLoading) box.classList.add('off'); return; }
             const score = p => (p.deal === 'lightning' ? 1000 : 0) + (p.oldPrice > p.price ? Math.round((p.oldPrice - p.price) / p.oldPrice * 100) : 0);
-            const p = pool.slice().sort((a, b) => score(b) - score(a))[0];
-            box.innerHTML = `<img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="eager" fetchpriority="high" decoding="async"><div class="cap"><b>${esc(p.name)}</b><em dir="ltr">${p.price} DH</em></div>`;
-            box.onclick = () => openProductDetail(p.id);
-            box.classList.add('on');
+            const list = pool.slice().sort((a, b) => score(b) - score(a)).slice(0, 5);
+            const key = list.map(p => p.id).join(',');
+            if (window.__evF && window.__evF.key === key && box.classList.contains('on')) return;
+            window.__evF = { key, list, i: (window.__evF && window.__evF.key === key) ? window.__evF.i : 0 };
+            evFeatShow(window.__evF.i, true);
         }
+        function evFeatShow(i, first) {
+            const F = window.__evF, box = document.getElementById('ev3-feat'); if (!F || !box) return;
+            const p = F.list[i]; if (!p) return; F.i = i;
+            const paint = () => {
+                box.innerHTML = `<img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="eager" ${first ? 'fetchpriority="high"' : ''} decoding="async"><div class="cap"><b>${esc(p.name)}</b><em dir="ltr">${p.price} DH</em></div>`;
+                box.onclick = () => openProductDetail(p.id);
+                box.classList.add('on'); box.classList.remove('sw');
+                const wrap = document.getElementById('ev3-featwrap'); if (wrap) wrap.classList.toggle('multi', F.list.length > 1);
+                const d = document.getElementById('ev3-dots'); if (d) d.innerHTML = F.list.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
+            };
+            if (first) paint(); else { box.classList.add('sw'); setTimeout(paint, 180); }
+        }
+        function evFeatGo(d) { const F = window.__evF; if (!F || F.list.length < 2) return; evFeatShow((F.i + d + F.list.length) % F.list.length); window.__evFT = Date.now(); }
+        // تنقل أوتوماتيكي هادئ (كيوقف إلا كان "تقليل الحركة" ولا زر MOTION موقف ولا الماوس فوق الكارت)
+        (function () { setInterval(() => { try { const F = window.__evF; if (!F || F.list.length < 2 || document.hidden) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('ev-still')) return; const w = document.getElementById('ev3-featwrap'); if (w && w.matches(':hover')) return; if (Date.now() - (window.__evFT || 0) < 5000) return; evFeatGo(1); } catch (e) {} }, 6000); })();
+        function evNavOn(btn) { document.querySelectorAll('#ev-nav button').forEach(b => b.classList.toggle('on', b === btn)); }
         (function () { let n = 0; const iv = setInterval(() => { try { ev3Hero(); } catch (e) {} if (++n > 25 || (document.getElementById('ev3-feat') || {}).classList && document.getElementById('ev3-feat').classList.contains('on')) clearInterval(iv); }, 600); })();
         // وصل جديد: غير منتجات حقيقية، الترتيب حسب وقت الإضافة (الرقم ف الـ id)
         function evNew() {
