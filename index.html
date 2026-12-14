@@ -46,7 +46,7 @@
     <!-- خطوط جوجل: Cairo -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&family=Sora:wght@600;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS -->
     <!-- tw.css: Tailwind مبني مسبقا (أسرع بزاف من cdn.tailwindcss.com). ملي تزيد classes جداد عاود بنيه: npx tailwindcss@3.4.17 -c tailwind.config.js -o tw.css --minify -->
@@ -961,7 +961,7 @@ html body #elvon-ai-banner h2{color:#fff!important}html body #elvon-ai-banner p{
 /* ===== Liquid Glass (بحال iOS الجديد): شريط التنقل والهيدر شفافين ===== */
 @media(max-width:1023px){
 html body #bottom-nav{inset-inline:14px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;padding:6px!important;border-radius:30px!important;border:1px solid rgba(255,255,255,.2)!important;
-background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05))!important;-webkit-backdrop-filter:blur(26px) saturate(190%) brightness(1.05)!important;backdrop-filter:blur(26px) saturate(190%) brightness(1.05)!important;
+background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05))!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;
 box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.07),0 18px 44px rgba(0,0,0,.38)!important}
 html[data-theme="day"] body #bottom-nav{background:linear-gradient(180deg,rgba(40,40,46,.62),rgba(20,20,24,.48))!important}
 html body #bottom-nav button{background:transparent!important;color:rgba(255,255,255,.8)!important;border-radius:24px!important;-webkit-tap-highlight-color:transparent;transition:background .3s,color .3s,box-shadow .3s}
@@ -970,7 +970,7 @@ html body #bottom-nav button:active svg{transform:scale(1.3)}
 html body #bottom-nav button.on,html body #bottom-nav button.active{color:#fff!important;background:linear-gradient(180deg,rgba(255,92,84,.62),rgba(218,41,28,.42))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px rgba(229,50,45,.3)!important}
 html body #bottom-nav button.on svg,html body #bottom-nav button.active svg{transform:scale(1.14)}
 }
-html[data-theme="night"] body header.glass-header{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04))!important;-webkit-backdrop-filter:blur(26px) saturate(190%)!important;backdrop-filter:blur(26px) saturate(190%)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 36px rgba(0,0,0,.4)!important}
+html[data-theme="night"] body header.glass-header{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04))!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 36px rgba(0,0,0,.4)!important}
 /* ===== مرجع التصميم: شريط التنقل + كاروسيل + شريط الثقة + قلب المفضلة ===== */
 .ev3-featwrap{position:relative;width:100%}
 .ev3-featwrap::before{content:"";position:absolute;inset:-5% -3%;border-radius:50%;border:2px solid rgba(229,50,45,.5);box-shadow:0 0 70px rgba(229,50,45,.4),inset 0 0 70px rgba(229,50,45,.18);pointer-events:none;z-index:0}
@@ -1001,7 +1001,7 @@ button.ev-tr{cursor:pointer;transition:background .2s}button.ev-tr:hover{backgro
 .ev-nav button::after{content:"";position:absolute;inset-inline:14px;bottom:0;height:2px;background:#E5322D;border-radius:2px;transform:scaleX(0);transition:transform .3s cubic-bezier(.22,1,.36,1)}
 .ev-nav button:hover{color:#fff}.ev-nav button:hover::after,.ev-nav button.on::after{transform:scaleX(1)}.ev-nav button.on{color:#fff;font-weight:600}}
 /* قلب المفضلة + شارة التخفيض */
-.pc .pw{position:absolute;bottom:8px;inset-inline-end:8px;z-index:3;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(10,10,14,.55);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}
+.pc .pw{position:absolute;bottom:8px;inset-inline-end:8px;z-index:3;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(10,10,14,.72);border:1px solid rgba(255,255,255,.22);transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}
 .pc .pw svg{width:17px;height:17px;fill:none;stroke:currentColor}
 .pc .pw:active{transform:scale(.85)}
 .pc .pw.on{color:#FF4D55;background:rgba(229,50,45,.18);border-color:rgba(229,50,45,.55)}.pc .pw.on svg{fill:currentColor}
@@ -1015,7 +1015,7 @@ html[data-theme="day"]{--g-bg:rgba(255,255,255,.7);--g-bd:rgba(17,17,20,.09);--g
 @keyframes evSheet{from{opacity:.4;transform:translateY(70px)}to{opacity:1;transform:none}}
 @media(max-width:1023px){
 /* خلفية فيها ألوان باش الزجاج يبان */
-html[data-theme="night"] body{background-image:radial-gradient(520px 360px at 90% -4%,rgba(229,50,45,.32),transparent 70%),radial-gradient(460px 340px at -8% 30%,rgba(255,122,69,.16),transparent 70%),radial-gradient(520px 420px at 70% 78%,rgba(168,26,16,.2),transparent 72%)!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
+html[data-theme="night"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(520px 360px at 90% -4%,rgba(229,50,45,.32),transparent 70%),radial-gradient(460px 340px at -8% 30%,rgba(255,122,69,.16),transparent 70%),radial-gradient(520px 420px at 70% 78%,rgba(168,26,16,.2),transparent 72%);background-repeat:no-repeat}
 /* هيدر: سطر وحد: الشعار + العجلة + البحث + الأيقونات */
 html body header.glass-header #search-wrap{flex:1 1 auto!important;min-width:0;max-width:none!important;margin:0 8px!important}
 html body header.glass-header #main-search-input{height:42px!important;border-radius:21px!important;font-size:13px!important;padding-inline:14px 44px!important;background:var(--g-bg)!important;border:1px solid var(--g-bd)!important;box-shadow:inset 0 1px 0 var(--g-hi)!important;color:var(--g-tx)!important}
@@ -1047,6 +1047,10 @@ html body #bottom-nav button:nth-child(3) svg{width:26px;height:26px;margin:0}
 /* صفحة المنتج: شيت يطلع فوق الصورة */
 html body #product-view{padding:0!important;margin-top:-6px}
 html body #product-view>.grid{gap:0!important}
+html body #product-view>.grid>*{min-width:0!important}
+html body #product-view .pdp-gal{margin-inline:0!important;width:100%}
+html body #product-view .pdp-gal,html body #product-view .pdp-gal>.flex,html body #product-view .pdp-main{min-width:0!important;max-width:100%}
+html body #product-view .pdp-main img{max-width:100%}
 html body #product-view .pdp-gal{position:relative;border:0!important;background:transparent!important;border-radius:0!important;padding:0!important}
 html body #product-view .pdp-gal>div.sm\:hidden{position:absolute;bottom:52px;inset-inline:14px;margin:0!important;z-index:3;padding:6px;border-radius:20px;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 html body #product-view .pdp-main{border:0!important;border-radius:0 0 0 0!important;aspect-ratio:1/1.08!important}
@@ -1066,8 +1070,13 @@ html body #product-view>div:last-child{padding:16px 12px 8px}
 html[data-theme="night"] #theme-toggle .ic-moon{display:none}
 html[data-theme="day"] #theme-toggle .ic-sun{display:none}
 /* الهيرو: غير كارت المنتج المميز (بلا نص) */
+@media(max-width:1023px){html body .ev3-feat:not(.off){aspect-ratio:4/5}html body .ev3-feat img{animation:none!important}}
 html body .ev3-hero{grid-template-columns:1fr!important;justify-items:center}
 html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
+/* اقتراحات البحث ف الهاتف: لوحة ثابتة تحت الهيدر (كانت أعرض من الشاشة وكتوسع الصفحة ف أندرويد) */
+@media(max-width:1023px){
+#search-suggest{position:fixed!important;inset-inline:10px!important;width:auto!important;min-width:0!important;max-width:none!important;top:120px;max-height:52vh!important;margin:0!important}
+}
 /* شريط التنقل ف الهاتف: 4 أزرار (عروض البرق، المفضلة، تتبع الطلب، ELVON AI) */
 @media(max-width:1023px){
 .ev-nav{display:block!important;border-top:1px solid var(--g-bd)}
@@ -3145,6 +3154,7 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
         function evFeatGo(d) { const F = window.__evF; if (!F || F.list.length < 2) return; evFeatShow((F.i + d + F.list.length) % F.list.length); window.__evFT = Date.now(); }
         // تنقل أوتوماتيكي هادئ (كيوقف إلا كان "تقليل الحركة" ولا زر MOTION موقف ولا الماوس فوق الكارت)
         (function () { setInterval(() => { try { const F = window.__evF; if (!F || F.list.length < 2 || document.hidden) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('ev-still')) return; const w = document.getElementById('ev3-featwrap'); if (w && w.matches(':hover')) return; if (Date.now() - (window.__evFT || 0) < 5000) return; evFeatGo(1); } catch (e) {} }, 6000); })();
+        (function () { const f = () => { try { if (innerWidth > 1023) return; const h = document.querySelector('header.glass-header'), sg = document.getElementById('search-suggest'); if (h && sg) sg.style.top = Math.round(h.getBoundingClientRect().bottom + 6) + 'px'; } catch (e) {} }; document.addEventListener('input', e => { if (e.target && e.target.id === 'main-search-input') f(); }, true); document.addEventListener('focusin', e => { if (e.target && e.target.id === 'main-search-input') f(); }, true); })();
         function evNavOn(btn) { document.querySelectorAll('#ev-nav button').forEach(b => b.classList.toggle('on', b === btn)); }
         document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#ev-nav button'); if (b) evNavOn(b); });
         (function () { let n = 0; const iv = setInterval(() => { try { ev3Hero(); } catch (e) {} if (++n > 25 || (document.getElementById('ev3-feat') || {}).classList && document.getElementById('ev3-feat').classList.contains('on')) clearInterval(iv); }, 600); })();
@@ -3380,13 +3390,13 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
                 const dark = sg.c === '#f59e0b' || sg.c === '#fbbf24';
                 const label = sg.v ? sg.v + '%' : 'حظ آخر';
                 return `<path d="M${cx} ${cy} L${pt(a0, r)} A${r} ${r} 0 0 1 ${pt(a1, r)} Z" fill="${sg.c}" stroke="#fbbf24" stroke-width="1.5"/>
-                    <g transform="rotate(${mid} ${cx} ${cy})"><text x="${cx}" y="${cy - 70}" text-anchor="middle" dominant-baseline="middle" font-family="Cairo, sans-serif" font-weight="900" font-size="${sg.v ? 18 : 12}" fill="${dark ? '#000' : '#fff'}">${label}</text>${sg.v ? `<text x="${cx}" y="${cy - 52}" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="800" font-size="9" fill="${dark ? '#000' : '#fbbf24'}">خصم</text>` : ''}</g>`;
+                    <g transform="rotate(${mid} ${cx} ${cy})"><text x="${cx}" y="${cy - 70}" text-anchor="middle" dominant-baseline="middle" font-family="Readex Pro, Cairo, sans-serif" font-weight="900" font-size="${sg.v ? 18 : 12}" fill="${dark ? '#000' : '#fff'}">${label}</text>${sg.v ? `<text x="${cx}" y="${cy - 52}" text-anchor="middle" font-family="Readex Pro, Cairo, sans-serif" font-weight="800" font-size="9" fill="${dark ? '#000' : '#fbbf24'}">خصم</text>` : ''}</g>`;
             }).join('');
             const dots = Array.from({ length: 16 }, (_, i) => `<circle cx="${pt(i * 22.5, 109).split(' ')[0]}" cy="${pt(i * 22.5, 109).split(' ')[1]}" r="2.6" fill="#fff7d6"/>`).join('');
             return `<div class="relative mx-auto" style="width:220px;height:220px">
                 <svg viewBox="0 0 220 220" class="absolute inset-0 w-full h-full"><circle cx="110" cy="110" r="109" fill="#fbbf24"/></svg>
                 <svg id="wheel-disc" viewBox="0 0 220 220" class="absolute inset-0 w-full h-full" style="transform:rotate(${wheelRestRot}deg)">${segs}</svg>
-                <svg viewBox="0 0 220 220" class="absolute inset-0 w-full h-full pointer-events-none">${dots}<circle cx="110" cy="110" r="22" fill="#050505" stroke="#fbbf24" stroke-width="3"/><text x="110" y="111" text-anchor="middle" dominant-baseline="middle" font-family="Cairo, sans-serif" font-weight="900" font-size="9" fill="#fbbf24">ELVON</text><path d="M110 22 L98 0 L122 0 Z" fill="#DC0A14" stroke="#fff" stroke-width="2"/></svg>
+                <svg viewBox="0 0 220 220" class="absolute inset-0 w-full h-full pointer-events-none">${dots}<circle cx="110" cy="110" r="22" fill="#050505" stroke="#fbbf24" stroke-width="3"/><text x="110" y="111" text-anchor="middle" dominant-baseline="middle" font-family="Readex Pro, Cairo, sans-serif" font-weight="900" font-size="9" fill="#fbbf24">ELVON</text><path d="M110 22 L98 0 L122 0 Z" fill="#DC0A14" stroke="#fff" stroke-width="2"/></svg>
             </div>`;
         }
         function fmtWait(ms) {
