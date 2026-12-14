@@ -292,6 +292,25 @@ section[id^="t-"]:not(#t-dashboard) .card:hover{border-color:rgba(229,50,45,.28)
 section[id^="t-"]:not(#t-dashboard) .bg-black{background:rgba(0,0,0,.32)!important}
 section[id^="t-"]:not(#t-dashboard)>*{animation:dxin .45s cubic-bezier(.22,1,.36,1) both}
 @media(prefers-reduced-motion:reduce){section[id^="t-"]>*{animation:none!important}}
+
+/* ===== فريق ELVON AI: أقسام داخلية ===== */
+.tv-bar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;position:sticky;top:64px;z-index:15;background:linear-gradient(180deg,rgba(8,8,10,.96),rgba(8,8,10,.86));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:14px;border:1px solid rgba(255,255,255,.07)}
+.tv-bar::-webkit-scrollbar{display:none}
+.tv-bar button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 14px;border-radius:11px;font:600 12.5px/1 'Readex Pro',sans-serif;color:#a1a1aa;white-space:nowrap;transition:background .2s,color .2s}
+.tv-bar button.on{background:#E5322D;color:#fff;box-shadow:0 6px 18px -8px rgba(229,50,45,.9)}
+.tv-bar button em{font-style:normal;font:700 10px/1 Sora,sans-serif;min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:inline-grid;place-items:center;background:rgba(255,255,255,.12)}
+.tv-bar button.on em{background:rgba(0,0,0,.25)}
+.tv-bar button em[hidden]{display:none}
+#t-team[data-v] [data-tv]{display:none}
+#t-team[data-v="overview"] [data-tv~="overview"],#t-team[data-v="radar"] [data-tv~="radar"],#t-team[data-v="meeting"] [data-tv~="meeting"],#t-team[data-v="staff"] [data-tv~="staff"],#t-team[data-v="tasks"] [data-tv~="tasks"]{display:block}
+#t-team[data-v="meeting"] #org,#t-team[data-v="meeting"] #tv-orgh{display:none!important}
+#t-team[data-v="staff"] #team-btn,#t-team[data-v="staff"] #team-status,#t-team[data-v="staff"] #tv-meetctl,#t-team[data-v="staff"] label:has(#auto-daily),#t-team[data-v="staff"] details:has(#team-topic){display:none!important}
+.tv-ov{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:768px){.tv-ov{grid-template-columns:repeat(4,1fr)}}
+.tv-ov button{text-align:start;padding:14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:border-color .2s,background .2s}
+.tv-ov button:hover{border-color:rgba(229,50,45,.45);background:rgba(229,50,45,.06)}
+.tv-ov b{display:block;font:800 22px/1.1 Sora,'Readex Pro',sans-serif}
+.tv-ov span{display:block;font-size:11.5px;color:#a1a1aa;margin-top:4px}
 </style>
 
 <style id="mk-office">
@@ -1381,7 +1400,7 @@ window.runMeeting = async (auto) => {
   const ag = await teamCall({ mode: 'team', dept: 'agenda', topic: extra || 'الاجتماع اليومي: المدير كيختار المواضيع', context, memory });
   if (!ag) { meetingRunning = false; offOn(false); btn.disabled = false; btn.textContent = '🎙️ اجتماع دابا'; $('team-chat').innerHTML = '<p class="text-xs text-red-300">ما قدرش الفريق يتجمع دابا (الحد ديال الذكاء الاصطناعي المجاني). عاود من بعد شوية.</p>'; return; }
   const topics = (ag.topics || []).concat(extra ? ['موضوع من مول الشركة: ' + extra] : []);
-  await say({ agent: MANAGER.name, text: ag.opening + '\n\nجدول الأعمال:\n' + topics.map((t, i) => `${i + 1}) ${t}`).join('\n') });
+  await say({ agent: MANAGER.name, text: (ag.opening || 'نبداو الاجتماع ديال اليوم.') + '\n\nجدول الأعمال:\n' + topics.map((t, i) => `${i + 1}) ${t}`).join('\n') });
   const topic = topics.join(' • ');
   for (const d of DEPTS) {
     btn.textContent = `🎙️ كيهضر قسم ${d.label}...`;
@@ -2013,6 +2032,51 @@ function dxStrip(root) {
 let dxStripT = 0;
 try { new MutationObserver(() => { clearTimeout(dxStripT); dxStripT = setTimeout(() => dxStrip(), 60); }).observe(document.getElementById('app'), { childList: true, subtree: true }); } catch (e) { }
 dxStrip();
+// ===== فريق ELVON AI: تقسيم الصفحة لأقسام (نظرة عامة / الرادار / الاجتماع / الموظفين / المهام) =====
+(function tvInit() {
+  const sec = document.getElementById('t-team'); if (!sec || sec.querySelector('.tv-bar')) return;
+  const tag = (el, v) => { if (el) el.setAttribute('data-tv', v); };
+  const kids = [...sec.children];
+  kids.forEach(el => {
+    if (el.classList.contains('dx-ph')) return;
+    if (el.id === 'ac-hero' || el.querySelector('#ac-report-at') || el.querySelector('#ac-queue-count')) tag(el, 'overview');
+    else if (el.querySelector('#ac-agents')) tag(el, 'staff');
+    else if (el.querySelector('#ac-m-agent') || /قواعد الصلاحيات/.test(el.textContent.slice(0, 200)) || el.id === 'ac-log' || el.querySelector('#ac-log')) tag(el, 'tasks');
+    else if (el.id === 'legacy-team') { [...el.children].forEach(c => { if (c.id === 'radar-box') tag(c, 'radar'); else if (c.querySelector('#org')) { tag(c, 'meeting staff'); const h = c.firstElementChild; if (h) h.id = 'tv-orgh'; } else tag(c, 'meeting'); }); }
+    else if (/الخبراء والرادار/.test(el.textContent)) tag(el, 'none');
+    else tag(el, 'tasks');
+  });
+  const ov = document.createElement('div'); ov.className = 'card p-4'; ov.setAttribute('data-tv', 'overview');
+  ov.innerHTML = '<p class="font-black text-sm mb-3">الحالة دابا</p><div class="tv-ov" id="tv-ov"></div>';
+  const hero = document.getElementById('ac-hero'); sec.insertBefore(ov, hero || null);
+  const qc = document.getElementById('ac-queue-count'); const qcard = qc && qc.closest('#t-team > *'); if (qcard && hero) sec.insertBefore(qcard, hero);
+  const bar = document.createElement('div'); bar.className = 'tv-bar'; bar.setAttribute('role', 'tablist');
+  const V = [['overview', 'نظرة عامة'], ['radar', 'الرادار'], ['meeting', 'الاجتماع'], ['staff', 'الموظفين'], ['tasks', 'المهام والقواعد']];
+  bar.innerHTML = V.map(([k, l]) => `<button type="button" role="tab" data-v="${k}" onclick="tvGo('${k}')">${l}<em id="tvb-${k}" hidden></em></button>`).join('');
+  sec.insertBefore(bar, ov);
+  let v = 'overview'; try { v = localStorage.getItem('tv_view') || 'overview'; } catch (e) { }
+  setTimeout(() => tvGo(V.some(x => x[0] === v) ? v : 'overview', true), 0);
+})();
+window.tvGo = (v, quiet) => {
+  const sec = document.getElementById('t-team'); if (!sec) return;
+  sec.setAttribute('data-v', v);
+  sec.querySelectorAll('.tv-bar button').forEach(b => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-selected', b.dataset.v === v ? 'true' : 'false'); });
+  try { localStorage.setItem('tv_view', v); } catch (e) { }
+  if (!quiet) { const b = sec.querySelector('.tv-bar'); if (b && b.getBoundingClientRect().top < 0) b.scrollIntoView({ block: 'start' }); }
+  tvStats();
+};
+function tvStats() {
+  const box = document.getElementById('tv-ov'); if (!box) return;
+  const R = window.__radar || (typeof radar !== 'undefined' ? radar : []) || [];
+  const urgent = R.filter(f => f.sev >= 3).length;
+  const q = document.getElementById('ac-queue-count'), qn = q ? parseInt(q.textContent, 10) || 0 : 0;
+  const last = (meetings && meetings[0] && meetings[0].createdAt) ? dxAgo(meetings[0].createdAt) : 'ما كاين';
+  box.innerHTML = [[R.length, 'تنبيهات الرادار', 'radar'], [urgent, 'تنبيهات عاجلة', 'radar'], [qn, 'كتسنى موافقتك', 'overview'], [last, 'آخر اجتماع', 'meeting']]
+    .map(([v, l, go]) => `<button type="button" onclick="tvGo('${go}')"><b>${esc(v)}</b><span>${l}</span></button>`).join('');
+  const setB = (k, n) => { const e = document.getElementById('tvb-' + k); if (e) { e.textContent = n; e.hidden = !n; } };
+  setB('radar', R.length); setB('overview', qn);
+}
+setInterval(() => { try { if (!document.getElementById('t-team').classList.contains('hidden')) tvStats(); } catch (e) { } }, 20000);
 document.body.classList.add('on-dash');
 let dxHist = []; try { dxHist = JSON.parse(localStorage.getItem('dx_chat') || '[]').slice(-12); } catch (e) { dxHist = []; }
 const DX_SUG = ['حلل أداء المبيعات ديال هاد الفترة', 'أشمن منتج يستاهل حملة إعلانية دابا؟', 'علاش كيتلغاو الطلبات وكيفاش نقصهم؟', 'اقترح 3 أفكار محتوى لإنستغرام هاد السيمانة'];
@@ -2893,7 +2957,7 @@ window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList
 // ===== شريط التنقل الجديد: dock/sheet ف الهاتف + شارات متزامنة =====
 (() => {
   const _tab = window.tab;
-  window.tab = (t) => { _tab(t); document.body.classList.toggle('on-dash', t === 'dashboard'); try { dxChips(t); dxStrip(); } catch (e) { } const m = $('mk-more'); if (m) m.classList.toggle('on', !['dashboard', 'orders', 'confirm', 'team'].includes(t)); if (t === 'dashboard') { try { if (!sessions && !trErr) loadTraffic(); else renderDashTraffic(); } catch (e) { } } };
+  window.tab = (t) => { _tab(t); document.body.classList.toggle('on-dash', t === 'dashboard'); try { dxChips(t); dxStrip(); if (t === 'team') tvStats(); } catch (e) { } const m = $('mk-more'); if (m) m.classList.toggle('on', !['dashboard', 'orders', 'confirm', 'team'].includes(t)); if (t === 'dashboard') { try { if (!sessions && !trErr) loadTraffic(); else renderDashTraffic(); } catch (e) { } } };
   window.mkSheet = (open) => { $('mk-sheet').classList.toggle('hidden', !open); document.body.style.overflow = open ? 'hidden' : ''; };
   const sync = () => document.querySelectorAll('.mk-bd2').forEach(b => { const src = $(b.dataset.for); if (!src) return; b.textContent = src.textContent; b.classList.toggle('hidden', src.classList.contains('hidden') || !src.textContent.trim() || src.textContent.trim() === '0'); });
   ['confirm-badge', 'radar-badge', 'thanks-badge'].forEach(id => { const el = $(id); if (el) new MutationObserver(sync).observe(el, { childList: true, characterData: true, subtree: true, attributes: true }); });
