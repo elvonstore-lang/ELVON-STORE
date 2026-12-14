@@ -1068,11 +1068,11 @@ html[data-theme="day"] #theme-toggle .ic-sun{display:none}
 /* الهيرو: غير كارت المنتج المميز (بلا نص) */
 html body .ev3-hero{grid-template-columns:1fr!important;justify-items:center}
 html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
-/* شريط التنقل ف الهاتف: 4 أساسيات (الرئيسية، الأقسام، عروض البرق، التخفيضات) */
+/* شريط التنقل ف الهاتف: 4 أزرار (عروض البرق، المفضلة، تتبع الطلب، ELVON AI) */
 @media(max-width:1023px){
 .ev-nav{display:block!important;border-top:1px solid var(--g-bd)}
 .ev-nav-in{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px 8px 6px;max-width:none}
-.ev-nav button:nth-child(n+5){display:none!important}
+.ev-nav button:nth-child(1),.ev-nav button:nth-child(2),.ev-nav button:nth-child(4){display:none!important}
 .ev-nav button{padding:9px 2px!important;font-size:12.5px!important;font-weight:600!important;color:var(--g-mute)!important;white-space:nowrap;border-radius:12px}
 .ev-nav button.on,.ev-nav button:active{color:var(--g-tx)!important}
 .ev-nav button::after{inset-inline:22%!important}
