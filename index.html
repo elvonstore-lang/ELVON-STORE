@@ -1106,8 +1106,32 @@ html[data-theme="day"] .ev-how{background:#fff;border-color:rgba(0,0,0,.1)}
 .ck-step b{width:18px;height:18px;border-radius:50%;background:#E5322D;color:#fff;display:inline-flex;align-items:center;justify-content:center;font:800 10px/1 Sora,sans-serif}
 .hwheel,#theme-toggle{position:relative}
 @media(max-width:639px){.hwheel::after,#theme-toggle::after{display:block;position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);font:600 8.5px/1 'IBM Plex Sans Arabic',sans-serif;white-space:nowrap;opacity:.75;pointer-events:none}.hwheel::after{content:"الجائزة"}#theme-toggle::after{content:"الوضع"}}
+/* ===== الوضع النهاري = موقع أبيض كامل (هيدر وتنقل وأزرار فاتحين) ===== */
+html[data-theme="day"] body header.glass-header{background:rgba(255,255,255,.92)!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;border:1px solid rgba(17,17,20,.08)!important;box-shadow:0 4px 18px rgba(17,17,20,.07)!important}
+html[data-theme="day"] body .glass-header #main-search-input{background:#f1f1f4!important;color:#111114!important;border:1px solid rgba(17,17,20,.1)!important}
+html[data-theme="day"] body .glass-header #main-search-input::placeholder{color:#6b6b73!important}
+html[data-theme="day"] body .glass-header #main-search-input:focus{background:#fff!important;border-color:#E5322D!important}
+html[data-theme="day"] body .glass-header #search-wrap .sbtn{color:#fff!important}
+html[data-theme="day"] body .glass-header button:not(.sbtn),html[data-theme="day"] body .glass-header i,html[data-theme="day"] body .glass-header svg:not(.sbtn svg){color:#111114!important}
+html[data-theme="day"] body .glass-header .hwheel,html[data-theme="day"] body #theme-toggle{background:#f1f1f4!important;border:1px solid rgba(17,17,20,.1)!important}
+html[data-theme="day"] .hwheel::after,html[data-theme="day"] #theme-toggle::after{color:#111114}
+html[data-theme="day"] .ev-nav{border-top:1px solid rgba(17,17,20,.08)!important}
+html[data-theme="day"] .ev-nav button{color:#44444c!important}
+html[data-theme="day"] .ev-nav button.on,html[data-theme="day"] .ev-nav button:active{color:#111114!important}
+html[data-theme="day"] body #bottom-nav{background:rgba(255,255,255,.92)!important;border:1px solid rgba(17,17,20,.1)!important;box-shadow:0 10px 30px rgba(17,17,20,.14)!important}
+html[data-theme="day"] body #bottom-nav button{color:#44444c!important}
+html[data-theme="day"] body #bottom-nav button.on,html[data-theme="day"] body #bottom-nav button.active{color:#E5322D!important;background:rgba(229,50,45,.1)!important;box-shadow:none!important}
+html[data-theme="day"] body::before{display:none!important}
+html[data-theme="day"] body .ev3-hero{background:transparent!important}
+html[data-theme="day"] .ev3-feat{background:#f4f4f6!important;border:1px solid rgba(17,17,20,.08)}
+.ev3-feat::before{letter-spacing:0!important;font-family:'IBM Plex Sans Arabic',sans-serif!important;font-size:11px!important;padding:5px 10px!important}
+body:has(#product-view:not(.hidden)) #ev-cartbar{display:none!important}
+html[data-theme="day"] #sticky-buy{background:rgba(255,255,255,.96)!important;border-top:1px solid rgba(17,17,20,.1)!important;box-shadow:0 -6px 20px rgba(17,17,20,.08)}
+html[data-theme="day"] #sticky-name{color:#44444c!important}
+html[data-theme="day"] #sticky-cart{background:#fff!important;color:#111114!important;border:1px solid rgba(17,17,20,.25)!important}
+html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color:#111114!important;border-color:rgba(17,17,20,.15)!important}
 </style>
-<script>(function(){var d=0;try{d=localStorage.getItem('ev_theme')==='day'}catch(e){}var n=document.getElementById('ev-night');if(d&&n)n.media='not all';document.documentElement.setAttribute('data-theme',d?'day':'night')})();</script>
+<script>(function(){var d=0;try{d=localStorage.getItem('ev_theme')!=='night'}catch(e){d=1}var n=document.getElementById('ev-night');if(d&&n)n.media='not all';document.documentElement.setAttribute('data-theme',d?'day':'night')})();</script>
 
 </head>
 <body class="antialiased selection:bg-[#DC0A14] selection:text-white pb-16 sm:pb-0">
@@ -1167,7 +1191,7 @@ html[data-theme="day"] .ev-how{background:#fff;border-color:rgba(0,0,0,.1)}
         <button onclick="bnCats()" id="bn-cats" aria-label="الأقسام"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>الأقسام</button>
         <button onclick="bnSearch()" id="bn-search" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>بحث</button>
         <button onclick="toggleCartDrawer(true)" aria-label="السلة"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>السلة<span id="bn-cart-badge" class="bdg hidden">0</span></button>
-        <button onclick="openElvonAiModal()" aria-label="ELVON AI"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></svg>ELVON AI</button>
+        <button onclick="openElvonAiModal()" aria-label="ELVON AI"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></svg>المساعد</button>
     </nav>
 
     <!-- شريط المزايا (v2) -->
@@ -5769,9 +5793,9 @@ html[data-theme="day"] .ev-how{background:#fff;border-color:rgba(0,0,0,.1)}
 } catch (err) { try { console.warn('ev-motion', err); } catch (e) {} } })();
 </script>
 <script>
-/* الوضع ليلي/نهاري: يبدا ليلي، وكيتحفظ ف المتصفح */
+/* الوضع نهاري/ليلي: يبدا نهاري (أبيض)، وكيتحفظ ف المتصفح */
 function evSetTheme(t){
-  var cur=document.documentElement.getAttribute('data-theme')||'night';
+  var cur=document.documentElement.getAttribute('data-theme')||'day';
   t=(t==='day'||t==='night')?t:(cur==='night'?'day':'night');
   var n=document.getElementById('ev-night'); if(n) n.media=(t==='day')?'not all':'all';
   document.documentElement.setAttribute('data-theme',t);
