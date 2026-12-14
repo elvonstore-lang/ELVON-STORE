@@ -8,7 +8,7 @@
     <meta name="keywords" content="ELVON GROUPE, إكسسوارات هواتف طنجة, شواحن سريعة, سماعات لاسلكية, كفرات حماية, الدفع عند الاستلام المغرب, accessoires téléphone Tanger">
     <meta name="robots" content="index, follow">
     <meta property="og:title" content="ELVON GROUPE | متجر إلفون للإكسسوارات - طنجة">
-    <meta property="og:description" content="الدفع عند الاستلام (COD) • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب">
+    <meta property="og:description" content="الدفع عند الاستلام • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ELVON GROUPE">
     <meta property="og:url" content="https://elvonstore-lang.github.io/ELVON-STORE/">
@@ -619,7 +619,7 @@ body{-webkit-font-smoothing:antialiased}
 .ev3-hero .ev3-trust svg{color:#2BE37B}
 .ev3-feat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 50px rgba(0,0,0,.45)}
 .ev3-feat img{background:#fff}
-.ev3-feat::before{content:"TOP PICK";position:absolute;top:12px;inset-inline-start:12px;z-index:2;font:800 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#fff;background:#DC0A14;border-radius:999px;padding:6px 10px;direction:ltr}
+.ev3-feat::before{content:"مختار لك";position:absolute;top:12px;inset-inline-start:12px;z-index:2;font:800 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#fff;background:#DC0A14;border-radius:999px;padding:6px 10px;direction:ltr}
 .ev3-feat .cap{background:rgba(10,10,15,.72);border:1px solid rgba(255,255,255,.14)}
 .ev3-feat .cap b,.ev3-feat .cap em{color:#fff}
 .pc{transition:transform .25s,box-shadow .25s,border-color .25s;border:1px solid var(--a-line)}
@@ -1088,6 +1088,24 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
 .ev-nav button::after{content:"";position:absolute;inset-inline:18%;bottom:0;height:3px;border-radius:3px;background:#E5322D;box-shadow:0 0 10px rgba(229,50,45,.7);transform:scaleX(0);transition:transform .3s cubic-bezier(.22,1,.36,1)}
 .ev-nav button.on::after{transform:scaleX(1)}
 }
+/* ---- وضوح الموقع: كيفاش كتطلب + سلة سريعة + خطوات الطلب ---- */
+.ev-how{border:1px solid var(--n-line,rgba(255,255,255,.12));border-radius:18px;padding:14px 14px 12px;background:var(--n-s2,rgba(255,255,255,.04));text-align:center}
+.ev-how-h{font:800 17px/1.35 'Alexandria','IBM Plex Sans Arabic',sans-serif;margin:0 0 4px;color:inherit}
+.ev-how-p{font:500 12.5px/1.6 'IBM Plex Sans Arabic',sans-serif;margin:0 0 10px;opacity:.8}
+.ev-how-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.ev-how-steps li{display:flex;flex-direction:column;align-items:center;gap:6px;font:700 12px/1.4 'IBM Plex Sans Arabic',sans-serif}
+.ev-how-steps li b{width:26px;height:26px;border-radius:50%;background:#E5322D;color:#fff;display:flex;align-items:center;justify-content:center;font:800 13px/1 Sora,sans-serif}
+.ev-how-steps li small{display:block;font:500 10.5px/1.45 'IBM Plex Sans Arabic',sans-serif;opacity:.7;margin-top:2px}
+html[data-theme="day"] .ev-how{background:#fff;border-color:rgba(0,0,0,.1)}
+@media(min-width:640px){.ev-how{padding:18px}.ev-how-h{font-size:22px}.ev-how-steps li{font-size:13px}.ev-how-steps li small{font-size:12px}}
+#ev-cartbar{position:fixed;inset-inline:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:44;display:none;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:16px;background:#E5322D;color:#fff;font:800 13px/1.3 'IBM Plex Sans Arabic',sans-serif;box-shadow:0 8px 24px rgba(229,50,45,.4);border:0;cursor:pointer}
+#ev-cartbar.on{display:flex}
+#ev-cartbar span:last-child{white-space:nowrap}
+@media(min-width:1024px){#ev-cartbar{display:none!important}}
+.ck-step{font:800 12px/1.4 'IBM Plex Sans Arabic',sans-serif;color:#E5322D;margin:8px 0 2px;display:flex;gap:6px;align-items:center}
+.ck-step b{width:18px;height:18px;border-radius:50%;background:#E5322D;color:#fff;display:inline-flex;align-items:center;justify-content:center;font:800 10px/1 Sora,sans-serif}
+.hwheel,#theme-toggle{position:relative}
+@media(max-width:639px){.hwheel::after,#theme-toggle::after{display:block;position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);font:600 8.5px/1 'IBM Plex Sans Arabic',sans-serif;white-space:nowrap;opacity:.75;pointer-events:none}.hwheel::after{content:"الجائزة"}#theme-toggle::after{content:"الوضع"}}
 </style>
 <script>(function(){var d=0;try{d=localStorage.getItem('ev_theme')==='day'}catch(e){}var n=document.getElementById('ev-night');if(d&&n)n.media='not all';document.documentElement.setAttribute('data-theme',d?'day':'night')})();</script>
 
@@ -1143,6 +1161,7 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
     </div>
 
     <!-- شريط تنقل سفلي (موبايل فقط) -->
+    <button type="button" id="ev-cartbar" onclick="toggleCartDrawer(true)" aria-label="كمل الطلب"><span id="ev-cartbar-t">السلة</span><span>كمل الطلب ←</span></button>
     <nav id="bottom-nav" aria-label="التنقل السريع">
         <button onclick="bnHome()" id="bn-home" class="on" aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>الرئيسية</button>
         <button onclick="bnCats()" id="bn-cats" aria-label="الأقسام"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>الأقسام</button>
@@ -1245,7 +1264,7 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
         <button type="button" onclick="filterByDeal('clearance');evNavOn(this)">التخفيضات 🔥</button>
         <button type="button" onclick="openWishlistModal()">المفضلة</button>
         <button type="button" onclick="openTrackOrderModal()">تتبع الطلب</button>
-        <button type="button" onclick="openElvonAiModal()">ELVON AI ✨</button>
+        <button type="button" onclick="openElvonAiModal()">اسأل المساعد ✨</button>
     </div></nav>
     </header>
 
@@ -1256,6 +1275,16 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
 
         <!-- بانر كود الخصم المفعل (عجلة الحظ) -->
         <div id="promo-banner" class="hidden" role="status"></div>
+
+        <section id="ev-how" class="ev-how" aria-label="كيفاش كتطلب">
+            <h1 class="ev-how-h">متجر إكسسوارات الهواتف ف طنجة</h1>
+            <p class="ev-how-p">اطلب من التيليفون ف دقيقة. كتخلص غير ملي توصلك السلعة.</p>
+            <ol class="ev-how-steps">
+                <li><b>1</b><span>اختار المنتج<small>وضغط "أضف للسلة"</small></span></li>
+                <li><b>2</b><span>عمر معلوماتك<small>الاسم، الهاتف، المدينة والعنوان</small></span></li>
+                <li><b>3</b><span>توصلك السلعة<small>وخلص عند الاستلام</small></span></li>
+            </ol>
+        </section>
 
         <!-- Hero (v3) -->
         <section id="ev3-hero" class="ev3-hero" aria-label="ELVON STORE">
@@ -1272,7 +1301,7 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
             <div class="ev-tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2.5"/><path d="M2 10h20M6 15h3"/></svg><div><b>الدفع عند الاستلام</b><span>خلص ملي توصلك السلعة</span></div></div>
             <div class="ev-tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7.5" cy="17.5" r="1.7"/><circle cx="17.5" cy="17.5" r="1.7"/></svg><div><b>توصيل ف المغرب كامل</b><span>فابور فوق 300 درهم</span></div></div>
             <div class="ev-tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><div><b>إرجاع خلال 48 ساعة</b><span>استبدال أو إرجاع</span></div></div>
-            <button type="button" class="ev-tr" onclick="openElvonAiModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><div><b>ELVON AI</b><span>مساعد كيعاونك تختار</span></div></button>
+            <button type="button" class="ev-tr" onclick="openElvonAiModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><div><b>مساعد ذكي</b><span>سول وهو يعاونك تختار</span></div></button>
         </section>
 
         <!-- قسم العروض الحصرية وعروض البرق (24 ساعة) -->
@@ -1363,9 +1392,9 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
                     </select>
                     <select id="price-filter-select" onchange="renderStoreProducts()" class="bg-elvon-card border border-elvon-border text-white text-xs font-bold rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-[#DC0A14]">
                         <option value="all">كل الأسعار</option>
-                        <option value="under-100">أقل من 100 MAD</option>
-                        <option value="100-300">100 - 300 MAD</option>
-                        <option value="over-300">أكثر من 300 MAD</option>
+                        <option value="under-100">أقل من 100 درهم</option>
+                        <option value="100-300">100 - 300 درهم</option>
+                        <option value="over-300">أكثر من 300 درهم</option>
                     </select>
                 </div>
             </div>
@@ -1420,7 +1449,7 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
                     <i data-lucide="hand-coins" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h3 class="text-xs sm:text-sm font-black text-white" data-i18n="codTitle">الدفع عند الاستلام (COD)</h3>
+                    <h3 class="text-xs sm:text-sm font-black text-white" data-i18n="codTitle">الدفع عند الاستلام</h3>
                     <p class="text-[11px] text-zinc-400 mt-0.5 leading-relaxed" data-i18n="codDesc">ادفع نقداً عند استلام طلبك وتأكيد مطابقته في طنجة ومختلف مدن المغرب.</p>
                 </div>
             </div>
@@ -1429,7 +1458,7 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
                     <i data-lucide="truck" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h3 class="text-xs sm:text-sm font-black text-white" data-i18n="shippingTitle">توصيل سريع ومجاني فوق 300 MAD</h3>
+                    <h3 class="text-xs sm:text-sm font-black text-white" data-i18n="shippingTitle">توصيل سريع ومجاني فوق 300 درهم</h3>
                     <p class="text-[11px] text-zinc-400 mt-0.5 leading-relaxed" data-i18n="shippingDesc">توصيل سريع داخل طنجة وخارجها مع حساب تلقائي لمصاريف الشحن حسب المدينة.</p>
                 </div>
             </div>
@@ -1542,31 +1571,33 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
                     <div class="h-2 rounded-full bg-zinc-800 overflow-hidden"><div id="cart-free-ship-bar" class="h-full rounded-full bg-gradient-to-l from-emerald-400 to-[#DC0A14] transition-all" style="width:0%"></div></div>
                 </div>
                 <!-- ملخص الأسعار والتوصيل -->
+                <p class="ck-step"><b>1</b>طلبيتك والثمن</p>
                 <div class="space-y-1 text-xs bg-elvon-black/60 border border-elvon-border rounded-xl p-3">
                     <div class="flex justify-between text-zinc-400">
                         <span data-i18n="subtotalLabel">المجموع الفرعي</span>
-                        <span id="cart-subtotal" class="font-bold text-white">0 MAD</span>
+                        <span id="cart-subtotal" class="font-bold text-white">0 درهم</span>
                     </div>
                     <div id="cart-coins-row" class="hidden justify-between text-amber-300 font-bold">
                         <span>خصم</span>
-                        <span id="cart-coins">-0 MAD</span>
+                        <span id="cart-coins">-0 درهم</span>
                     </div>
                     <div id="cart-discount-row" class="hidden justify-between text-emerald-400 font-bold">
                         <span>الخصم</span>
-                        <span id="cart-discount">-0 MAD</span>
+                        <span id="cart-discount">-0 درهم</span>
                     </div>
                     <div class="flex justify-between text-zinc-400">
-                        <span>التوصيل (مجاني فوق <span id="free-ship-threshold">300</span> MAD)</span>
+                        <span>التوصيل (مجاني فوق <span id="free-ship-threshold">300</span> درهم)</span>
                         <span id="cart-shipping" class="font-bold text-emerald-400">مجاني</span>
                     </div>
                     <div class="flex justify-between text-sm font-black text-white pt-1.5 border-t border-elvon-border">
-                        <span data-i18n="totalCodLabel">الإجمالي (COD)</span>
-                        <span id="cart-total" class="text-[#DC0A14]">0 MAD</span>
+                        <span data-i18n="totalCodLabel">المجموع اللي غتخلص</span>
+                        <span id="cart-total" class="text-[#DC0A14]">0 درهم</span>
                     </div>
                 </div>
 
                 <!-- نموذج معلومات العميل وإرسال الطلب إلى واتساب -->
                 <form id="checkout-form" onsubmit="submitOrder(event)" class="space-y-2">
+                    <p class="ck-step"><b>2</b>معلومات التوصيل (غير هادشي)</p>
                     <input type="text" id="customer-name" required autocomplete="name" placeholder="الاسم الكامل"
                            class="w-full bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]">
                     <div class="grid grid-cols-2 gap-2">
@@ -1578,10 +1609,10 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
                     <input type="text" id="customer-address" required autocomplete="street-address" placeholder="العنوان التفصيلي / الحي"
                            class="w-full bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]">
                     <div class="flex gap-2"><input type="text" id="cart-promo" maxlength="20" autocomplete="off" dir="ltr" placeholder="عندك كود تخفيض؟" class="flex-1 min-w-0 bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-[#DC0A14]"><button type="button" onclick="applyDiscountCode('cart')" class="shrink-0 px-3 rounded-xl bg-elvon-black border border-zinc-600 text-white text-xs font-black">طبق</button></div><p id="cart-promo-msg" class="hidden text-[11px] font-bold"></p>
-                    <label class="flex items-start gap-2 text-[11px] text-zinc-300 font-bold cursor-pointer leading-relaxed"><input type="checkbox" id="customer-optin" class="mt-0.5 w-4 h-4 shrink-0 accent-[#DC0A14]"><span>بغيت توصلني العروض والتخفيضات ديال ELVON ف واتساب (تقدر توقفها ف أي وقت)</span></label>
-                    <p class="text-[10px] text-zinc-400 leading-relaxed" data-i18n="topTrustBar">الدفع عند الاستلام (COD) • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب</p>
+                    <label class="flex items-start gap-2 text-[11px] text-zinc-300 font-bold cursor-pointer leading-relaxed"><input type="checkbox" id="customer-optin" class="mt-0.5 w-4 h-4 shrink-0 accent-[#DC0A14]"><span>بغيت العروض ف واتساب (اختياري)</span></label>
+                    <p class="ck-step"><b>3</b>أكد وخلص عند الاستلام</p><p class="text-[10px] text-zinc-400 leading-relaxed" data-i18n="topTrustBar">الدفع عند الاستلام • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب</p>
                     <button type="submit" data-via="site" class="w-full py-3 rounded-xl bg-[#DC0A14] hover:bg-[#B90810] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="confirmSiteBtn">تأكيد الطلب من الموقع (الدفع عند الاستلام)</span>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="confirmSiteBtn">أكد الطلب (خلص عند الاستلام)</span>
                     </button>
                     <button type="submit" data-via="wa" class="w-full py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-black font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95">
                         <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.5-.6-2.7-1.2-4.4-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.5.1.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.1.1.7-.1 1.3z"/></svg><span data-i18n="confirmWhatsappBtn">ولا اطلب عبر واتساب</span>
@@ -1605,7 +1636,7 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
                     <span id="wa-modal-coinicon" class="hidden w-9 h-9"><svg class="w-9 h-9" viewBox="0 0 100 100" aria-hidden="true"><use href="#ECOIN"/></svg></span>
                     <div>
                         <h3 id="wa-modal-title" class="text-sm sm:text-base font-black text-white">إتمام الطلب</h3>
-                        <p id="wa-modal-sub" class="text-[11px] text-zinc-400">الدفع نقداً عند الاستلام (COD)</p>
+                        <p id="wa-modal-sub" class="text-[11px] text-zinc-400">الدفع نقداً عند الاستلام</p>
                     </div>
                 </div>
                 <button onclick="closeModalById('whatsapp-order-modal')" class="w-8 h-8 rounded-lg bg-elvon-black border border-elvon-border flex items-center justify-center text-zinc-400 hover:text-white">
@@ -1697,7 +1728,7 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
             <p id="os-text" class="text-xs sm:text-sm text-zinc-300 leading-relaxed">فريق ELVON غادي يتاصل بيك ف أقرب وقت باش يأكد معاك الطلب. الدفع عند الاستلام.</p>
             <div class="bg-elvon-black border border-elvon-border rounded-2xl p-3 grid grid-cols-2 gap-2 text-xs">
                 <div><p class="text-zinc-500 font-bold">رقم الطلب</p><p id="os-id" class="font-black text-[#DC0A14] text-base" dir="ltr"></p></div>
-                <div><p class="text-zinc-500 font-bold">المجموع (COD)</p><p id="os-total" class="font-black text-white text-base"></p></div>
+                <div><p class="text-zinc-500 font-bold">المجموع اللي غتخلص</p><p id="os-total" class="font-black text-white text-base"></p></div>
             </div>
             <p class="text-[11px] text-zinc-400">تقدر تتبع الطلب ديالك ف أي وقت برقم الهاتف لي دخلتي.</p>
             <div class="grid grid-cols-2 gap-2">
@@ -1823,7 +1854,7 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
 
         const I18N_DICT = {
             ar: {
-                topTrustBar: 'الدفع عند الاستلام (COD) • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب',
+                topTrustBar: 'الدفع عند الاستلام • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب',
                 topTrustBarShort: 'الدفع عند الاستلام • توصيل مجاني فوق 300 درهم',
                 trackOrderBtn: 'تتبع الطلب',
                 storeLocationLink: 'طنجة، المغرب',
@@ -1837,18 +1868,18 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
                 noResultsTitle: 'لم نجد منتجات مطابقة',
                 noResultsDesc: 'جرب البحث بكلمة أخرى أو اعرض جميع الإكسسوارات المتوفرة.',
                 showAllBtn: 'عرض كل المنتجات',
-                codTitle: 'الدفع عند الاستلام (COD)',
+                codTitle: 'الدفع عند الاستلام',
                 codDesc: 'ادفع نقداً عند استلام طلبك وتأكيد مطابقته في طنجة ومختلف مدن المغرب.',
-                shippingTitle: 'توصيل سريع ومجاني فوق 300 MAD',
+                shippingTitle: 'توصيل سريع ومجاني فوق 300 درهم',
                 shippingDesc: 'توصيل سريع داخل طنجة وخارجها مع حساب تلقائي لمصاريف الشحن حسب المدينة.',
                 returnTitle: 'شروط التوصيل والإرجاع',
                 returnDesc: 'إمكانية الاستبدال أو الإرجاع خلال 48 ساعة في حال وجود عيب مصنعي وبحالته الأصلية.',
                 supportHeading: 'فريق دعم ELVON GROUPE — طنجة، المغرب',
                 cartTitle: 'سلة التسوق',
                 subtotalLabel: 'المجموع الفرعي',
-                totalCodLabel: 'الإجمالي (COD)',
+                totalCodLabel: 'المجموع اللي غتخلص',
                 confirmWhatsappBtn: 'ولا اطلب عبر واتساب',
-                confirmSiteBtn: 'تأكيد الطلب من الموقع (الدفع عند الاستلام)',
+                confirmSiteBtn: 'أكد الطلب (خلص عند الاستلام)',
                 searchPlaceholder: 'ابحث عن إكسسوار، شاحن، سماعة، كفر...',
                 langToggle: 'FR'
             },
@@ -3166,7 +3197,7 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
             if (list.length < 4) { box.classList.add('hidden'); return; }
             const key = list.map(p => p.id).join(',');
             if (box.dataset.k === key) return; box.dataset.k = key;
-            box.innerHTML = `<div class="ev-new-h"><h2 class="ev-h2">وصل جديد</h2><span class="ev-new-tag" dir="ltr">NEW ARRIVALS</span></div><div class="ev-new-row">${list.map(p => '<div class="ev-new-c">' + productCardHtml(p) + '</div>').join('')}</div>`;
+            box.innerHTML = `<div class="ev-new-h"><h2 class="ev-h2">وصل جديد</h2><span class="ev-new-tag">وصل دابا</span></div><div class="ev-new-row">${list.map(p => '<div class="ev-new-c">' + productCardHtml(p) + '</div>').join('')}</div>`;
             box.classList.remove('hidden');
         }
         (function () { const _r = renderDealsRows; renderDealsRows = function () { _r.apply(this, arguments); try { ev3Hero(); evNew(); } catch (e) {} }; })();
@@ -3213,7 +3244,7 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
                                 <img src="${esc(img)}" alt="${esc(p.name)}" class="w-12 h-12 rounded-xl object-cover shrink-0">
                                 <div class="min-w-0">
                                     <p class="text-xs font-black text-white truncate cursor-pointer hover:text-[#DC0A14]" onclick="closeModalById('wishlist-modal'); openProductDetail(${jsa(p.id)})">${esc(p.name)}</p>
-                                    <p class="text-xs font-black text-[#DC0A14]">${p.price} MAD</p>
+                                    <p class="text-xs font-black text-[#DC0A14]">${p.price} درهم</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
@@ -3244,7 +3275,7 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
                 $('wa-modal-box').className = 'relative w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 sm:p-6 z-10 space-y-4 rounded-3xl ' + (c ? 'bg-gradient-to-b from-amber-400 via-amber-300 to-yellow-200 border-2 border-amber-200 text-black coin-order' : 'bg-elvon-card border border-elvon-border');
                 $('wa-modal-icon').classList.toggle('hidden', c); $('wa-modal-coinicon').classList.toggle('hidden', !c);
                 $('wa-modal-title').textContent = c ? 'الطلب بعملات ELVON' : 'إتمام الطلب';
-                $('wa-modal-sub').textContent = c ? 'كتخلص بالعملات • التوصيل عند الاستلام' : 'الدفع نقداً عند الاستلام (COD)';
+                $('wa-modal-sub').textContent = c ? 'كتخلص بالعملات • التوصيل عند الاستلام' : 'الدفع نقداً عند الاستلام';
                 $('wa-modal-sitetxt').textContent = c ? 'تأكيد الطلب بالعملات' : 'تأكيد الطلب من الموقع';
                 $('wa-modal-sitebtn').className = 'w-full py-3 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95 ' + (c ? 'bg-black hover:bg-zinc-900 text-amber-300' : 'bg-[#DC0A14] hover:bg-[#B90810] text-white');
                 $('wa-modal-wabtn').classList.toggle('hidden', c || only === 'site');
@@ -4382,7 +4413,7 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
                                     <img src="${esc(img)}" alt="" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-elvon-border">
                                     <div class="min-w-0 flex-1">
                                         <p class="text-xs font-black text-white break-words">${esc(p.name)}</p>
-                                        <p class="text-xs font-black text-[#DC0A14] mt-0.5">${esc(p.price)} MAD ${p.oldPrice > p.price ? `<span class="text-[10px] text-zinc-500 line-through font-bold">${esc(p.oldPrice)}</span>` : ''}</p>
+                                        <p class="text-xs font-black text-[#DC0A14] mt-0.5">${esc(p.price)} درهم ${p.oldPrice > p.price ? `<span class="text-[10px] text-zinc-500 line-through font-bold">${esc(p.oldPrice)}</span>` : ''}</p>
                                         <p class="text-[10px] ${Number(p.stock) <= 5 ? 'text-amber-400' : 'text-emerald-400'} font-bold">${Number(p.stock) <= 5 ? 'آخر القطع: ' + esc(p.stock) : 'متوفر'}</p>
                                     </div>
                                 </div>
@@ -4736,10 +4767,11 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
                         <p class="text-xs text-zinc-500">اختر الإكسسوارات التي تناسبك وأضفها هنا.</p>
                     </div>
                 `;
-                subEl.textContent = '0 MAD';
+                subEl.textContent = '0 درهم';
                 if (discRow) discRow.classList.add('hidden');
                 shipEl.textContent = 'مجاني';
-                totalEl.textContent = '0 MAD';
+                totalEl.textContent = '0 درهم';
+                try { const cb0 = document.getElementById('ev-cartbar'); if (cb0) cb0.classList.remove('on'); } catch (e) {}
                 if (window.lucide) lucide.createIcons();
                 return;
             }
@@ -4752,7 +4784,7 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
                         <img src="${esc(img)}" alt="${esc(item.name)}" class="w-14 h-14 rounded-xl object-cover shrink-0">
                         <div class="flex-1 min-w-0">
                             <p class="text-xs font-extrabold text-white truncate">${esc(item.name)}</p>
-                            <p class="text-xs font-black text-[#DC0A14] mt-0.5">${item.price * item.qty} MAD</p>
+                            <p class="text-xs font-black text-[#DC0A14] mt-0.5">${item.price * item.qty} درهم</p>
                             <div class="flex items-center gap-2 mt-1.5">
                                 <button onclick="updateCartItemQty(${jsa(item.id)}, -1)" class="w-6 h-6 rounded-lg bg-elvon-black border border-elvon-border text-white text-xs font-black">-</button>
                                 <span class="text-xs font-black text-white">${item.qty}</span>
@@ -4767,23 +4799,24 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
             }).join('');
 
             const { subtotal, discount, shipping, total, coins } = computeCartTotals();
-            subEl.textContent = `${subtotal} MAD`;
+            subEl.textContent = `${subtotal} درهم`;
             const coinsRow = document.getElementById('cart-coins-row');
-            if (coinsRow) { coinsRow.classList.toggle('hidden', !coins); coinsRow.classList.toggle('flex', !!coins); document.getElementById('cart-coins').textContent = `-${coins} MAD`; }
+            if (coinsRow) { coinsRow.classList.toggle('hidden', !coins); coinsRow.classList.toggle('flex', !!coins); document.getElementById('cart-coins').textContent = `-${coins} درهم`; }
             if (discRow && discEl) {
                 if (discount > 0) {
                     discRow.classList.remove('hidden');
                     discRow.classList.add('flex');
-                    discEl.textContent = `-${discount} MAD`;
+                    discEl.textContent = `-${discount} درهم`;
                 } else {
                     discRow.classList.add('hidden');
                     discRow.classList.remove('flex');
                 }
             }
-            shipEl.textContent = shipping === 0 ? 'مجاني 🎉' : `${shipping} MAD`;
+            shipEl.textContent = shipping === 0 ? 'مجاني 🎉' : `${shipping} درهم`;
             shipEl.className = shipping === 0 ? 'font-bold text-emerald-400' : 'font-bold text-white';
-            totalEl.textContent = `${total} MAD`;
+            totalEl.textContent = `${total} درهم`;
             updateFreeShipBar(subtotal);
+            try { const cb = document.getElementById('ev-cartbar'); if (cb) { cb.classList.toggle('on', totalQty > 0); document.getElementById('ev-cartbar-t').textContent = 'السلة (' + totalQty + ') • ' + totalEl.textContent; } } catch (e) {}
 
             if (window.lucide) lucide.createIcons();
         }
@@ -5382,7 +5415,7 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
             box.classList.toggle('hidden', !cart.length || !thr);
             if (!cart.length || !thr) return;
             const gap = thr - subtotal;
-            document.getElementById('cart-free-ship-text').textContent = gap > 0 ? `🚚 زيد ${gap} MAD وتولي التوصيل مجاني!` : '🎉 مبروك! التوصيل ديالك مجاني';
+            document.getElementById('cart-free-ship-text').textContent = gap > 0 ? `🚚 زيد ${gap} درهم وتولي التوصيل مجاني!` : '🎉 مبروك! التوصيل ديالك مجاني';
             document.getElementById('cart-free-ship-bar').style.width = Math.min(100, Math.round(subtotal / thr * 100)) + '%';
         }
         // 3) رقم الهاتف خاصو يكون مغربي صحيح (كينقص الطلبات المزورة والمرجوعة)
@@ -5729,7 +5762,7 @@ html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
   var hero = document.getElementById('ev3-hero');
   if (hero && !RM) {
     var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'ev-pause'; pb.setAttribute('aria-pressed', still() ? 'true' : 'false');
-    var lab = function () { pb.textContent = still() ? '▶ MOTION' : '❚❚ MOTION'; pb.setAttribute('aria-label', still() ? 'تشغيل الحركة' : 'إيقاف الحركة'); pb.setAttribute('aria-pressed', still() ? 'true' : 'false'); }; lab();
+    var lab = function () { pb.textContent = still() ? '▶ شغل الحركة' : '❚❚ وقف الحركة'; pb.setAttribute('aria-label', still() ? 'تشغيل الحركة' : 'إيقاف الحركة'); pb.setAttribute('aria-pressed', still() ? 'true' : 'false'); }; lab();
     pb.onclick = function () { root.classList.toggle('ev-still'); try { localStorage.setItem('ev_still', still() ? '1' : '0'); } catch (e) {} lab(); };
     hero.appendChild(pb);
   }
