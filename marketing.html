@@ -196,6 +196,79 @@ header.sticky{background:rgba(8,8,10,.72)!important;backdrop-filter:blur(14px);-
 .stf .go .mk-ic{width:13px;height:13px}
 .stf .al{position:absolute;top:8px;inset-inline-end:8px;font-size:.62rem;font-weight:800;padding:1px 7px;border-radius:99px;background:rgba(229,50,45,.18);color:#ff8a83;border:1px solid rgba(229,50,45,.4)}
 .stf .al.hi{background:var(--red);color:#fff;box-shadow:0 0 12px rgba(229,50,45,.6)}
+
+/* ===== ELVON Marketing AI — لوحة التحكم الذكية (dx) ===== */
+body.on-dash #app>.hero,body.on-dash #mk-topk{display:none!important}
+.dx-hero{position:relative;overflow:hidden;border-radius:1.25rem;border:1px solid rgba(229,50,45,.28);padding:22px 20px;background:radial-gradient(70% 120% at 100% 0%,rgba(229,50,45,.42),transparent 60%),radial-gradient(60% 90% at 0% 100%,rgba(240,110,40,.16),transparent 60%),linear-gradient(160deg,#16070a,#0b0b0f 60%)}
+.dx-hero::after{content:"";position:absolute;inset:auto -10% -60% 35%;height:160%;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(229,50,45,.07) 22px 23px);pointer-events:none}
+.dx-hero h1{font:800 clamp(19px,3.2vw,28px)/1.35 'Noto Kufi Arabic','Readex Pro',sans-serif;margin:0}
+.dx-hero h1 b{color:#ff5a52;font-family:Sora,'Readex Pro',sans-serif}
+.dx-hero p{color:#c9c9d2;font-size:13px;margin:6px 0 0}
+.dx-hero .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative;z-index:1}
+.dx-btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:12px;font:700 12.5px/1 'Readex Pro',sans-serif;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;transition:transform .15s,background .2s}
+.dx-btn:hover{background:rgba(255,255,255,.12)}.dx-btn:active{transform:scale(.97)}
+.dx-btn.red{background:linear-gradient(180deg,#ff4a42,#c8150e);border-color:transparent;box-shadow:0 8px 22px -8px rgba(229,50,45,.8)}
+.dx-btn svg,.dx-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dx-mark{position:absolute;inset-inline-end:18px;top:50%;transform:translateY(-50%);width:84px;height:84px;border-radius:24px;background:#000;border:1px solid rgba(229,50,45,.5);box-shadow:0 0 40px rgba(229,50,45,.45);display:grid;place-items:center}
+.dx-mark img{width:62px;height:62px;object-fit:contain}
+@media(max-width:640px){.dx-mark{display:none}}
+.dx-hero .txt{position:relative;z-index:1;padding-inline-end:110px}@media(max-width:640px){.dx-hero .txt{padding-inline-end:0}}
+.dx-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.dx-seg{display:inline-flex;padding:3px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.dx-seg button{height:30px;padding:0 12px;border-radius:9px;font:600 12px/1 'Readex Pro',sans-serif;color:#a1a1aa;transition:background .2s,color .2s}
+.dx-seg button.on{background:#E5322D;color:#fff}
+.dx-kpi{position:relative;overflow:hidden;padding:16px 16px 34px}
+.dx-kpi .top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.dx-kpi .v{font:800 clamp(19px,2.4vw,26px)/1.1 Sora,'Readex Pro',sans-serif;margin-top:8px;unicode-bidi:isolate}
+.dx-kpi .v small{font-size:12px;color:#a1a1aa;font-weight:600;margin-inline-start:4px}
+.dx-kpi .l{font-size:12px;color:#a1a1aa;font-weight:600;margin-top:4px}
+.dx-kpi .d{font:700 11px/1 Sora,sans-serif;padding:4px 7px;border-radius:999px;white-space:nowrap}
+.dx-kpi .d.up{color:#34d399;background:rgba(52,211,153,.12)}.dx-kpi .d.dn{color:#f87171;background:rgba(248,113,113,.12)}.dx-kpi .d.nu{color:#a1a1aa;background:rgba(255,255,255,.06)}
+.dx-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
+.dx-ic.g{background:rgba(52,211,153,.14);color:#34d399}.dx-ic.b{background:rgba(56,189,248,.14);color:#38bdf8}.dx-ic.v{background:rgba(167,139,250,.15);color:#a78bfa}.dx-ic.o{background:rgba(251,146,60,.15);color:#fb923c}.dx-ic.r{background:rgba(229,50,45,.16);color:#ff5a52}.dx-ic.w{background:rgba(37,211,102,.14);color:#25D366}
+.dx-spark{position:absolute;inset-inline:0;bottom:0;height:30px;opacity:.55;pointer-events:none}
+.dx-strip{display:flex;flex-wrap:wrap;gap:6px}
+.dx-pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font:600 11.5px/1 'Readex Pro',sans-serif;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#d4d4d8}
+.dx-pill i{width:7px;height:7px;border-radius:50%}
+.dx-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.dx-h b{font:700 14px/1.3 'Noto Kufi Arabic','Readex Pro',sans-serif;display:flex;align-items:center;gap:8px}
+.dx-h a,.dx-link{font:600 11.5px/1 'Readex Pro',sans-serif;color:#ff8a83;cursor:pointer;white-space:nowrap}
+.dx-legend{display:flex;gap:14px;font-size:11.5px;color:#a1a1aa}.dx-legend span{display:inline-flex;align-items:center;gap:6px}.dx-legend i{width:9px;height:9px;border-radius:50%}
+.dx-chart svg{width:100%;height:auto;display:block}
+.dx-tip{position:absolute;pointer-events:none;background:#0f0f14;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:7px 10px;font:600 11px/1.5 'Readex Pro',sans-serif;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .12s;z-index:5}
+.dx-don{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px}
+.dx-don svg{width:132px;height:132px;flex-shrink:0}
+.dx-don ul{list-style:none;margin:0;padding:0;flex:1 1 140px;min-width:140px;display:grid;gap:9px;font-size:12px}
+.dx-don li{display:flex;align-items:center;justify-content:space-between;gap:8px}.dx-don li span{display:flex;align-items:center;gap:7px}.dx-don li i{width:8px;height:8px;border-radius:50%}
+.dx-ai{display:flex;flex-direction:column;min-height:330px}
+.dx-ai .log{flex:1;overflow-y:auto;max-height:300px;display:grid;gap:8px;align-content:start;padding:2px}
+.dx-msg{border-radius:14px;padding:9px 11px;font-size:12.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.dx-msg.me{background:#E5322D;color:#fff;justify-self:end;max-width:88%;border-end-end-radius:4px}
+.dx-msg.ai{background:rgba(255,255,255,.06);border:1px solid var(--line);max-width:96%;border-end-start-radius:4px}
+.dx-msg.ai b{color:#ff8a83;font-size:11px;display:block;margin-bottom:2px}
+.dx-sug{display:grid;gap:6px}
+.dx-sug button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:start;padding:9px 11px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:12px;color:#e4e4e7;transition:border-color .2s,background .2s}
+.dx-sug button:hover{border-color:rgba(229,50,45,.5);background:rgba(229,50,45,.07)}
+.dx-in{display:flex;gap:6px;margin-top:10px}
+.dx-in input{flex:1;min-width:0;height:42px;border-radius:12px;background:rgba(0,0,0,.4);border:1px solid var(--line);padding:0 12px;font-size:13px;color:#fff}
+.dx-in input:focus{outline:none;border-color:#E5322D}
+.dx-in button{width:42px;height:42px;border-radius:12px;background:#E5322D;color:#fff;display:grid;place-items:center;flex-shrink:0}
+.dx-in button:disabled{opacity:.5}
+.dx-dots{display:inline-flex;gap:4px}.dx-dots i{width:6px;height:6px;border-radius:50%;background:#ff8a83;animation:dxb 1s infinite}.dx-dots i:nth-child(2){animation-delay:.15s}.dx-dots i:nth-child(3){animation-delay:.3s}
+@keyframes dxb{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.dx-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.dx-mini div{border-radius:11px;background:rgba(0,0,0,.35);border:1px solid var(--line);padding:8px 4px}
+.dx-mini b{display:block;font:800 14px/1.2 Sora,'Readex Pro',sans-serif;unicode-bidi:isolate}.dx-mini span{font-size:10px;color:#a1a1aa}
+.dx-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+.dx-row img,.dx-row .ph{width:36px;height:36px;border-radius:9px;object-fit:cover;background:#1a1a20;flex-shrink:0}
+.dx-st{font:600 10.5px/1 'Readex Pro',sans-serif;padding:5px 8px;border-radius:999px;white-space:nowrap}
+.dx-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dx-thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#1a1a20;border:1px solid var(--line)}
+.dx-t1{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dx-t2{font-size:10.5px;color:#a1a1aa;margin-top:2px}
+.dx-note{font-size:10.5px;color:#71717a;line-height:1.6}
+.dx-in-card{animation:dxin .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes dxin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.dx-in-card,.dx-dots i{animation:none!important}}
 </style>
 
 <style id="mk-office">
@@ -277,7 +350,7 @@ header.sticky{background:rgba(8,8,10,.72)!important;backdrop-filter:blur(14px);-
       <span class="status"><i></i>متصل</span>
     </div>
     <!-- أرقام -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <section id="mk-topk" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div class="card kpi p-4"><p class="text-[11px] font-bold">زبناء تسلمو</p><p id="st-all" class="text-2xl font-black">0</p></div>
       <div class="card kpi p-4"><p class="text-[11px] font-bold">وافقو على العروض</p><p id="st-opt" class="text-2xl font-black text-emerald-400">0</p></div>
       <div class="card kpi p-4"><p class="text-[11px] font-bold">رسائل تصيفطو</p><p id="st-sent" class="text-2xl font-black text-amber-300">0</p></div>
@@ -292,17 +365,51 @@ header.sticky{background:rgba(8,8,10,.72)!important;backdrop-filter:blur(14px);-
 
 <!-- لوحة المتجر -->
     <section id="t-dashboard" class="space-y-4">
+      <div class="dx-hero dx-in-card">
+        <div class="txt">
+          <h1>مرحبا بك ف <b dir="ltr">ELVON Marketing AI</b></h1>
+          <p id="dx-hello">سير متجرك بذكاء، وكل رقم هنا جاي من الطلبات والزيارات الحقيقية.</p>
+          <div class="row">
+            <button class="dx-btn red" onclick="document.getElementById('dx-q').focus();document.getElementById('dx-ai').scrollIntoView({behavior:'smooth',block:'center'})"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>سول ELVON AI</button>
+            <button class="dx-btn" onclick="tab('confirm')"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>أكد الطلبات <span id="dx-wait"></span></button>
+            <button class="dx-btn" onclick="tab('orders')"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 01-8 0"/></svg>الطلبات</button>
+          </div>
+        </div>
+        <div class="dx-mark" aria-hidden="true"><img src="logo-mark.png" alt=""></div>
+      </div>
+      <div class="dx-bar">
+        <div class="dx-seg" role="group" aria-label="الفترة"><button data-r="7" onclick="dxRange(7)">7 أيام</button><button data-r="30" onclick="dxRange(30)">30 يوم</button><button data-r="90" onclick="dxRange(90)">90 يوم</button><button data-r="0" onclick="dxRange(0)">كلشي</button></div>
+        <p id="d-period" class="text-[11px] text-zinc-400"></p>
+      </div>
+      <div id="d-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      <div id="dx-status" class="dx-strip"></div>
+      <div class="grid lg:grid-cols-12 gap-4">
+        <div class="card p-4 lg:col-span-5 relative dx-in-card"><div class="dx-h"><b>أداء المبيعات</b><div class="dx-legend"><span><i style="background:#E5322D"></i>المبيعات</span><span><i style="background:#8b8b96"></i>الطلبات</span></div></div><div id="dx-chart" class="dx-chart relative"></div><p id="d-trend" class="text-[11px] font-bold text-zinc-400 mt-2"></p></div>
+        <div class="card p-4 lg:col-span-3 dx-in-card"><div class="dx-h"><b>مصادر الزيارات</b><a onclick="tab('traffic')">التفاصيل</a></div><div id="dx-src"></div></div>
+        <div id="dx-ai" class="card p-4 lg:col-span-4 dx-ai dx-in-card">
+          <div class="dx-h"><b><span class="dx-ic r" style="width:30px;height:30px;border-radius:9px;font:800 11px Sora">AI</span>ELVON AI Copilot</b><a onclick="dxClear()">مسح</a></div>
+          <div id="dx-log" class="log" aria-live="polite"></div>
+          <div class="dx-in"><input id="dx-q" maxlength="400" placeholder="سول على متجرك..." onkeydown="if(event.key==='Enter')dxAsk()"><button id="dx-send" onclick="dxAsk()" aria-label="صيفط"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div>
+          <p class="dx-note mt-2">كيجاوب من أرقام هاد اللوحة. ما كيدير حتى إجراء بوحدو (ما كيصرفش فلوس، ما كيصيفطش رسائل).</p>
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="card p-4 dx-in-card" id="dx-meta"></div>
+        <div class="card p-4 dx-in-card" id="dx-orders"></div>
+        <div class="card p-4 dx-in-card" id="dx-wa"></div>
+        <div class="card p-4 dx-in-card" id="dx-content"></div>
+      </div>
       <div class="card p-4 flex flex-wrap items-center gap-2 justify-between">
-        <div><p class="font-black">📈 لوحة المتجر</p><p id="d-period" class="text-[11px] text-zinc-400"></p></div>
+        <div><p class="font-black">تقارير مفصلة</p></div>
         <div class="flex flex-wrap gap-2">
-          <select id="d-range" class="inp w-auto" onchange="renderDashboard()"><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوم</option><option value="90">آخر 90 يوم</option><option value="0">كلشي</option></select>
+          <select id="d-range" class="inp w-auto" onchange="dxSyncSeg();renderDashboard()"><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوم</option><option value="90">آخر 90 يوم</option><option value="0">كلشي</option></select>
           <select id="d-group" class="inp w-auto" onchange="renderDashboard()"><option value="auto">تلقائي</option><option value="day">يومي</option><option value="week">أسبوعي</option><option value="month">شهري</option></select>
           <button onclick="exportOrders()" class="btn bg-black border border-[#242429]">⬇️ تصدير CSV</button>
         </div>
       </div>
       <div id="d-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
       <div id="d-cmd" class="space-y-4"></div>
-      <div class="card p-4"><div class="flex justify-between items-center mb-2 gap-2"><p class="font-black text-sm">📊 المبيعات</p><p id="d-trend" class="text-[11px] font-black text-zinc-300"></p></div><div id="d-chart"></div></div>
+      <div class="card p-4"><div class="flex justify-between items-center mb-2 gap-2"><p class="font-black text-sm">المبيعات حسب الفترة</p></div><div id="d-chart"></div></div>
       <div class="grid lg:grid-cols-2 gap-4">
         <div class="card p-4"><p class="font-black text-sm mb-3">🏆 المنتجات الأكثر مبيعاً</p><div id="d-top" class="space-y-3"></div></div>
         <div class="card p-4"><p class="font-black text-sm mb-3">⚠️ المخزون</p><div id="d-stock" class="space-y-2"></div></div>
@@ -1674,11 +1781,11 @@ window.renderDashboard = () => {
     ['🚚 قيد التوصيل', S.shipped, '', 'text-sky-300'],
     ['❌ ملغاة', S.cancelled, '', 'text-red-300'],
   ];
-  $('d-kpis').innerHTML = cards.map(([l, v, d, c]) => `<div class="card p-4"><p class="text-[11px] font-bold text-zinc-400">${l}</p><p class="text-2xl font-black ${c} mt-1">${v}</p>${d ? `<p class="text-[10px] font-black mt-1 ${d.startsWith('▼') ? 'text-red-300' : 'text-emerald-300'}">${d} <span class="text-zinc-500 font-bold">مقارنة بالفترة اللي قبلها</span></p>` : ''}</div>`).join('');
+  try { dxRender(cur, prev, S, SP, p, range); } catch (e) { console.warn('dx', e); }
   const g = $('d-group').value === 'auto' ? (range === 0 ? 'month' : range > 45 ? 'week' : 'day') : $('d-group').value;
   const b = buckets(cur, p.from, g);
   $('d-chart').innerHTML = barsSvg(b.keys, b.vals, g);
-  $('d-trend').textContent = SP ? `${pctTxt(S.sales, SP.sales)} مقارنة بالفترة اللي قبلها` : `المجموع: ${money(S.sales)}`;
+  if ($('d-trend')) $('d-trend').textContent = SP ? `${pctTxt(S.sales, SP.sales)} مقارنة بالفترة اللي قبلها` : `المجموع: ${money(S.sales)}`;
   // أكثر المنتجات مبيعاً
   const sold = {};
   cur.filter(o => o.status === PAID).forEach(o => (o.items || []).forEach(it => { const k = it.id || it.name; const r = sold[k] || (sold[k] = { name: it.name, qty: 0, rev: 0 }); const q = Number(it.qty) || 1; r.qty += q; r.rev += (Number(it.price) || 0) * q; }));
@@ -1695,6 +1802,166 @@ window.renderDashboard = () => {
   try { if (!sessions && !trErr && !window.__trLoading) { window.__trLoading = 1; loadTraffic(); } else renderDashTraffic(); } catch (e) { }
   $('d-cust').innerHTML = [['الزبناء الكل', customers.length], ['جداد (هاد الفترة)', C.nw], ['دائمين (هاد الفترة)', C.ret], ['غير نشطين +60 يوم', inactive]]
     .map(([l, v]) => `<div class="rounded-xl bg-black/40 border border-[#1f2432] p-3"><p class="text-xl font-black">${v}</p><p class="text-[10px] text-zinc-400 font-bold">${l}</p></div>`).join('');
+};
+// ===== ELVON Marketing AI — لوحة التحكم الذكية (dx): كلشي من الطلبات/الزيارات/Meta الحقيقيين =====
+const DXI = {
+  cart: '<path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M6 6L5 3H2"/>',
+  box: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M21.5 20a6 6 0 00-4-5.6"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>',
+  meta: '<path d="M3 15c0-4 2-8 4.5-8S12 12 12 12s2-5 4.5-5S21 11 21 15c0 2-1 3-2.3 3C16 18 14 12 12 12s-4 6-6.7 6C4 18 3 17 3 15z"/>',
+  wa: '<path d="M3.5 20.5l1.3-4A8.5 8.5 0 1112 20.5a8.4 8.4 0 01-4.3-1.2z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-1-.4-1.8-1.2-2.3-2.3l.8-1-1-2z"/>',
+  spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+  arrow: '<path d="M15 18l-6-6 6-6"/>'
+};
+const dxIc = (k, c) => `<span class="dx-ic ${c}"><svg viewBox="0 0 24 24">${DXI[k]}</svg></span>`;
+const dxN = (n) => Math.round(Number(n) || 0).toLocaleString('en-US');
+const dxDelta = (a, b) => { if (b == null) return ''; if (!b) return a ? '<span class="d up">جديد</span>' : '<span class="d nu">0%</span>'; const v = Math.round((a - b) / b * 100); return `<span class="d ${v > 0 ? 'up' : v < 0 ? 'dn' : 'nu'}" dir="ltr">${v > 0 ? '+' : ''}${v}%</span>`; };
+const dxAgo = (t) => { const m = Math.round((Date.now() - (t || 0)) / 6e4); if (m < 60) return `قبل ${Math.max(1, m)} د`; const h = Math.round(m / 60); if (h < 24) return `قبل ${h} س`; return `قبل ${Math.round(h / 24)} يوم`; };
+const DX_ST = { 'جديد': ['جديد', '#fbbf24'], 'قيد التجهيز': ['كيتوجد', '#38bdf8'], 'تم الشحن': ['خرج', '#60a5fa'], 'تم التسليم': ['توصل', '#34d399'], 'ملغي': ['ملغي', '#f87171'] };
+const dxSt = (st) => { const [l, c] = DX_ST[st] || [st || '—', '#a1a1aa']; return `<span class="dx-st" style="color:${c};background:${c}1f">${esc(l)}</span>`; };
+window.dxSyncSeg = () => { const r = $('d-range').value; document.querySelectorAll('.dx-seg button').forEach(b => b.classList.toggle('on', b.dataset.r === r)); };
+window.dxRange = (r) => { $('d-range').value = String(r); dxSyncSeg(); renderDashboard(); dxMeta(true); };
+function dxSpark(vals, color) {
+  if (!vals.length || !Math.max(...vals)) return '';
+  const W = 200, H = 30, mx = Math.max(...vals), st = W / Math.max(1, vals.length - 1);
+  const pts = vals.map((v, i) => `${(i * st).toFixed(1)},${(H - 2 - v / mx * (H - 6)).toFixed(1)}`).join(' ');
+  return `<svg class="dx-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6"/></svg>`;
+}
+function dxDays(list, from, valFn) {
+  const now = Date.now(), start = from || Math.min(now - 29 * DAY, ...list.map(o => o.createdAt || now));
+  const n = Math.min(400, Math.max(1, Math.ceil((now - start) / DAY)));
+  const keys = [], map = {};
+  for (let i = n - 1; i >= 0; i--) { const k = new Date(now - i * DAY).toISOString().slice(0, 10); keys.push(k); map[k] = 0; }
+  list.forEach(o => { const k = new Date(o.createdAt || 0).toISOString().slice(0, 10); if (k in map) map[k] += valFn(o); });
+  return { keys, vals: keys.map(k => map[k]) };
+}
+function dxRender(cur, prev, S, SP, p, range) {
+  dxSyncSeg();
+  const wait = allOrders.filter(o => o.status === 'جديد' && !isTest(o)).length;
+  $('dx-wait').textContent = wait ? `(${wait})` : '';
+  const h = new Date().getHours();
+  $('dx-hello').textContent = `${h < 12 ? 'صباح الخير' : h < 18 ? 'مساء الخير' : 'مساء الخير'}. ${wait ? `عندك ${wait} طلب كيتسنى التأكيد.` : 'ما كاين حتى طلب كيتسنى التأكيد.'} كل رقم هنا جاي من الطلبات والزيارات الحقيقية.`;
+  const salesD = dxDays(cur.filter(o => o.status === PAID), p.from, o => Number(o.total) || 0), ordD = dxDays(cur, p.from, () => 1);
+  // الزيارات (من التتبع ديال الموقع)
+  let vis = null, visP = null;
+  if (sessions) { const inS = (a, b) => sessions.filter(x => x.t0 >= a && x.t0 < b).length; vis = inS(p.from, p.to); visP = p.prevFrom != null ? inS(p.prevFrom, p.prevTo) : null; }
+  const visD = sessions ? dxDays(sessions.map(x => ({ createdAt: x.t0 })).filter(x => x.createdAt >= p.from), p.from, () => 1) : { vals: [] };
+  const card = (ic, c, val, unit, label, delta, spark, color, sub) => `<div class="card dx-kpi dx-in-card"><div class="top">${dxIc(ic, c)}${delta || ''}</div><p class="v">${val}${unit ? `<small>${unit}</small>` : ''}</p><p class="l">${label}</p>${sub ? `<p class="dx-note">${sub}</p>` : ''}${dxSpark(spark, color)}</div>`;
+  $('d-kpis').innerHTML = [
+    card('cart', 'g', dxN(S.sales), 'درهم', 'المبيعات (الطلبات اللي توصلو)', SP ? dxDelta(S.sales, SP.sales) : '', salesD.vals, '#34d399'),
+    card('box', 'b', dxN(S.orders), '', 'الطلبات (كاملين)', SP ? dxDelta(S.orders, SP.orders) : '', ordD.vals, '#38bdf8'),
+    card('users', 'v', vis == null ? '—' : dxN(vis), '', 'الزيارات ديال الموقع', vis != null && visP != null ? dxDelta(vis, visP) : '', visD.vals, '#a78bfa', vis == null ? (trErr ? 'التتبع ما خدامش: ' + esc(trErr) : 'كنجيب الزيارات...') : (vis ? `تحويل ${(S.orders / vis * 100).toFixed(1)}%` : '')),
+    card('coin', 'o', S.profit == null ? '—' : dxN(S.profit), S.profit == null ? '' : 'درهم', 'صافي الربح', S.profit != null && SP && SP.profit != null ? dxDelta(S.profit, SP.profit) : '', [], '#fb923c', S.profit == null ? 'دخل ثمن الشراء ف المنتجات باش يتحسب' : '')
+  ].join('');
+  $('dx-status').innerHTML = [['جديدة', S.pending, '#fbbf24'], ['كتوجد / خرجات', S.shipped, '#38bdf8'], ['توصلات', S.delivered, '#34d399'], ['ملغاة', S.cancelled, '#f87171'], ['متوسط الطلب', dxN(S.avg) + ' درهم', '#a1a1aa']]
+    .map(([l, v, c]) => `<span class="dx-pill"><i style="background:${c}"></i>${l}: <b>${v}</b></span>`).join('');
+  dxChart(salesD, ordD);
+  $('d-trend') && ($('d-trend').textContent = SP ? `المبيعات ${SP.sales ? (S.sales >= SP.sales ? 'طلعات' : 'نقصات') + ' ' + Math.abs(Math.round((S.sales - SP.sales) / SP.sales * 100)) + '%' : 'جديدة'} مقارنة بالفترة اللي قبلها (${dxN(SP.sales)} درهم).` : `المجموع: ${dxN(S.sales)} درهم.`);
+  dxSources(p, range); dxOrders(cur); dxWa(); dxContent(); dxMeta(false); dxLog();
+}
+function dxChart(sd, od) {
+  const box = $('dx-chart'); if (!box) return;
+  const n = sd.keys.length, W = 560, H = 200, L = 40, R = 8, T = 10, B = 22;
+  const mxS = Math.max(1, ...sd.vals), mxO = Math.max(1, ...od.vals), st = (W - L - R) / Math.max(1, n - 1);
+  const X = (i) => L + i * st, YS = (v) => T + (H - T - B) * (1 - v / mxS), YO = (v) => T + (H - T - B) * (1 - v / mxO);
+  const path = (vals, Y) => vals.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
+  let g = '';
+  [0, .5, 1].forEach(f => { const y = T + (H - T - B) * (1 - f); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.07)"/><text x="${L - 6}" y="${y + 3}" fill="#71717a" font-size="10" text-anchor="end">${dxN(mxS * f)}</text>`; });
+  const stepL = Math.ceil(n / 6);
+  sd.keys.forEach((k, i) => { if (i % stepL === 0 || i === n - 1) g += `<text x="${X(i).toFixed(1)}" y="${H - 6}" fill="#71717a" font-size="10" text-anchor="middle">${k.slice(8, 10)}/${k.slice(5, 7)}</text>`; });
+  const area = `${path(sd.vals, YS)} L${X(n - 1).toFixed(1)} ${H - B} L${X(0).toFixed(1)} ${H - B} Z`;
+  const dots = n <= 40 ? sd.vals.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${YS(v).toFixed(1)}" r="2.6" fill="#E5322D"/>`).join('') : '';
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="المبيعات والطلبات يوميا"><defs><linearGradient id="dxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E5322D" stop-opacity=".35"/><stop offset="1" stop-color="#E5322D" stop-opacity="0"/></linearGradient></defs>${g}<path d="${area}" fill="url(#dxg)"/><path d="${path(od.vals, YO)}" fill="none" stroke="#8b8b96" stroke-width="1.8" stroke-dasharray="4 4"/><path d="${path(sd.vals, YS)}" fill="none" stroke="#E5322D" stroke-width="2.4" style="filter:drop-shadow(0 0 6px rgba(229,50,45,.55))"/>${dots}<line id="dx-vl" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="rgba(255,255,255,.25)" opacity="0"/></svg><div class="dx-tip" id="dx-tip"></div>`;
+  const svg = box.querySelector('svg'), tip = $('dx-tip'), vl = $('dx-vl');
+  const move = (e) => { const r = svg.getBoundingClientRect(), x = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width * W; const i = Math.max(0, Math.min(n - 1, Math.round((x - L) / st))); vl.setAttribute('x1', X(i)); vl.setAttribute('x2', X(i)); vl.setAttribute('opacity', 1); tip.innerHTML = `${sd.keys[i].slice(8, 10)}/${sd.keys[i].slice(5, 7)}<br><span style="color:#ff8a83">المبيعات: ${dxN(sd.vals[i])} درهم</span><br><span style="color:#a1a1aa">الطلبات: ${od.vals[i]}</span>`; tip.style.opacity = 1; const px = X(i) / W * r.width; tip.style.left = Math.min(r.width - 140, Math.max(0, px - 70)) + 'px'; tip.style.top = '0px'; };
+  const out = () => { tip.style.opacity = 0; vl.setAttribute('opacity', 0); };
+  svg.addEventListener('mousemove', move); svg.addEventListener('mouseleave', out); svg.addEventListener('touchstart', move, { passive: true }); svg.addEventListener('touchmove', move, { passive: true }); svg.addEventListener('touchend', out);
+}
+const DX_SRC = { direct: 'مباشر', instagram: 'Instagram', ig: 'Instagram', facebook: 'Facebook', fb: 'Facebook', google: 'Google', whatsapp: 'WhatsApp', wa: 'WhatsApp', tiktok: 'TikTok' };
+function dxSources(p, range) {
+  const box = $('dx-src'); if (!box) return;
+  if (trErr) { box.innerHTML = `<p class="dx-note">ما قدرتش نقرا الزيارات (${esc(trErr)}).</p>`; return; }
+  if (!sessions) { box.innerHTML = '<p class="dx-note">كنجيب الزيارات...</p>'; return; }
+  const S = sessions.filter(x => x.t0 >= p.from), src = {};
+  S.forEach(x => { const k0 = String(x.src || 'direct').split(':')[0].toLowerCase(); const k = DX_SRC[k0] || k0; src[k] = (src[k] || 0) + 1; });
+  const arr = Object.entries(src).sort((a, b) => b[1] - a[1]); const top = arr.slice(0, 3), rest = arr.slice(3).reduce((a, x) => a + x[1], 0); if (rest) top.push(['أخرى', rest]);
+  const tot = S.length; if (!tot) { box.innerHTML = '<p class="dx-note">ما كاين حتى زيارة مسجلة ف هاد الفترة.</p>'; return; }
+  const cols = ['#E5322D', '#8b8b96', '#a78bfa', '#fb923c'], C = 2 * Math.PI * 42; let off = 0;
+  const segs = top.map(([k, v], i) => { const len = v / tot * C, el = `<circle r="42" cx="60" cy="60" fill="none" stroke="${cols[i]}" stroke-width="14" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 60 60)"/>`; off += len; return el; }).join('');
+  const pct = Math.round(top[0][1] / tot * 100);
+  box.innerHTML = `<div class="dx-don"><svg viewBox="0 0 120 120" role="img" aria-label="مصادر الزيارات"><circle r="42" cx="60" cy="60" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="14"/>${segs}<text x="60" y="58" fill="#fff" font-size="18" font-weight="800" text-anchor="middle" font-family="Sora">${pct}%</text><text x="60" y="74" fill="#a1a1aa" font-size="9" text-anchor="middle">${esc(top[0][0])}</text></svg><ul>${top.map(([k, v], i) => `<li><span><i style="background:${cols[i]}"></i>${esc(k)}</span><b dir="ltr">${Math.round(v / tot * 100)}%</b></li>`).join('')}</ul></div><p class="dx-note mt-2">${dxN(tot)} زيارة ف هاد الفترة.</p>`;
+}
+function dxOrders(cur) {
+  const box = $('dx-orders'); if (!box) return;
+  const real = realOrders().slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)), last = real.slice(0, 3);
+  const c = (st) => cur.filter(o => o.status === st).length;
+  const img = (o) => { const it = (o.items || [])[0] || {}, pr = products.find(x => x.id === it.id) || {}; const src = pr.image || (Array.isArray(pr.images) && pr.images[0]) || ''; return src ? `<img src="${esc(src)}" alt="" loading="lazy">` : '<span class="ph"></span>'; };
+  box.innerHTML = `<div class="dx-h"><b>${dxIc('cart', 'r').replace('dx-ic', 'dx-ic" style="width:30px;height:30px;border-radius:9px')}إدارة الطلبات</b><a onclick="tab('orders')">عرض الكل</a></div>
+    <div class="dx-strip mb-3"><span class="dx-pill"><i style="background:#a1a1aa"></i>الكل <b>${cur.length}</b></span><span class="dx-pill"><i style="background:#fbbf24"></i>جديدة <b>${c('جديد')}</b></span><span class="dx-pill"><i style="background:#34d399"></i>توصلات <b>${c(PAID)}</b></span></div>
+    <div class="grid gap-2">${last.map(o => `<div class="dx-row">${img(o)}<div class="min-w-0 flex-1"><p class="dx-t1">${esc(((o.items || [])[0] || {}).name || o.customer || '—')}</p><p class="dx-t2">${esc(o.city || '')} • ${dxAgo(o.createdAt)} • ${dxN(o.total)} درهم</p></div>${dxSt(o.status)}</div>`).join('') || '<p class="dx-note">ما كاين حتى طلب.</p>'}</div>`;
+}
+function dxWa() {
+  const box = $('dx-wa'); if (!box) return;
+  const wait = allOrders.filter(o => o.status === 'جديد' && !isTest(o)).length, opt = customers.filter(c => c.optIn && !c.optOut).length;
+  const stale = allOrders.filter(o => o.status === 'جديد' && !isTest(o) && Date.now() - (o.createdAt || 0) > 2 * DAY).length;
+  box.innerHTML = `<div class="dx-h"><b>${dxIc('wa', 'w').replace('dx-ic', 'dx-ic" style="width:30px;height:30px;border-radius:9px')}واتساب والتأكيد</b><span class="dx-pill" style="height:22px;font-size:10px"><i style="background:#fbbf24"></i>wa.me</span></div>
+    <div class="dx-mini mb-3" style="grid-template-columns:repeat(3,1fr)"><div><b>${wait}</b><span>كيتسناو التأكيد</span></div><div><b class="${stale ? 'text-amber-300' : ''}">${stale}</b><span>فاتو 48 ساعة</span></div><div><b>${opt}</b><span>وافقو على العروض</span></div></div>
+    <div class="grid gap-2"><button class="dx-btn red w-full justify-center" onclick="tab('confirm')">أكد الطلبات ف واتساب</button><button class="dx-btn w-full justify-center" onclick="tab('thanks')">رسائل الشكر</button></div>
+    <p class="dx-note mt-2">الرسائل كتحل واتساب ديالك (wa.me) وكتصيفطها نتا. WhatsApp Business API ما مربوطش.</p>`;
+}
+function dxContent() {
+  const box = $('dx-content'); if (!box) return;
+  const imgs = products.map(pr => pr.image || (Array.isArray(pr.images) && pr.images[0])).filter(Boolean).slice(0, 8);
+  box.innerHTML = `<div class="dx-h"><b>${dxIc('spark', 'v').replace('dx-ic', 'dx-ic" style="width:30px;height:30px;border-radius:9px')}إنشاء المحتوى</b><a onclick="tab('social')">فتح</a></div>
+    <div class="dx-thumbs mb-3">${imgs.map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join('') || '<p class="dx-note">ما كاينين تصاور.</p>'}</div>
+    <div class="grid gap-2"><button class="dx-btn red w-full justify-center" onclick="tab('social')">أفكار بوستات وستوريات</button><button class="dx-btn w-full justify-center" onclick="tab('team')">الاستوديو الإبداعي</button></div>`;
+}
+let dxMetaData = null, dxMetaKey = '', dxMetaBusy = false;
+async function dxMeta(force) {
+  const box = $('dx-meta'); if (!box) return;
+  const r = Number($('d-range').value), days = r === 7 ? 7 : r === 90 ? 90 : 30, key = String(days);
+  const head = `<div class="dx-h"><b>${dxIc('meta', 'b').replace('dx-ic', 'dx-ic" style="width:30px;height:30px;border-radius:9px')}إعلانات Meta</b><a onclick="tab('ads')">إنشاء حملة</a></div>`;
+  const draw = () => {
+    const d = dxMetaData;
+    if (!d) { box.innerHTML = head + '<p class="dx-note">كنجيب الأرقام من Meta...</p>'; return; }
+    if (!d.ok) { box.innerHTML = head + `<p class="text-[12px] text-amber-300 font-bold">${d.configured === false ? 'Meta ما مربوطش: كينقص ' + esc((d.missing || []).join('، ')) + ' ف Vercel.' : 'ما قدرتش نقرا الأرقام: ' + esc(d.error || '')}</p><button class="dx-btn w-full justify-center mt-3" onclick="dxMeta(true)">عاود</button>`; return; }
+    const t = d.total, cur = d.currency || '', mad = (v) => d.rate && cur !== 'MAD' ? `<p class="dx-t2" dir="rtl">تقريبا ${dxN(v * d.rate)} درهم</p>` : '';
+    const mx = Math.max(0.01, ...d.daily.map(x => x.spend));
+    const bars = d.daily.length ? `<div style="display:flex;align-items:flex-end;gap:2px;height:54px" class="mb-3">${d.daily.map(x => `<div title="${esc(x.day)}: ${x.spend} ${esc(cur)}" style="flex:1;height:${Math.max(2, x.spend / mx * 100)}%;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#ff4a42,#7a0810)"></div>`).join('')}</div>` : '';
+    box.innerHTML = head + `<p class="text-[11px] text-zinc-400 mb-1">المصروف (آخر ${d.days} يوم)</p><p class="text-xl font-black" dir="ltr" style="text-align:right">${t.spend.toFixed(2)} ${esc(cur)}</p>${mad(t.spend)}<div class="mb-2"></div>${bars}
+      <div class="dx-mini"><div><b dir="ltr">${t.ctr.toFixed(2)}%</b><span>CTR</span></div><div><b dir="ltr">${t.cpc.toFixed(2)}</b><span>CPC</span></div><div><b dir="ltr">${t.cpm.toFixed(2)}</b><span>CPM</span></div><div><b>${dxN(t.purchases)}</b><span>مشتريات (Pixel)</span></div></div>
+      <p class="dx-note mt-2">${dxN(t.clicks)} كليك • ${dxN(t.impressions)} ظهور • الحساب ${esc(d.account)}. ROAS ما كيتحسبش حتى يكون Pixel كيسجل قيمة المشتريات.</p>`;
+  };
+  if (dxMetaData && dxMetaKey === key && !force) return draw();
+  if (dxMetaBusy) return; dxMetaBusy = true; dxMetaData = null; draw();
+  try { dxMetaData = await lnCall({ action: 'insights', days }); } catch (e) { dxMetaData = { ok: false, error: 'السيرفر ما جاوبش' }; }
+  dxMetaKey = key; dxMetaBusy = false; draw();
+}
+// ===== ELVON AI Copilot =====
+document.body.classList.add('on-dash');
+let dxHist = []; try { dxHist = JSON.parse(localStorage.getItem('dx_chat') || '[]').slice(-12); } catch (e) { dxHist = []; }
+const DX_SUG = ['حلل أداء المبيعات ديال هاد الفترة', 'أشمن منتج يستاهل حملة إعلانية دابا؟', 'علاش كيتلغاو الطلبات وكيفاش نقصهم؟', 'اقترح 3 أفكار محتوى لإنستغرام هاد السيمانة'];
+const dxSave = () => { try { localStorage.setItem('dx_chat', JSON.stringify(dxHist.slice(-12))); } catch (e) { } };
+window.dxClear = () => { dxHist = []; dxSave(); dxLog(); };
+function dxLog(busy) {
+  const box = $('dx-log'); if (!box) return;
+  if (!dxHist.length && !busy) { box.innerHTML = `<div class="dx-msg ai"><b>ELVON AI</b>مرحبا! سولني على المبيعات، الطلبات، الإشهار ولا المحتوى، ونجاوبك من أرقام متجرك.</div><div class="dx-sug">${DX_SUG.map(q => `<button onclick="dxAsk(${esc(JSON.stringify(q))})"><span>${esc(q)}</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>`).join('')}</div>`; return; }
+  box.innerHTML = dxHist.map(m => m.me ? `<div class="dx-msg me">${esc(m.t)}</div>` : `<div class="dx-msg ai"><b>${esc(m.a || 'ELVON AI')}</b>${esc(m.t)}</div>`).join('') + (busy ? `<div class="dx-msg ai"><b>الفريق كيحلل</b><span class="dx-dots"><i></i><i></i><i></i></span></div>` : '');
+  box.scrollTop = box.scrollHeight;
+}
+const dxDept = (q) => /طلب|إلغ|ملغ|توصيل|زبون|زبناء|تأكيد|إرجاع|شكاي/.test(q) ? 'aftersales' : /محتوى|فيديو|ريل|ستوري|بوست|تصوير|مونتاج/.test(q) ? 'creative' : /موقع|سرعة|خطأ|بطيء|صفحة/.test(q) ? 'dev' : 'marketing';
+window.dxAsk = async (q) => {
+  const inp = $('dx-q'), btn = $('dx-send'); q = String(q || inp.value || '').trim().slice(0, 400); if (!q || btn.disabled) return;
+  inp.value = ''; btn.disabled = true; dxHist.push({ me: 1, t: q }); dxLog(true);
+  const prevTalk = dxHist.slice(-7, -1).map(m => (m.me ? 'المدير: ' : (m.a || 'AI') + ': ') + m.t).join('\n').slice(-1200);
+  const range = Number($('d-range').value), p = periodOf(range), S = summarize(realOrders().filter(o => inP(o, p.from, p.to)));
+  const topic = `سؤال المدير: ${q}\nالفترة: ${p.label} • المبيعات ${Math.round(S.sales)} MAD • الطلبات ${S.orders} • توصلو ${S.delivered} • ملغاة ${S.cancelled}.${prevTalk ? '\nالمحادثة اللي قبل:\n' + prevTalk : ''}\nجاوب مباشرة وبالأرقام اللي عندك غير. إلا معلومة ما كايناش قول ما كايناش، وما تقولش درنا شي إجراء.`;
+  const r = await teamCall({ mode: 'team', dept: dxDept(q), topic, context: storeContext(), memory: memoryText() });
+  btn.disabled = false;
+  if (r && r.messages) r.messages.slice(0, 4).forEach(m => dxHist.push({ a: m.agent, t: m.text }));
+  else dxHist.push({ a: 'ELVON AI', t: 'ما قدرتش نجاوب دابا (الذكاء الاصطناعي ما جاوبش). عاود من بعد شوية.' });
+  dxSave(); dxLog();
 };
 // ===== 🚀 مركز القيادة =====
 window.cmdCampaign = (id) => { tab('ads'); setTimeout(() => { const sel = $('ln-prod'); if (sel) { sel.value = id; if (sel.value !== String(id)) toast('المنتج ما بانش ف لائحة الحملة (ممكن نفد المخزون)'); sel.dispatchEvent(new Event('change')); sel.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, 700); };
@@ -2080,6 +2347,7 @@ window.loadTraffic = async () => {
   catch (e) { sessions = null; trErr = (e && e.code) || 'error'; }
   renderTraffic();
   try { renderDashTraffic(); } catch (e) { }
+  try { if (!$('t-dashboard').classList.contains('hidden')) renderDashboard(); } catch (e) { }
 };
 function trStats(days) {
   const from = days === 1 ? new Date().setHours(0, 0, 0, 0) : Date.now() - days * DAY;
@@ -2551,7 +2819,7 @@ window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList
 // ===== شريط التنقل الجديد: dock/sheet ف الهاتف + شارات متزامنة =====
 (() => {
   const _tab = window.tab;
-  window.tab = (t) => { _tab(t); const m = $('mk-more'); if (m) m.classList.toggle('on', !['dashboard', 'orders', 'confirm', 'team'].includes(t)); if (t === 'dashboard') { try { if (!sessions && !trErr) loadTraffic(); else renderDashTraffic(); } catch (e) { } } };
+  window.tab = (t) => { _tab(t); document.body.classList.toggle('on-dash', t === 'dashboard'); const m = $('mk-more'); if (m) m.classList.toggle('on', !['dashboard', 'orders', 'confirm', 'team'].includes(t)); if (t === 'dashboard') { try { if (!sessions && !trErr) loadTraffic(); else renderDashTraffic(); } catch (e) { } } };
   window.mkSheet = (open) => { $('mk-sheet').classList.toggle('hidden', !open); document.body.style.overflow = open ? 'hidden' : ''; };
   const sync = () => document.querySelectorAll('.mk-bd2').forEach(b => { const src = $(b.dataset.for); if (!src) return; b.textContent = src.textContent; b.classList.toggle('hidden', src.classList.contains('hidden') || !src.textContent.trim() || src.textContent.trim() === '0'); });
   ['confirm-badge', 'radar-badge', 'thanks-badge'].forEach(id => { const el = $(id); if (el) new MutationObserver(sync).observe(el, { childList: true, characterData: true, subtree: true, attributes: true }); });
