@@ -1113,16 +1113,36 @@ html[data-theme="day"] body #support-section :is(h3,h4){color:#111114!important}
 html[data-theme="day"] body #support-section h3 span{color:#DC0A14!important}
 html[data-theme="day"] body #support-section :is(p,#secret-tap,.text-zinc-400,.text-zinc-400 button){color:#55555E!important}
 html[data-theme="day"] body #support-section .border-t{border-color:rgba(17,17,20,.1)!important}
-/* ===== زر الدعم ف بلاصة السلة (موبايل): السلة لتحت، وكتبان الفوق غير ف صفحة المنتج حيت الشريط السفلي مخبي ===== */
+/* ===== زر الدعم ف بلاصة السلة (موبايل): السلة ولات عائمة ===== */
 #support-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:14px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.12);transition:background .2s}
 #support-btn:hover{background:rgba(255,255,255,.08)}
 #support-btn svg{width:21px;height:21px}
 html[data-theme="day"] body #support-btn{background:#f1f1f4!important;border:1px solid rgba(17,17,20,.1)!important}
 @media(max-width:639px){
 #support-btn::after{content:"الدعم";position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);font:600 8.5px/1 'IBM Plex Sans Arabic',sans-serif;white-space:nowrap;opacity:.75;pointer-events:none}
-body:not(:has(#product-view:not(.hidden))) .glass-header .hcart{display:none}
-body:has(#product-view:not(.hidden)) .glass-header .hwheel{display:none}
+.glass-header .hcart{display:none}
+body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+#toast-container{bottom:calc(112px + env(safe-area-inset-bottom))!important}
 }
+/* ===== السلة العائمة + الجائزة العائمة ===== */
+#float-cart{position:fixed;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:46;display:flex;flex-direction:column;align-items:center;width:78px;padding:0;background:none;border:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#float-cart.drag{cursor:grabbing}#float-cart.drag .fc-c{transform:scale(1.07)}
+#float-cart .fc-c{width:62px;height:62px;border-radius:50%;background:#fff;color:#111114;border:3px solid #E5322D;box-shadow:0 8px 22px rgba(17,17,20,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:transform .15s}
+#float-cart .fc-c svg{width:24px;height:24px;color:#111114}
+#float-cart .fc-c b{font:700 10.5px/1.2 'IBM Plex Sans Arabic',sans-serif;color:#111114}
+#float-cart .fc-n{position:absolute;top:-4px;right:3px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#E5322D;color:#fff;border:2px solid #fff;font:800 11px/18px Sora,sans-serif;text-align:center}
+#float-cart .fc-p{margin-top:-9px;position:relative;max-width:78px;padding:4px 8px;border-radius:999px;background:#E5322D;color:#fff;font:700 10.5px/1.3 'IBM Plex Sans Arabic',sans-serif;white-space:nowrap}
+#float-cart .fc-p.free{background:#13803C}
+#float-cart .hidden{display:none}
+@media(min-width:1024px){#float-cart{display:none}}
+#float-gift{position:fixed;left:12px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:45}
+#float-gift.off,body:has(#product-view:not(.hidden)) #float-gift{display:none}
+#float-gift .fg-b{display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer}
+#float-gift .fg-i{font-size:50px;line-height:1;filter:drop-shadow(0 5px 10px rgba(17,17,20,.3))}
+#float-gift .fg-p{margin-top:-8px;position:relative;padding:4px 12px;border-radius:999px;background:#E5322D;color:#fff;font:700 12px/1.4 'IBM Plex Sans Arabic',sans-serif}
+#float-gift .fg-x{position:absolute;top:-16px;right:-20px;width:36px;height:36px;padding:0;border:0;background:none;color:#fff;font:700 10px/1 sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#float-gift .fg-x::before{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:rgba(17,17,20,.6);z-index:-1}
+@media(min-width:640px){#float-gift{bottom:96px;left:16px}}
 .sp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;padding:6px 0 4px}
 .sp-it{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:inherit;text-decoration:none}
 .sp-it b{font:700 12.5px/1.4 'IBM Plex Sans Arabic',sans-serif;color:#fff}
@@ -1203,15 +1223,16 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
         </button>
     </div>
 
-    <!-- شريط تنقل سفلي (موبايل فقط) -->
-    <button type="button" id="ev-cartbar" onclick="toggleCartDrawer(true)" aria-label="كمل الطلب"><span id="ev-cartbar-t">السلة</span><span>كمل الطلب ←</span></button>
-    <nav id="bottom-nav" aria-label="التنقل السريع">
-        <button onclick="bnHome()" id="bn-home" class="on" aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>الرئيسية</button>
-        <button onclick="bnCats()" id="bn-cats" aria-label="الأقسام"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>الأقسام</button>
-        <button onclick="bnSearch()" id="bn-search" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>بحث</button>
-        <button onclick="toggleCartDrawer(true)" aria-label="السلة"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>السلة<span id="bn-cart-badge" class="bdg hidden">0</span></button>
-        <button onclick="openElvonAiModal()" aria-label="ELVON AI"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></svg>المساعد</button>
-    </nav>
+    <!-- السلة العائمة (الزبون كيجرها فين ما بغا) + الجائزة العائمة -->
+    <button type="button" id="float-cart" onclick="toggleCartDrawer(true)" aria-label="السلة">
+        <span class="fc-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.6a1.6 1.6 0 0 0 1.6 1.3h8.7a1.6 1.6 0 0 0 1.6-1.2L21.5 8H6.2"/></svg><b>السلة</b></span>
+        <span id="bn-cart-badge" class="fc-n hidden">0</span>
+        <span id="fc-pill" class="fc-p hidden"></span>
+    </button>
+    <div id="float-gift">
+        <button type="button" class="fg-b" onclick="openWalletModal()" aria-label="عجلة الحظ: الجائزة"><span class="fg-i" aria-hidden="true">🎡</span><span class="fg-p">الجائزة</span></button>
+        <button type="button" class="fg-x" onclick="closeFloatGift()" aria-label="خبي الجائزة">✕</button>
+    </div>
 
     <!-- شريط المزايا (v2) -->
     <div class="ev-benefits py-1.5 px-3">
@@ -1242,7 +1263,6 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
                         <div class="text-[10px] text-zinc-400 font-bold" data-i18n="citySubtitle">طنجة، المغرب • الهواتف والإكسسوارات</div>
                     </div>
                 </div>
-                <button onclick="openWalletModal()" class="hwheel sm:hidden" title="عجلة الحظ" aria-label="عجلة الحظ"><span aria-hidden="true">🎡</span></button>
 
                 <!-- شريط البحث الذكي (وسط) -->
                 <div id="search-wrap" dir="rtl" class="relative flex-1 max-w-xl mx-auto">
@@ -1277,7 +1297,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
                         </div>
                     </div>
 
-                    <button onclick="openWalletModal()" class="hidden sm:flex relative h-10 min-w-10 px-2 items-center justify-center gap-1 rounded-xl bg-elvon-card hover:bg-elvon-cardHover border border-amber-400/40 text-white transition-all" title="عجلة الحظ" aria-label="عجلة الحظ">
+                    <button onclick="openWalletModal()" class="hidden relative h-10 min-w-10 px-2 items-center justify-center gap-1 rounded-xl bg-elvon-card hover:bg-elvon-cardHover border border-amber-400/40 text-white transition-all" title="عجلة الحظ" aria-label="عجلة الحظ">
                         <span class="text-xl leading-none" aria-hidden="true">🎡</span>
                         <span class="hidden md:inline text-xs font-black text-zinc-200 pl-1">عجلة الحظ</span>
                         <span id="coin-badge" class="hidden text-xs font-black text-amber-300 pl-0.5"></span>
@@ -4799,6 +4819,46 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
             return { subtotal, discount, shipping, total, city, coins };
         }
 
+        // السلة العائمة: كتبين "توصيل فابور" غير ملي يكون التوصيل فابور بصح، وإلا كتبين المجموع
+        function updateFloatCart(text) {
+            const el = document.getElementById('fc-pill'); if (!el) return;
+            el.textContent = text; el.classList.toggle('hidden', !text);
+            el.classList.toggle('free', text === 'توصيل فابور');
+        }
+        function closeFloatGift() {
+            const g = document.getElementById('float-gift'); if (g) g.classList.add('off');
+            try { sessionStorage.setItem('ev_gift_off', '1'); } catch (e) {}
+        }
+        // جر السلة العائمة: البلاصة كتتحفظ ف التيليفون ديال الزبون
+        (function () {
+            const el = document.getElementById('float-cart'); if (!el) return;
+            try { if (sessionStorage.getItem('ev_gift_off')) document.getElementById('float-gift').classList.add('off'); } catch (e) {}
+            let pos = null, start = null, moved = false;
+            const place = () => {
+                if (!pos) return;
+                const w = el.offsetWidth, h = el.offsetHeight; if (!w) return;
+                const low = document.body.classList.contains('sticky-on') ? 96 : 12;
+                const x = Math.max(6, Math.min(innerWidth - w - 6, pos.x * innerWidth)), y = Math.max(8, Math.min(innerHeight - h - low, pos.y * innerHeight));
+                el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto';
+            };
+            try { const v = JSON.parse(localStorage.getItem('ev_cart_pos') || 'null'); if (v && isFinite(v.x) && isFinite(v.y)) pos = { x: +v.x, y: +v.y }; } catch (e) {}
+            place();
+            el.addEventListener('pointerdown', e => { if (e.button) return; const b = el.getBoundingClientRect(); start = { px: e.clientX, py: e.clientY, x: b.left, y: b.top }; moved = false; });
+            el.addEventListener('pointermove', e => {
+                if (!start) return; const dx = e.clientX - start.px, dy = e.clientY - start.py;
+                if (!moved) { if (Math.hypot(dx, dy) < 7) return; moved = true; el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (_) {} }
+                pos = { x: (start.x + dx) / innerWidth, y: (start.y + dy) / innerHeight }; place();
+            });
+            const end = () => {
+                if (!start) return; start = null; el.classList.remove('drag');
+                if (moved) { const b = el.getBoundingClientRect(); pos = { x: b.left / innerWidth, y: b.top / innerHeight }; try { localStorage.setItem('ev_cart_pos', JSON.stringify(pos)); } catch (e) {} setTimeout(() => { moved = false; }, 60); }
+            };
+            el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+            el.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopImmediatePropagation(); moved = false; } }, true);
+            window.addEventListener('resize', place);
+            new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        })();
+
         function updateCartUI() {
             try { renderPromoBanner(); if (activePromo && activePromo.campaign === 'wheel') ['cart', 'wa'].forEach(x => { const i = document.getElementById(x + '-promo'); if (i && !i.value) i.value = activePromo.code; }); } catch (e) {}
             const badge = document.getElementById('cart-count-badge');
@@ -4827,7 +4887,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
                 if (discRow) discRow.classList.add('hidden');
                 shipEl.textContent = 'مجاني';
                 totalEl.textContent = '0 درهم';
-                try { const cb0 = document.getElementById('ev-cartbar'); if (cb0) cb0.classList.remove('on'); } catch (e) {}
+                updateFloatCart('');
                 if (window.lucide) lucide.createIcons();
                 return;
             }
@@ -4872,7 +4932,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
             shipEl.className = shipping === 0 ? 'font-bold text-emerald-400' : 'font-bold text-white';
             totalEl.textContent = `${total} درهم`;
             updateFreeShipBar(subtotal);
-            try { const cb = document.getElementById('ev-cartbar'); if (cb) { cb.classList.toggle('on', totalQty > 0); document.getElementById('ev-cartbar-t').textContent = 'السلة (' + totalQty + ') • ' + totalEl.textContent; } } catch (e) {}
+            updateFloatCart(shipping === 0 ? 'توصيل فابور' : `${total} درهم`);
 
             if (window.lucide) lucide.createIcons();
         }
@@ -5802,7 +5862,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
     setTimeout(function () { if (b.classList.contains('done')) fly(b); }, 0);
   }, true);
   function fly(b) {
-    var tgt = null; document.querySelectorAll('#bottom-nav button[onclick*="toggleCartDrawer"],header button[onclick*="toggleCartDrawer"]').forEach(function (x) { var r = x.getBoundingClientRect(); if (!tgt && r.width > 0 && r.bottom > 0 && r.top < innerHeight) tgt = r; });
+    var tgt = null; document.querySelectorAll('#float-cart,header button[onclick*="toggleCartDrawer"]').forEach(function (x) { var r = x.getBoundingClientRect(); if (!tgt && r.width > 0 && r.bottom > 0 && r.top < innerHeight) tgt = r; });
     if (!tgt) return; var s = b.getBoundingClientRect(), d = document.createElement('div'); d.className = 'ev-fly'; document.body.appendChild(d);
     var x0 = s.left + s.width / 2 - 6, y0 = s.top + s.height / 2 - 6, x1 = tgt.left + tgt.width / 2 - 6, y1 = tgt.top + tgt.height / 2 - 6;
     var a = d.animate([{ transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(1)', opacity: 1 }, { transform: 'translate(' + (x0 + (x1 - x0) * .5) + 'px,' + (Math.min(y0, y1) - 60) + 'px) scale(.8)', opacity: 1, offset: .5 }, { transform: 'translate(' + x1 + 'px,' + y1 + 'px) scale(.3)', opacity: .2 }], { duration: 700, easing: 'cubic-bezier(.4,0,.2,1)' });
