@@ -1173,6 +1173,27 @@ html[data-theme="day"] #sticky-buy{background:rgba(255,255,255,.96)!important;bo
 html[data-theme="day"] #sticky-name{color:#44444c!important}
 html[data-theme="day"] #sticky-cart{background:#fff!important;color:#111114!important;border:1px solid rgba(17,17,20,.25)!important}
 html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color:#111114!important;border-color:rgba(17,17,20,.15)!important}
+
+/* ===== قائمة الهيدر (بلاصة الدعم): عروض البرق، المفضلة، تتبع الطلب، ELVON AI، الدعم ===== */
+#ev-menu-wrap{position:relative}
+#ev-menu-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:14px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.12);transition:background .2s}
+#ev-menu-btn:hover,#ev-menu-btn[aria-expanded="true"]{background:rgba(255,255,255,.08)}
+#ev-menu-btn svg{width:21px;height:21px}
+html[data-theme="day"] body #ev-menu-btn{background:#f1f1f4!important;border:1px solid rgba(17,17,20,.1)!important;color:#111114!important}
+#ev-menu{position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:80;min-width:200px;padding:6px;border-radius:16px;background:rgba(18,18,22,.97);border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 40px rgba(0,0,0,.35);transform-origin:top left;animation:evMenuIn .18s ease-out}
+#ev-menu[hidden]{display:none}
+#ev-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;border-radius:11px;background:transparent;color:#ECECF0;font-size:14px;font-weight:600;text-align:start}
+#ev-menu button span{width:22px;text-align:center;font-size:15px}
+#ev-menu button:hover,#ev-menu button:focus-visible{background:rgba(229,50,45,.14);color:#fff;outline:none}
+html[data-theme="day"] #ev-menu{background:#fff;border:1px solid rgba(17,17,20,.1);box-shadow:0 18px 40px rgba(17,17,20,.14)}
+html[data-theme="day"] #ev-menu button{color:#111114}
+html[data-theme="day"] #ev-menu button:hover,html[data-theme="day"] #ev-menu button:focus-visible{background:rgba(229,50,45,.08);color:#C91F1A}
+@keyframes evMenuIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#ev-menu{animation:none}}
+@media(max-width:639px){
+#ev-menu-btn::after{content:"القائمة";position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);font:600 8.5px/1 'IBM Plex Sans Arabic',sans-serif;white-space:nowrap;opacity:.75;pointer-events:none}
+.ev-nav{display:none!important}
+}
 </style>
 <script>(function(){var d=0;try{d=localStorage.getItem('ev_theme')!=='night'}catch(e){d=1}var n=document.getElementById('ev-night');if(d&&n)n.media='not all';document.documentElement.setAttribute('data-theme',d?'day':'night')})();</script>
 
@@ -1313,9 +1334,18 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
                         <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
                     </button>
 
-                    <button id="support-btn" type="button" onclick="openSupportModal()" title="فريق دعم" aria-label="فريق دعم" aria-haspopup="dialog">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4.5" height="6.5" rx="2"/><rect x="17" y="13" width="4.5" height="6.5" rx="2"/><path d="M19.5 19.5c0 1.7-1.6 2.5-3.5 2.5h-2.5"/></svg>
+                    <div id="ev-menu-wrap">
+                    <button id="ev-menu-btn" type="button" onclick="evMenu()" title="القائمة" aria-label="القائمة" aria-haspopup="menu" aria-expanded="false" aria-controls="ev-menu">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
                     </button>
+                    <div id="ev-menu" role="menu" hidden>
+                        <button type="button" role="menuitem" onclick="evMenu(0);filterByDeal('lightning')"><span>⚡</span>عروض البرق</button>
+                        <button type="button" role="menuitem" id="ev-menu-wish" onclick="evMenu(0);openWishlistModal()"><span>♡</span>المفضلة</button>
+                        <button type="button" role="menuitem" onclick="evMenu(0);openTrackOrderModal()"><span>📦</span>تتبع الطلب</button>
+                        <button type="button" role="menuitem" onclick="evMenu(0);openElvonAiModal()"><span>✨</span>ELVON AI</button>
+                        <button type="button" role="menuitem" onclick="evMenu(0);openSupportModal()"><span>🎧</span>الدعم</button>
+                    </div>
+                    </div>
 
                     <button onclick="toggleCartDrawer(true)" class="hcart" title="السلة" aria-label="السلة">
                         <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.6a1.6 1.6 0 0 0 1.6 1.3h8.7a1.6 1.6 0 0 0 1.6-1.2L21.5 8H6.2"/></svg>
@@ -1331,7 +1361,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
         <button type="button" onclick="filterByDeal('clearance');evNavOn(this)">التخفيضات 🔥</button>
         <button type="button" id="ev-nav-wish" onclick="openWishlistModal()">المفضلة</button>
         <button type="button" onclick="openTrackOrderModal()">تتبع الطلب</button>
-        <button type="button" onclick="openElvonAiModal()">اسأل المساعد ✨</button>
+        <button type="button" onclick="openElvonAiModal()">ELVON AI ✨</button>
     </div></nav>
     </header>
 
@@ -3233,6 +3263,14 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
         // تنقل أوتوماتيكي هادئ (كيوقف إلا كان "تقليل الحركة" ولا زر MOTION موقف ولا الماوس فوق الكارت)
         (function () { setInterval(() => { try { const F = window.__evF; if (!F || F.list.length < 2 || document.hidden) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('ev-still')) return; const w = document.getElementById('ev3-featwrap'); if (w && w.matches(':hover')) return; if (Date.now() - (window.__evFT || 0) < 5000) return; evFeatGo(1); } catch (e) {} }, 6000); })();
         (function () { const f = () => { try { if (innerWidth > 1023) return; const h = document.querySelector('header.glass-header'), sg = document.getElementById('search-suggest'); if (h && sg) sg.style.top = Math.round(h.getBoundingClientRect().bottom + 6) + 'px'; } catch (e) {} }; document.addEventListener('input', e => { if (e.target && e.target.id === 'main-search-input') f(); }, true); document.addEventListener('focusin', e => { if (e.target && e.target.id === 'main-search-input') f(); }, true); })();
+        function evMenu(open) {
+            const m = document.getElementById('ev-menu'), b = document.getElementById('ev-menu-btn'); if (!m || !b) return;
+            const on = open === undefined ? m.hidden : !!open;
+            m.hidden = !on; b.setAttribute('aria-expanded', String(on));
+            if (on) { const f = m.querySelector('button'); f && f.focus({ preventScroll: true }); }
+        }
+        document.addEventListener('click', e => { const w = document.getElementById('ev-menu-wrap'); if (w && !w.contains(e.target)) evMenu(0); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = document.getElementById('ev-menu'); if (m && !m.hidden) { evMenu(0); document.getElementById('ev-menu-btn').focus(); } } });
         function evNavOn(btn) { document.querySelectorAll('#ev-nav button').forEach(b => b.classList.toggle('on', b === btn)); }
         document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#ev-nav button'); if (b) evNavOn(b); });
         (function () { let n = 0; const iv = setInterval(() => { try { ev3Hero(); } catch (e) {} if (++n > 25 || (document.getElementById('ev3-feat') || {}).classList && document.getElementById('ev3-feat').classList.contains('on')) clearInterval(iv); }, 600); })();
@@ -3269,7 +3307,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
         function flyHeart(from) {
             try {
                 if (!from || !from.width || !document.body.animate || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('ev-still')) return;
-                const nav = document.getElementById('ev-nav-wish'); if (!nav) return;
+                let nav = document.getElementById('ev-nav-wish'); if (!nav || !nav.getBoundingClientRect().width) nav = document.getElementById('ev-menu-btn'); if (!nav) return;
                 const to = nav.getBoundingClientRect(); if (!to.width || to.bottom < 0) return;
                 const S = 34, x0 = from.left + from.width / 2 - S / 2, y0 = from.top + from.height / 2 - S / 2, x1 = to.left + to.width / 2 - S / 2, y1 = to.top + to.height / 2 - S / 2;
                 const h = document.createElement('div'); h.className = 'ev-fly-heart'; h.setAttribute('aria-hidden', 'true');
