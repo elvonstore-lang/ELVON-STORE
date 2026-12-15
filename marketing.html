@@ -1046,7 +1046,7 @@ window.generate = async () => {
     const batch = list.slice(i, i + 8);
     let got = [];
     try {
-      const r = await fetch(AI, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'marketing', offer, siteUrl: SITE, products: prods, customers: batch.map(c => ({ id: c.phone, name: c.name, city: c.city, bought: c.bought.slice(-5), days: c.last ? Math.round((Date.now() - c.last) / 864e5) : 0 })) }) });
+      const tok = auth.currentUser ? await auth.currentUser.getIdToken() : ''; const r = await fetch(AI, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ mode: 'marketing', offer, siteUrl: SITE, products: prods, customers: batch.map(c => ({ id: c.phone, name: c.name, city: c.city, bought: c.bought.slice(-5), days: c.last ? Math.round((Date.now() - c.last) / 864e5) : 0 })) }) });
       const d = await r.json(); got = d.messages || [];
     } catch (e) { got = []; }
     for (const c of batch) { const m = got.find(x => x.id === c.phone); const dr = drafts.find(x => x.c === c); dr.text = m ? m.text : fallbackMsg(c, offer); dr.ai = !!m; }
@@ -1384,7 +1384,7 @@ window.markDone = async (idx, i, v) => { const m = meetings[idx]; m.done = { ...
 function refreshReports() { if (meetings[0]) $('team-report').innerHTML = reportHtml(meetings[0], 0); renderMeetings(); }
 async function teamCall(body) {
   for (let k = 0; k < 3; k++) {
-    try { const r = await fetch(AI, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const d = await r.json(); if ((d.messages && d.messages.length) || d.opening || d.report || d.summary) return d; } catch (e) {}
+    try { const tok = auth.currentUser ? await auth.currentUser.getIdToken() : ''; const r = await fetch(AI, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(body) }); const d = await r.json(); if ((d.messages && d.messages.length) || d.opening || d.report || d.summary) return d; } catch (e) {}
     await new Promise(r => setTimeout(r, 5000 + k * 5000));
   }
   return null;
@@ -2378,7 +2378,7 @@ window.lnInit = async () => {
     const accs = d.accounts || [];
     const accSel = accs.length ? `<div class="mt-1 flex items-center gap-2"><span class="text-zinc-400">الحساب الإعلاني:</span><select id="ln-acc" class="inp py-1 text-[11px]" onchange="lnState.account=this.value">${accs.map(a => `<option value="${esc(a.id)}" ${a.id === d.account ? 'selected' : ''}>${a.active ? '✅' : '⛔'} ${esc(a.name || a.id)} (${esc(a.id)}) • ${esc(a.statusText)} • ${esc(a.currency)}</option>`).join('')}</select></div>` : '';
     const accWarn = d.accountError ? `<p class="text-red-300">❌ ${esc(d.accountError)}</p>` : (accs.length && !accs.some(a => a.active) ? '<p class="text-amber-300">⚠️ حتى حساب ما نشيط عند الـ System User. زيد ليه الحساب الخدام ف Business Settings ← System Users ← Assign assets.</p>' : (d.envAccount && accs.length && !accs.some(a => a.id === d.envAccount) ? `<p class="text-amber-300">ℹ️ الحساب ${esc(d.envAccount)} اللي ف Vercel ما واصلش ليه الـ System User، غادي نخدمو بالحساب المختار هنا.</p>` : ''));
-    $('ln-status').innerHTML = (d.ready ? `<span class="text-emerald-400">✅ الربط جاهز • الحد الأقصى ${d.maxDailyMAD} MAD/نهار</span>` : `<span class="text-amber-300">⚠️ ناقص ف Vercel: ${esc(d.missing.join('، ') || 'حساب إعلاني')} (تقدر تقترح الحملة، ولكن ما غاديش تصاوبها حتى تكمل)</span>`) + accSel + accWarn;
+    $('ln-status').innerHTML = (d.ready ? `<span class="text-emerald-400">✅ الربط جاهز • الحد الأقصى ${d.maxDailyMAD} MAD/نهار</span>` : `<span class="text-amber-300">⚠️ ناقص ف Vercel: ${esc((d.missing || []).join('، ') || 'حساب إعلاني')} (تقدر تقترح الحملة، ولكن ما غاديش تصاوبها حتى تكمل)</span>`) + accSel + accWarn;
   }
   else $('ln-status').innerHTML = `<span class="text-red-300">${esc(d.error || 'خطأ')}</span>`;
 };

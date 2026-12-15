@@ -401,6 +401,11 @@ module.exports = async (req, res) => {
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = null; } }
   if (!body || typeof body !== 'object') return res.status(400).json({ error: 'bad request' });
+  // أدوات لوحة التحكم (الفريق والتسويق) غير للمدير: كنتأكدو من الدخول باش حتى حد ما يستهلك الرصيد ديال الذكاء الاصطناعي
+  if (body.mode === 'team' || body.mode === 'marketing') {
+    const tok = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!(await require('./dev.js').verifyAdmin(tok))) return res.status(401).json({ error: 'unauthorized', messages: [] });
+  }
 
   if (body.mode === 'team') {
     const tp = teamPrompt(body);
