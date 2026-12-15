@@ -1194,6 +1194,52 @@ html[data-theme="day"] #ev-menu button:hover,html[data-theme="day"] #ev-menu but
 #ev-menu-btn::after{content:"القائمة";position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);font:600 8.5px/1 'IBM Plex Sans Arabic',sans-serif;white-space:nowrap;opacity:.75;pointer-events:none}
 .ev-nav{display:none!important}
 }
+
+/* ===== السلة: منتجات واضحين + زر تأكيد الطلب لتحت ===== */
+#cart-items-container{display:flex;flex-direction:column;gap:0}
+#cart-panel .ci{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+#cart-panel .ci:last-child{border-bottom:0}
+#cart-panel .ci-img{position:relative;flex:0 0 104px;width:104px;height:104px;padding:0;border:0;border-radius:14px;overflow:hidden;background:#fff}
+#cart-panel .ci-img img{width:100%;height:100%;object-fit:cover}
+#cart-panel .ci-low{position:absolute;inset-inline:6px;bottom:6px;padding:3px 6px;border-radius:999px;background:#E5322D;color:#fff;font:700 10.5px/1.3 'IBM Plex Sans Arabic',sans-serif;text-align:center}
+#cart-panel .ci-b{flex:1;min-width:0;display:flex;flex-direction:column}
+#cart-panel .ci-top{display:flex;gap:6px;align-items:flex-start}
+#cart-panel .ci-name{flex:1;min-width:0;margin:0;font-size:13.5px;font-weight:600;line-height:1.45;color:#ECECF0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#cart-panel .ci-del{flex:0 0 30px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:#9A9AA4;padding:0}
+#cart-panel .ci-del svg{width:19px;height:19px}
+#cart-panel .ci-off{margin:auto 0 0;padding-top:6px;display:flex;gap:6px;align-items:baseline;font-size:14px}
+#cart-panel .ci-off b{color:#E5322D;font-weight:800}
+#cart-panel .ci-off s{color:#9A9AA4;font-weight:600}
+#cart-panel .ci-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px}
+#cart-panel .ci-off+.ci-row{margin-top:2px;padding-top:0}
+#cart-panel .ci-price{margin:0;font-family:Sora,'IBM Plex Sans Arabic',sans-serif;font-size:22px;font-weight:800;color:#fff;line-height:1.2}
+#cart-panel .ci-price.hot{color:#E5322D}
+#cart-panel .ci-price small{font-size:12px;font-weight:700}
+#cart-panel .ci-qty{display:flex;align-items:center;border:1px solid rgba(255,255,255,.16);border-radius:10px;overflow:hidden}
+#cart-panel .ci-qty button{width:34px;height:34px;border:0;background:none;color:inherit;font-size:18px;font-weight:700;color:#ECECF0}
+#cart-panel .ci-qty span{min-width:26px;text-align:center;font-weight:800;color:#fff}
+#cart-bar{display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.1);background:#0E0E12}
+#cart-bar[hidden]{display:none}
+#cart-bar .cb-tot{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+#cart-bar .cb-tot s{color:#9A9AA4;font-size:12.5px;font-weight:600}
+#cart-bar .cb-tot b{color:#E5322D;font-family:Sora,'IBM Plex Sans Arabic',sans-serif;font-size:20px;font-weight:800;white-space:nowrap}
+#cart-bar .cb-tot small{color:#9A9AA4;font-size:11px}
+#cb-go{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:8px 10px;border:0;border-radius:999px;background:linear-gradient(135deg,#F0453F,#C91F1A);color:#fff;box-shadow:0 8px 22px rgba(229,50,45,.35);transition:transform .15s}
+#cb-go:active{transform:scale(.97)}
+#cb-go b{font-size:15px;font-weight:800;line-height:1.3}
+#cb-go small{font-size:11.5px;opacity:.9}
+#cb-save{position:absolute;top:-13px;inset-inline-end:14px;padding:2px 9px;border-radius:999px;background:#16A34A;color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
+html[data-theme="day"] #cart-panel .ci{border-bottom-color:rgba(17,17,20,.08)}
+html[data-theme="day"] #cart-panel .ci-img{background:#f4f4f6}
+html[data-theme="day"] #cart-panel .ci-name{color:#26262c}
+html[data-theme="day"] #cart-panel .ci-price{color:#111114}
+html[data-theme="day"] #cart-panel .ci-price.hot{color:#E5322D}
+html[data-theme="day"] #cart-panel .ci-qty{border-color:rgba(17,17,20,.16)}
+html[data-theme="day"] #cart-panel .ci-qty button,html[data-theme="day"] #cart-panel .ci-qty span{color:#111114}
+html[data-theme="day"] #cart-bar{background:#fff;border-top-color:rgba(17,17,20,.1);box-shadow:0 -8px 24px rgba(17,17,20,.06)}
+@media(prefers-reduced-motion:reduce){#cb-go{transition:none}}
+#checkout-form button[data-via="site"]{display:none!important}
+#cart-panel .ci-off{justify-content:flex-end}
 </style>
 <script>(function(){var d=0;try{d=localStorage.getItem('ev_theme')!=='night'}catch(e){d=1}var n=document.getElementById('ev-night');if(d&&n)n.media='not all';document.documentElement.setAttribute('data-theme',d?'day':'night')})();</script>
 
@@ -1618,9 +1664,10 @@ html[data-theme="day"] #ev-menu button:hover,html[data-theme="day"] #ev-menu but
                 </button>
             </div>
 
-            <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+            <div id="cart-scroll" class="flex-1 overflow-y-auto">
+            <div id="cart-items-container" class="p-3"></div>
 
-            <div class="p-4 border-t border-elvon-border bg-elvon-card space-y-3 overflow-y-auto max-h-[68vh]">
+            <div id="cart-form-area" class="p-4 border-t border-elvon-border bg-elvon-card space-y-3">
                 <div id="cart-free-ship" class="hidden rounded-xl bg-elvon-black/60 border border-elvon-border p-2.5 space-y-1.5">
                     <p id="cart-free-ship-text" class="text-[11px] sm:text-xs font-black text-white"></p>
                     <div class="h-2 rounded-full bg-zinc-800 overflow-hidden"><div id="cart-free-ship-bar" class="h-full rounded-full bg-gradient-to-l from-emerald-400 to-[#DC0A14] transition-all" style="width:0%"></div></div>
@@ -1673,6 +1720,11 @@ html[data-theme="day"] #ev-menu button:hover,html[data-theme="day"] #ev-menu but
                         <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.5-.6-2.7-1.2-4.4-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.5.1.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.1.1.7-.1 1.3z"/></svg><span data-i18n="confirmWhatsappBtn">ولا اطلب عبر واتساب</span>
                     </button>
                 </form>
+            </div>
+            </div>
+            <div id="cart-bar" hidden>
+                <div class="cb-tot"><s id="cb-old" hidden></s><b id="cb-total">0 درهم</b><small id="cb-ship"></small></div>
+                <button type="button" id="cb-go" onclick="evCartConfirm()"><span id="cb-save" hidden></span><b>أكد الطلب من الموقع (<span id="cb-n">0</span>)</b><small>الدفع عند الاستلام</small></button>
             </div>
         </aside>
     </div>
@@ -4923,6 +4975,7 @@ html[data-theme="day"] #ev-menu button:hover,html[data-theme="day"] #ev-menu but
                 shipEl.textContent = 'مجاني';
                 totalEl.textContent = '0 درهم';
                 updateFloatCart('');
+                const cbE = document.getElementById('cart-bar'); if (cbE) cbE.hidden = true;
                 if (window.lucide) lucide.createIcons();
                 return;
             }
@@ -4930,21 +4983,22 @@ html[data-theme="day"] #ev-menu button:hover,html[data-theme="day"] #ev-menu but
             container.innerHTML = cart.map(item => {
                 const prod = products.find(p => p.id === item.id);
                 const img = (prod && prod.images && prod.images[0]) || createAccessoryVisual('chargers', item.name, 'ELVON');
+                const old = prod && Number(prod.oldPrice) > Number(item.price) ? Number(prod.oldPrice) : 0;
+                const pct = old ? Math.round((1 - item.price / old) * 100) : 0;
+                const left = prod ? stockLeft(prod) : Infinity;
                 return `
-                    <div class="flex items-center gap-3 bg-elvon-card border border-elvon-border rounded-2xl p-2.5">
-                        <img src="${esc(img)}" alt="${esc(item.name)}" class="w-14 h-14 rounded-xl object-cover shrink-0">
-                        <div class="flex-1 min-w-0">
-                            <p class="text-xs font-extrabold text-white truncate">${esc(item.name)}</p>
-                            <p class="text-xs font-black text-[#DC0A14] mt-0.5">${item.price * item.qty} درهم</p>
-                            <div class="flex items-center gap-2 mt-1.5">
-                                <button onclick="updateCartItemQty(${jsa(item.id)}, -1)" class="w-6 h-6 rounded-lg bg-elvon-black border border-elvon-border text-white text-xs font-black">-</button>
-                                <span class="text-xs font-black text-white">${item.qty}</span>
-                                <button onclick="updateCartItemQty(${jsa(item.id)}, 1)" class="w-6 h-6 rounded-lg bg-elvon-black border border-elvon-border text-white text-xs font-black">+</button>
-                            </div>
-                        </div>
-                        <button onclick="updateCartItemQty(${jsa(item.id)}, -999)" class="text-zinc-500 hover:text-red-400 p-1" title="حذف">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <div class="ci">
+                        <button type="button" class="ci-img" onclick="toggleCartDrawer(false);openProductDetail(${jsa(item.id)})" aria-label="${esc(item.name)}">
+                            <img src="${esc(img)}" alt="" loading="lazy">
+                            ${left <= 5 ? `<span class="ci-low">⏳ بقا غير ${left}</span>` : ''}
                         </button>
+                        <div class="ci-b">
+                            <div class="ci-top"><p class="ci-name">${esc(item.name)}</p>
+                                <button type="button" class="ci-del" onclick="updateCartItemQty(${jsa(item.id)}, -999)" title="حذف" aria-label="حذف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
+                            ${old ? `<p class="ci-off" dir="ltr"><b>-${pct}%</b><s>${old}</s></p>` : ''}
+                            <div class="ci-row"><p class="ci-price${old ? ' hot' : ''}">${item.price}<small> درهم</small></p>
+                                <div class="ci-qty"><button type="button" onclick="updateCartItemQty(${jsa(item.id)}, -1)" aria-label="نقص">−</button><span>${item.qty}</span><button type="button" onclick="updateCartItemQty(${jsa(item.id)}, 1)" aria-label="زيد">+</button></div></div>
+                        </div>
                     </div>
                 `;
             }).join('');
@@ -4968,10 +5022,32 @@ html[data-theme="day"] #ev-menu button:hover,html[data-theme="day"] #ev-menu but
             totalEl.textContent = `${total} درهم`;
             updateFreeShipBar(subtotal);
             updateFloatCart(shipping === 0 ? 'توصيل فابور' : `${total} درهم`);
+            try {
+                const oldSum = cart.reduce((t, it) => { const pr = products.find(p => p.id === it.id); const o = pr && Number(pr.oldPrice) > Number(it.price) ? Number(pr.oldPrice) : Number(it.price); return t + o * it.qty; }, 0) + shipping;
+                const cb = document.getElementById('cart-bar'); cb.hidden = false;
+                document.getElementById('cb-total').textContent = `${total} درهم`;
+                const o = document.getElementById('cb-old'); o.hidden = !(oldSum > total); o.textContent = `${oldSum} درهم`;
+                document.getElementById('cb-ship').textContent = shipping === 0 ? 'التوصيل فابور' : `فيه التوصيل ${shipping} درهم`;
+                document.getElementById('cb-n').textContent = totalQty;
+                const sv = document.getElementById('cb-save'); sv.hidden = !(oldSum > total); sv.textContent = `✓ وفرتي ${oldSum - total} درهم`;
+            } catch (e) {}
 
             if (window.lucide) lucide.createIcons();
         }
 
+        // زر "أكد الطلب" اللي لتحت: إلا المعلومات كاملين كيصيفط الطلب، وإلا كيديك للخانة الناقصة
+        function evCartConfirm() {
+            const f = document.getElementById('checkout-form'); if (!f) return;
+            const bad = f.querySelector(':invalid');
+            if (bad) {
+                bad.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+                setTimeout(() => { try { bad.focus({ preventScroll: true }); } catch (e) {} }, 350);
+                showToast('عمر معلوماتك باش نوصلو ليك الطلب');
+                return;
+            }
+            const btn = f.querySelector('button[data-via="site"]');
+            if (f.requestSubmit) f.requestSubmit(btn); else btn.click();
+        }
         function submitOrder(e) {
             e.preventDefault();
             const via = (e.submitter && e.submitter.dataset.via) || 'wa';
