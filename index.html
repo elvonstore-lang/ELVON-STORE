@@ -1107,6 +1107,12 @@ html[data-theme="day"] .ev-how{background:#fff;border-color:rgba(0,0,0,.1)}
 .ck-step b{width:18px;height:18px;border-radius:50%;background:#E5322D;color:#fff;display:inline-flex;align-items:center;justify-content:center;font:800 10px/1 Sora,sans-serif}
 .hwheel,#theme-toggle{position:relative}
 @media(max-width:639px){.hwheel::after,#theme-toggle::after{display:block;position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);font:600 8.5px/1 'IBM Plex Sans Arabic',sans-serif;white-space:nowrap;opacity:.75;pointer-events:none}.hwheel::after{content:"الجائزة"}#theme-toggle::after{content:"الوضع"}}
+/* الفوتر أبيض ف الوضع النهاري */
+html[data-theme="day"] body #support-section>div{background:#fff!important;border:1px solid rgba(17,17,20,.1)!important}
+html[data-theme="day"] body #support-section :is(h3,h4){color:#111114!important}
+html[data-theme="day"] body #support-section h3 span{color:#DC0A14!important}
+html[data-theme="day"] body #support-section :is(p,#secret-tap,.text-zinc-400,.text-zinc-400 button){color:#55555E!important}
+html[data-theme="day"] body #support-section .border-t{border-color:rgba(17,17,20,.1)!important}
 /* ===== زر الدعم ف بلاصة السلة (موبايل): السلة لتحت، وكتبان الفوق غير ف صفحة المنتج حيت الشريط السفلي مخبي ===== */
 #support-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:14px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.12);transition:background .2s}
 #support-btn:hover{background:rgba(255,255,255,.08)}
