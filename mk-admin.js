@@ -14,7 +14,7 @@ const resQty = (q) => Math.max(0, Math.floor(Number(q)) || 0);
 const hex = (buf) => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 const GAL = (id) => ['track', 'g_' + id, 'orders', 'imgs'];
 
-export function createAdmin({ db, F, getProducts, onChange = () => {}, notify = () => {}, compress = async (x) => x, stockDebounceMs = 1500 }) {
+export function createAdmin({ db, F, getProducts, onChange = () => {}, notify = () => {}, compress = async (x) => x, stockDebounceMs = 1500, upload = null }) {
   const { doc, getDoc, setDoc, getDocs, deleteDoc, collection } = F;
   const clean = (o) => { const c = JSON.parse(JSON.stringify(o)); delete c._docId; return c; };
 
@@ -239,6 +239,45 @@ export function createAdmin({ db, F, getProducts, onChange = () => {}, notify = 
     const thumb = full.length ? (String(full[0]).startsWith('data:image/') ? await compress(full[0], 360, 0.62) : full[0]) : '';
     return { full, thumb };
   }
+  // ===== Firebase Storage: التصاور كيتحطو كملفات (روابط) بلاصة ما يكونو جوا قاعدة البيانات =====
+  let uploader = upload;
+  function setUploader(fn) { uploader = fn || null; }
+  const isData = (x) => String(x || '').startsWith('data:image/');
+  async function toStorage(list, id, tag) {
+    const out = [];
+    for (let i = 0; i < list.length; i++) {
+      const src = list[i];
+      if (!isData(src)) { out.push(src); continue; }
+      const url = await uploader(src, `products/${id}/${tag}${i}-${Date.now().toString(36)}.jpg`);
+      if (!/^https:\/\//.test(String(url || ''))) throw new Error('upload failed');
+      out.push(url);
+    }
+    return out;
+  }
+  // نقل التصاور القدام: منتج بمنتج. ما كنبدلو والو ف المنتج حتى يتسيفطو التصاور ديالو كاملين
+  async function migrateImages(onProgress = () => {}) {
+    if (!uploader) return { ok: false, error: 'Firebase Storage ما مربوطش' };
+    const list = products().slice(); let done = 0, moved = 0, failed = [];
+    for (const p of list) {
+      try {
+        const gal = await loadGallery(p);
+        const src = gal.length ? gal : (p.images || []);
+        if (src.some(isData) || (p.images || []).some(isData)) {
+          const { full, thumb } = await packImages(src);
+          const fullUrls = await toStorage(full, p.id, 'g');
+          const thumbUrl = isData(thumb) ? (await toStorage([thumb], p.id, 't'))[0] : (thumb || fullUrls[0]);
+          const okG = await C.setPath(GAL(p.id), { images: fullUrls, updatedAt: Date.now() });
+          if (!okG) throw new Error('gallery');
+          const patch = { images: [thumbUrl], hasGallery: true, imagesCount: fullUrls.length, updatedAt: Date.now() };
+          if (!(await C.saveItem('products', p.id, patch))) throw new Error('product');
+          Object.assign(p, patch); moved++;
+        }
+      } catch (e) { failed.push(p.name || p.id); }
+      done++; onProgress(done, list.length, p);
+    }
+    if (moved) onChange('product');
+    return { ok: !failed.length, moved, failed, total: list.length };
+  }
   async function saveProduct(f) {
     const list = products();
     const id = f.id || ('acc-' + Date.now());
@@ -254,7 +293,8 @@ export function createAdmin({ db, F, getProducts, onChange = () => {}, notify = 
     if (!savedObj.name || !(savedObj.price >= 0) || !savedObj.category) return { ok: false, error: 'السمية، الثمن والقسم ضروريين' };
     if (typeof f.freeShip === 'boolean') savedObj.freeShip = f.freeShip;
     if (images.some(x => String(x).startsWith('data:image/'))) {
-      const { full, thumb } = await packImages(images);
+      let { full, thumb } = await packImages(images);
+      if (uploader) { try { const fu = await toStorage(full, id, 'g'); const tu = await toStorage([thumb], id, 't'); full = fu; thumb = tu[0]; } catch (e) { /* إلا Storage ما خدمش كنبقاو على الطريقة القديمة */ } }
       const ok = await C.setPath(GAL(id), { status: 'جديد', images: full, updatedAt: Date.now() });
       if (ok) { savedObj.images = [thumb]; savedObj.hasGallery = true; savedObj.imagesCount = full.length; }
     }
@@ -341,7 +381,7 @@ export function createAdmin({ db, F, getProducts, onChange = () => {}, notify = 
   return {
     C, STATUSES, loadStock, setReservations, foldStock, pushStockMap, scheduleStockMap,
     updateOrderStatus, deleteOrder, applyOrderStock, applyOrderCoins, adjustWallet, phoneHash, cloudWalletItems,
-    loadGallery, saveProduct, patchProduct, deleteProduct,
+    loadGallery, saveProduct, patchProduct, deleteProduct, setUploader, migrateImages,
     loadStoreSettings, saveStoreSettings,
     addCoinCode, toggleCoinCode, deleteCoinCode, coinCodeUses, cleanCoinCode,
     listReviews, deleteReview,

@@ -141,7 +141,16 @@ async function create(body) {
   if (!plan.primaryText) return { status: 400, data: { ok: false, error: 'النص ناقص' } };
   const warn = copy.factCheck(plan.headline + '\n' + plan.primaryText, `${str(pr.name, 120)}\n${str(pr.desc, 1500)}`, [String(Number(pr.price) || ''), String(Number(pr.oldPrice) || ''), ...copy.STORE_NUMS].filter(Boolean));
   if (warn.length && body.ack !== true) return { status: 200, data: { ok: false, needAck: true, warnings: warn.slice(0, 10), error: 'النص فيه حوايج ماشي ف الوصف ديال المنتج: ' + warn.slice(0, 10).join('، ') } };
-  const img = String(body.image || '');
+  let img = String(body.image || '');
+  // التصاور ولاو ف Firebase Storage: كنجيبو التصويرة من الرابط ديال المتجر (غير من الـ bucket ديالنا)
+  if (/^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/elvon-store\.firebasestorage\.app\/o\/products%2F[^?#\s]+\?alt=media(&token=[A-Za-z0-9-]+)?$/.test(img)) {
+    try {
+      const r = await fetch(img, { signal: AbortSignal.timeout(15000) });
+      const ct = String(r.headers.get('content-type') || '').split(';')[0];
+      const buf = Buffer.from(await r.arrayBuffer());
+      img = r.ok && /^image\/(jpeg|png|webp)$/.test(ct) && buf.length < 1.8e6 ? `data:${ct};base64,${buf.toString('base64')}` : '';
+    } catch (e) { img = ''; }
+  }
   const m = img.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
   if (!m || m[2].length > 2.5e6) return { status: 400, data: { ok: false, error: 'التصويرة غير صالحة ولا كبيرة بزاف' } };
   const done = {}; // باش إلا وقع خطأ ف نص الطريق نعرفو شنو تصاوب (ديما PAUSED)

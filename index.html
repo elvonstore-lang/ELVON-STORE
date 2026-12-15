@@ -1170,6 +1170,11 @@ html[data-theme="day"] .ev3-feat{background:#f4f4f6!important;border:1px solid r
 .ev3-feat::before{letter-spacing:0!important;font-family:'IBM Plex Sans Arabic',sans-serif!important;font-size:11px!important;padding:5px 10px!important}
 body:has(#product-view:not(.hidden)) #ev-cartbar{display:none!important}
 html[data-theme="day"] #sticky-buy{background:rgba(255,255,255,.96)!important;border-top:1px solid rgba(17,17,20,.1)!important;box-shadow:0 -6px 20px rgba(17,17,20,.08)}
+html[data-theme="day"] body #sticky-buy #sticky-name{color:#6b6b74!important}
+html[data-theme="day"] body #sticky-buy #sticky-price{color:#E5322D!important}
+html[data-theme="day"] body #sticky-buy #sticky-cart{color:#111114!important;border-color:rgba(17,17,20,.35)!important;background:#fff!important}
+/* صفحة المنتج: السلة العائمة كتغطي السمية، وكاين شريط الشراء */
+body:has(#product-view:not(.hidden)) #float-cart{display:none!important}
 html[data-theme="day"] #sticky-name{color:#44444c!important}
 html[data-theme="day"] #sticky-cart{background:#fff!important;color:#111114!important;border:1px solid rgba(17,17,20,.25)!important}
 html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color:#111114!important;border-color:rgba(17,17,20,.15)!important}
@@ -1260,6 +1265,12 @@ html body #product-view>.grid>div:nth-child(2){margin-top:-28px}
 /* "وصل جديد": بلاصة محجوزة حتى يوصلو المنتجات (باش الصفحة ما تقفزش ف التيليفون) */
 #ev-new.ev-wait{display:none}
 @media(max-width:639px){#ev-new.ev-wait{display:block!important;min-height:86vw}}
+
+/* الحروف العربية ما خاصهاش تباعد بين الحروف (كتقطع الكلمة) */
+html body .ev-new-tag{font-family:'IBM Plex Sans Arabic','Readex Pro',sans-serif!important;letter-spacing:0!important;font-size:11.5px!important;font-weight:700!important}
+
+/* الهيدر ف التيليفون: شوية بلاصة تحت باش الكتابة "القائمة" و"الوضع" ما تلصقش ف الخط */
+@media(max-width:639px){.glass-header>div>div.h-16{height:4.5rem!important;padding-bottom:6px}}
 </style>
 <script>(function(){var d=0;try{d=localStorage.getItem('ev_theme')!=='night'}catch(e){d=1}var n=document.getElementById('ev-night');if(d&&n)n.media='not all';document.documentElement.setAttribute('data-theme',d?'day':'night')})();</script>
 
@@ -1977,7 +1988,7 @@ html body #product-view>.grid>div:nth-child(2){margin-top:-28px}
                 </button>
             </div>
             <form onsubmit="searchTrackedOrder(event)" class="flex items-center gap-2">
-                <input type="text" id="track-query-input" required placeholder="رقم الطلب (ELV-...) ولا رقم الهاتف" enterkeyhint="search"
+                <input type="text" id="track-query-input" required placeholder="رقم الطلب ولا الهاتف" enterkeyhint="search"
                        class="flex-1 min-w-0 bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]">
                 <button type="submit" class="shrink-0 px-4 py-2 rounded-xl bg-[#DC0A14] hover:bg-[#B90810] text-white text-xs font-black">بحث</button>
             </form>
@@ -3092,7 +3103,7 @@ html body #product-view>.grid>div:nth-child(2){margin-top:-28px}
                             <p class="text-xs font-bold text-white truncate">${esc(p.name)}</p>
                             <p class="text-[11px] text-zinc-400">${CATEGORY_LABELS[p.category] || ''}</p>
                         </div>
-                        <span class="text-xs font-black text-elvon-red shrink-0">${p.price} MAD</span>
+                        <span class="text-xs font-black text-elvon-red shrink-0">${p.price} درهم</span>
                     </div>
                 `;
             }).join('');
@@ -3470,7 +3481,7 @@ html body #product-view>.grid>div:nth-child(2){margin-top:-28px}
             document.getElementById('wa-modal-prod-id').value = p.id;
             document.getElementById('wa-modal-prod-img').src = img;
             document.getElementById('wa-modal-prod-name').textContent = p.name;
-            document.getElementById('wa-modal-prod-unit-price').textContent = waCoinMode ? `الثمن: ${Math.floor(p.coins)} عملة ELVON للوحدة` : `السعر للوحدة: ${p.price} MAD`;
+            document.getElementById('wa-modal-prod-unit-price').textContent = waCoinMode ? `الثمن: ${Math.floor(p.coins)} عملة ELVON للوحدة` : `السعر للوحدة: ${p.price} درهم`;
             document.getElementById('wa-modal-qty').value = Math.max(1, qty);
             document.getElementById('wa-modal-variant').value = '';
             { const n = document.getElementById('wa-modal-notes'); if (n) n.value = ''; }
@@ -3497,24 +3508,24 @@ html body #product-view>.grid>div:nth-child(2){margin-top:-28px}
             const sumEl = document.getElementById('wa-modal-summary');
             if (sumEl) {
                 const row = (l, v, c) => `<div class="row"><span class="text-zinc-300">${l}</span><span class="${c || 'text-white'}">${v}</span></div>`;
-                const freeWhy = p.freeShip ? 'على حسابنا 🎁 (مجاني)' : (subtotal - disc >= settings.freeShippingThreshold ? 'على حسابنا 🎁 (طلب فوق ' + settings.freeShippingThreshold + ' MAD)' : 'على حسابنا 🎁 (مجاني)');
-                const shipRow = shipping === 0 ? row('🚚 التوصيل', freeWhy, 'text-emerald-400') : row('🚚 التوصيل (على حساب الزبون)', shipping + ' MAD', 'text-amber-300');
+                const freeWhy = p.freeShip ? 'على حسابنا 🎁 (مجاني)' : (subtotal - disc >= settings.freeShippingThreshold ? 'على حسابنا 🎁 (طلب فوق ' + settings.freeShippingThreshold + ' درهم)' : 'على حسابنا 🎁 (مجاني)');
+                const shipRow = shipping === 0 ? row('🚚 التوصيل', freeWhy, 'text-emerald-400') : row('🚚 التوصيل (على حساب الزبون)', shipping + ' درهم', 'text-amber-300');
                 if (waCoinMode) {
                     const need = Math.floor(p.coins) * qty;
-                    sumEl.innerHTML = row('📦 ' + esc(String(p.name).slice(0, 28)) + ' × ' + qty, need + ' عملة') + shipRow + `<div class="row tot"><span>المجموع</span><span><b>${need} عملة</b>${shipping ? ' + ' + shipping + ' MAD عند الاستلام' : ''}</span></div>`;
+                    sumEl.innerHTML = row('📦 ' + esc(String(p.name).slice(0, 28)) + ' × ' + qty, need + ' عملة') + shipRow + `<div class="row tot"><span>المجموع</span><span><b>${need} عملة</b>${shipping ? ' + ' + shipping + ' درهم عند الاستلام' : ''}</span></div>`;
                 } else {
-                    sumEl.innerHTML = row('📦 ' + esc(String(p.name).slice(0, 28)) + ' × ' + qty, subtotal + ' MAD') + (disc ? row('🎁 تخفيض ' + esc(activePromo.code), '-' + disc + ' MAD', 'text-emerald-400') : '') + (coins ? row('العملات', '-' + coins + ' MAD', 'text-amber-300') : '') + shipRow + `<div class="row tot"><span>المجموع <small class="text-[10px] text-zinc-400 font-bold">(عند الاستلام)</small></span><span><b>${total} MAD</b></span></div>`;
+                    sumEl.innerHTML = row('📦 ' + esc(String(p.name).slice(0, 28)) + ' × ' + qty, subtotal + ' درهم') + (disc ? row('🎁 تخفيض ' + esc(activePromo.code), '-' + disc + ' درهم', 'text-emerald-400') : '') + (coins ? row('العملات', '-' + coins + ' درهم', 'text-amber-300') : '') + shipRow + `<div class="row tot"><span>المجموع <small class="text-[10px] text-zinc-400 font-bold">(عند الاستلام)</small></span><span><b>${total} درهم</b></span></div>`;
                 }
             }
             const previewEl = document.getElementById('wa-modal-prod-total-preview');
             if (previewEl && waCoinMode) {
                 const need = Math.floor(p.coins) * qty, have = walletCache ? walletCache.available : 0;
-                previewEl.innerHTML = `${need} عملة • التوصيل: ${shipping === 0 ? 'مجاني' : shipping + ' MAD عند الاستلام'}${need > have ? `<br><span class="text-red-400">عندك غير ${have} عملة</span>` : ''}`;
+                previewEl.innerHTML = `${need} عملة • التوصيل: ${shipping === 0 ? 'مجاني' : shipping + ' درهم عند الاستلام'}${need > have ? `<br><span class="text-red-400">عندك غير ${have} عملة</span>` : ''}`;
                 return;
             }
             if (previewEl) {
                 const thr = Number(settings.freeShippingThreshold) || 0, gap = thr - subtotal;
-                previewEl.textContent = `${disc ? `🎁 ${activePromo.code}: -${disc} MAD • ` : ''}التوصيل: ${shipping === 0 ? 'مجاني' : shipping + ' MAD'}${coins ? ` • العملات: -${coins} MAD` : ''} • المجموع: ${total} MAD (COD)\n🚚 ${deliveryEta(city)}${shipping > 0 && gap > 0 && gap <= 150 ? `\n💡 زيد ${gap} MAD ف الطلب وتولي التوصيل مجاني` : ''}`;
+                previewEl.textContent = `${disc ? `🎁 ${activePromo.code}: -${disc} درهم • ` : ''}التوصيل: ${shipping === 0 ? 'مجاني' : shipping + ' درهم'}${coins ? ` • العملات: -${coins} درهم` : ''} • المجموع: ${total} درهم \n🚚 ${deliveryEta(city)}${shipping > 0 && gap > 0 && gap <= 150 ? `\n💡 زيد ${gap} درهم ف الطلب وتولي التوصيل مجاني` : ''}`;
                 previewEl.style.whiteSpace = 'pre-line';
             }
         }
@@ -5810,13 +5821,13 @@ html body #product-view>.grid>div:nth-child(2){margin-top:-28px}
             const bar = document.getElementById('sticky-buy'), target = document.getElementById('detail-buy-btns');
             if (!bar || !target || !('IntersectionObserver' in window)) return;
             document.getElementById('sticky-name').textContent = p.name;
-            document.getElementById('sticky-price').textContent = `${p.price} DH`;
+            document.getElementById('sticky-price').textContent = `${p.price} درهم`;
             document.getElementById('sticky-cart').onclick = () => addToCart(p.id, Math.max(1, currentDetailQty));
             document.getElementById('sticky-order').onclick = () => openWhatsappOrderModal(p.id, Math.max(1, currentDetailQty), false, 'site');
             stickyObs = new IntersectionObserver(([e]) => {
                 const show = !e.isIntersecting && stockLeft(p) > 0 && !document.getElementById('product-view').classList.contains('hidden');
                 bar.classList.toggle('hidden', !show); document.body.classList.toggle('sticky-on', show);
-            });
+            }, { rootMargin: '-84px 0px 0px 0px' });
             stickyObs.observe(target);
         }
 
