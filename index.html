@@ -1004,6 +1004,7 @@ button.ev-tr{cursor:pointer;transition:background .2s}button.ev-tr:hover{backgro
 .pc .pw{position:absolute;bottom:8px;inset-inline-end:8px;z-index:3;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(10,10,14,.72);border:1px solid rgba(255,255,255,.22);transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}
 .pc .pw svg{width:17px;height:17px;fill:none;stroke:currentColor}
 .pc .pw:active{transform:scale(.85)}
+.ev-fly-heart{position:fixed;left:0;top:0;width:34px;height:34px;z-index:120;pointer-events:none;will-change:transform}.ev-fly-heart svg{width:100%;height:100%;display:block;fill:#E5322D;stroke:#fff;stroke-width:1.5}
 .pc .pw.on{color:#FF4D55;background:rgba(229,50,45,.18);border-color:rgba(229,50,45,.55)}.pc .pw.on svg{fill:currentColor}
 html body .pc .pi .v2-off{background:linear-gradient(135deg,#F0403A,#C8201A)!important;color:#fff!important;border-radius:10px!important;font-weight:700;box-shadow:0 4px 12px rgba(229,50,45,.35)!important}
 @media(prefers-reduced-motion:reduce){.ev3-feat{transition:none}}
@@ -1106,6 +1107,48 @@ html[data-theme="day"] .ev-how{background:#fff;border-color:rgba(0,0,0,.1)}
 .ck-step b{width:18px;height:18px;border-radius:50%;background:#E5322D;color:#fff;display:inline-flex;align-items:center;justify-content:center;font:800 10px/1 Sora,sans-serif}
 .hwheel,#theme-toggle{position:relative}
 @media(max-width:639px){.hwheel::after,#theme-toggle::after{display:block;position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);font:600 8.5px/1 'IBM Plex Sans Arabic',sans-serif;white-space:nowrap;opacity:.75;pointer-events:none}.hwheel::after{content:"الجائزة"}#theme-toggle::after{content:"الوضع"}}
+/* الفوتر أبيض ف الوضع النهاري */
+html[data-theme="day"] body #support-section>div{background:#fff!important;border:1px solid rgba(17,17,20,.1)!important}
+html[data-theme="day"] body #support-section :is(h3,h4){color:#111114!important}
+html[data-theme="day"] body #support-section h3 span{color:#DC0A14!important}
+html[data-theme="day"] body #support-section :is(p,#secret-tap,.text-zinc-400,.text-zinc-400 button){color:#55555E!important}
+html[data-theme="day"] body #support-section .border-t{border-color:rgba(17,17,20,.1)!important}
+/* ===== زر الدعم ف بلاصة السلة (موبايل): السلة ولات عائمة ===== */
+#support-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:14px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.12);transition:background .2s}
+#support-btn:hover{background:rgba(255,255,255,.08)}
+#support-btn svg{width:21px;height:21px}
+html[data-theme="day"] body #support-btn{background:#f1f1f4!important;border:1px solid rgba(17,17,20,.1)!important}
+@media(max-width:639px){
+#support-btn::after{content:"الدعم";position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);font:600 8.5px/1 'IBM Plex Sans Arabic',sans-serif;white-space:nowrap;opacity:.75;pointer-events:none}
+.glass-header .hcart{display:none}
+body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+#toast-container{bottom:calc(112px + env(safe-area-inset-bottom))!important}
+}
+/* ===== السلة العائمة + الجائزة العائمة ===== */
+#float-cart{position:fixed;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:46;display:flex;flex-direction:column;align-items:center;width:78px;padding:0;background:none;border:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#float-cart.drag{cursor:grabbing}#float-cart.drag .fc-c{transform:scale(1.07)}
+#float-cart .fc-c{width:62px;height:62px;border-radius:50%;background:#fff;color:#111114;border:3px solid #E5322D;box-shadow:0 8px 22px rgba(17,17,20,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:transform .15s}
+#float-cart .fc-c svg{width:24px;height:24px;color:#111114}
+#float-cart .fc-c b{font:700 10.5px/1.2 'IBM Plex Sans Arabic',sans-serif;color:#111114}
+#float-cart .fc-n{position:absolute;top:-4px;right:3px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#E5322D;color:#fff;border:2px solid #fff;font:800 11px/18px Sora,sans-serif;text-align:center}
+#float-cart .fc-p{margin-top:-9px;position:relative;max-width:78px;padding:4px 8px;border-radius:999px;background:#E5322D;color:#fff;font:700 10.5px/1.3 'IBM Plex Sans Arabic',sans-serif;white-space:nowrap}
+#float-cart .fc-p.free{background:#13803C}
+#float-cart .hidden{display:none}
+@media(min-width:1024px){#float-cart{display:none}}
+#float-gift{position:fixed;left:12px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:45}
+#float-gift.off,body:has(#product-view:not(.hidden)) #float-gift{display:none}
+#float-gift .fg-b{display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer}
+#float-gift .fg-i{font-size:50px;line-height:1;filter:drop-shadow(0 5px 10px rgba(17,17,20,.3))}
+#float-gift .fg-p{margin-top:-8px;position:relative;padding:4px 12px;border-radius:999px;background:#E5322D;color:#fff;font:700 12px/1.4 'IBM Plex Sans Arabic',sans-serif}
+#float-gift .fg-x{position:absolute;top:-16px;right:-20px;width:36px;height:36px;padding:0;border:0;background:none;color:#fff;font:700 10px/1 sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#float-gift .fg-x::before{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:rgba(17,17,20,.6);z-index:-1}
+@media(min-width:640px){#float-gift{bottom:96px;left:16px}}
+.sp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;padding:6px 0 4px}
+.sp-it{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:inherit;text-decoration:none}
+.sp-it b{font:700 12.5px/1.4 'IBM Plex Sans Arabic',sans-serif;color:#fff}
+html[data-theme="day"] .sp-it b{color:#111114}
+html body .sp-it span,html body .sp-it span svg{color:#fff!important}
+.sp-it:active span{transform:scale(.94)}
 /* ===== الوضع النهاري = موقع أبيض كامل (هيدر وتنقل وأزرار فاتحين) ===== */
 html[data-theme="day"] body header.glass-header{background:rgba(255,255,255,.92)!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;border:1px solid rgba(17,17,20,.08)!important;box-shadow:0 4px 18px rgba(17,17,20,.07)!important}
 html[data-theme="day"] body .glass-header #main-search-input{background:#f1f1f4!important;color:#111114!important;border:1px solid rgba(17,17,20,.1)!important}
@@ -1164,7 +1207,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
     <!-- حاوية الإشعارات الفورية -->
     <div id="toast-container" class="fixed bottom-20 sm:bottom-6 left-4 z-[110] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- أزرار عائمة سريعة: ELVON AI + واتساب -->
+    <!-- زر عائم: ELVON AI (واتساب ولا ف نافذة الدعم) -->
     <div id="floating-btns" class="fixed bottom-4 left-4 z-40 flex items-center gap-2 transition-all">
         <button onclick="openElvonAiModal()" title="ELVON AI" aria-label="ELVON AI"
                 class="w-14 h-14 rounded-full bg-black border-2 border-[#DC0A14] flex items-center justify-center p-2 shadow-2xl shadow-[#DC0A14]/50 hover:border-[#ff2a33] transition-transform hover:scale-110 active:scale-95">
@@ -1178,21 +1221,18 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
                 <path d="M56 32 L38 55 H50 L42 74 L66 49 H53 Z" fill="#DC0A14"/>
             </svg>
         </button>
-        <a id="floating-wa-btn" href="https://wa.me/212780077716" target="_blank" rel="noopener noreferrer" title="واتساب" aria-label="WhatsApp"
-           class="w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white flex items-center justify-center shadow-2xl shadow-emerald-500/30 transition-transform hover:scale-110 active:scale-95">
-            <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>"/></svg>
-        </a>
     </div>
 
-    <!-- شريط تنقل سفلي (موبايل فقط) -->
-    <button type="button" id="ev-cartbar" onclick="toggleCartDrawer(true)" aria-label="كمل الطلب"><span id="ev-cartbar-t">السلة</span><span>كمل الطلب ←</span></button>
-    <nav id="bottom-nav" aria-label="التنقل السريع">
-        <button onclick="bnHome()" id="bn-home" class="on" aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>الرئيسية</button>
-        <button onclick="bnCats()" id="bn-cats" aria-label="الأقسام"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>الأقسام</button>
-        <button onclick="bnSearch()" id="bn-search" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>بحث</button>
-        <button onclick="toggleCartDrawer(true)" aria-label="السلة"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>السلة<span id="bn-cart-badge" class="bdg hidden">0</span></button>
-        <button onclick="openElvonAiModal()" aria-label="ELVON AI"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></svg>المساعد</button>
-    </nav>
+    <!-- السلة العائمة (الزبون كيجرها فين ما بغا) + الجائزة العائمة -->
+    <button type="button" id="float-cart" onclick="toggleCartDrawer(true)" aria-label="السلة">
+        <span class="fc-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.6a1.6 1.6 0 0 0 1.6 1.3h8.7a1.6 1.6 0 0 0 1.6-1.2L21.5 8H6.2"/></svg><b>السلة</b></span>
+        <span id="bn-cart-badge" class="fc-n hidden">0</span>
+        <span id="fc-pill" class="fc-p hidden"></span>
+    </button>
+    <div id="float-gift">
+        <button type="button" class="fg-b" onclick="openWalletModal()" aria-label="عجلة الحظ: الجائزة"><span class="fg-i" aria-hidden="true">🎡</span><span class="fg-p">الجائزة</span></button>
+        <button type="button" class="fg-x" onclick="closeFloatGift()" aria-label="خبي الجائزة">✕</button>
+    </div>
 
     <!-- شريط المزايا (v2) -->
     <div class="ev-benefits py-1.5 px-3">
@@ -1223,7 +1263,6 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
                         <div class="text-[10px] text-zinc-400 font-bold" data-i18n="citySubtitle">طنجة، المغرب • الهواتف والإكسسوارات</div>
                     </div>
                 </div>
-                <button onclick="openWalletModal()" class="hwheel sm:hidden" title="عجلة الحظ" aria-label="عجلة الحظ"><span aria-hidden="true">🎡</span></button>
 
                 <!-- شريط البحث الذكي (وسط) -->
                 <div id="search-wrap" dir="rtl" class="relative flex-1 max-w-xl mx-auto">
@@ -1258,7 +1297,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
                         </div>
                     </div>
 
-                    <button onclick="openWalletModal()" class="hidden sm:flex relative h-10 min-w-10 px-2 items-center justify-center gap-1 rounded-xl bg-elvon-card hover:bg-elvon-cardHover border border-amber-400/40 text-white transition-all" title="عجلة الحظ" aria-label="عجلة الحظ">
+                    <button onclick="openWalletModal()" class="hidden relative h-10 min-w-10 px-2 items-center justify-center gap-1 rounded-xl bg-elvon-card hover:bg-elvon-cardHover border border-amber-400/40 text-white transition-all" title="عجلة الحظ" aria-label="عجلة الحظ">
                         <span class="text-xl leading-none" aria-hidden="true">🎡</span>
                         <span class="hidden md:inline text-xs font-black text-zinc-200 pl-1">عجلة الحظ</span>
                         <span id="coin-badge" class="hidden text-xs font-black text-amber-300 pl-0.5"></span>
@@ -1274,6 +1313,10 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
                         <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
                     </button>
 
+                    <button id="support-btn" type="button" onclick="openSupportModal()" title="فريق دعم" aria-label="فريق دعم" aria-haspopup="dialog">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4.5" height="6.5" rx="2"/><rect x="17" y="13" width="4.5" height="6.5" rx="2"/><path d="M19.5 19.5c0 1.7-1.6 2.5-3.5 2.5h-2.5"/></svg>
+                    </button>
+
                     <button onclick="toggleCartDrawer(true)" class="hcart" title="السلة" aria-label="السلة">
                         <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.6a1.6 1.6 0 0 0 1.6 1.3h8.7a1.6 1.6 0 0 0 1.6-1.2L21.5 8H6.2"/></svg>
                         <span id="cart-count-badge">0</span>
@@ -1286,7 +1329,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
         <button type="button" onclick="bnCats();evNavOn(this)">الأقسام</button>
         <button type="button" onclick="filterByDeal('lightning');evNavOn(this)">عروض البرق ⚡</button>
         <button type="button" onclick="filterByDeal('clearance');evNavOn(this)">التخفيضات 🔥</button>
-        <button type="button" onclick="openWishlistModal()">المفضلة</button>
+        <button type="button" id="ev-nav-wish" onclick="openWishlistModal()">المفضلة</button>
         <button type="button" onclick="openTrackOrderModal()">تتبع الطلب</button>
         <button type="button" onclick="openElvonAiModal()">اسأل المساعد ✨</button>
     </div></nav>
@@ -1300,15 +1343,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
         <!-- بانر كود الخصم المفعل (عجلة الحظ) -->
         <div id="promo-banner" class="hidden" role="status"></div>
 
-        <section id="ev-how" class="ev-how" aria-label="كيفاش كتطلب">
-            <h1 class="ev-how-h">متجر إكسسوارات الهواتف ف طنجة</h1>
-            <p class="ev-how-p">اطلب من التيليفون ف دقيقة. كتخلص غير ملي توصلك السلعة.</p>
-            <ol class="ev-how-steps">
-                <li><b>1</b><span>اختار المنتج<small>وضغط "أضف للسلة"</small></span></li>
-                <li><b>2</b><span>عمر معلوماتك<small>الاسم، الهاتف، المدينة والعنوان</small></span></li>
-                <li><b>3</b><span>توصلك السلعة<small>وخلص عند الاستلام</small></span></li>
-            </ol>
-        </section>
+        <h1 style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">متجر إكسسوارات الهواتف ف طنجة</h1>
 
         <!-- Hero (v3) -->
         <section id="ev3-hero" class="ev3-hero" aria-label="ELVON STORE">
@@ -1321,12 +1356,6 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
         </section>
 
 
-        <section id="ev-trust" class="ev-trust" aria-label="مزايا ELVON">
-            <div class="ev-tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2.5"/><path d="M2 10h20M6 15h3"/></svg><div><b>الدفع عند الاستلام</b><span>خلص ملي توصلك السلعة</span></div></div>
-            <div class="ev-tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7.5" cy="17.5" r="1.7"/><circle cx="17.5" cy="17.5" r="1.7"/></svg><div><b>توصيل ف المغرب كامل</b><span>فابور فوق 300 درهم</span></div></div>
-            <div class="ev-tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><div><b>إرجاع خلال 48 ساعة</b><span>استبدال أو إرجاع</span></div></div>
-            <button type="button" class="ev-tr" onclick="openElvonAiModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><div><b>مساعد ذكي</b><span>سول وهو يعاونك تختار</span></div></button>
-        </section>
 
         <!-- قسم العروض الحصرية وعروض البرق (24 ساعة) -->
         <section id="ev-new" class="hidden" aria-label="وصل جديد"></section>
@@ -1528,32 +1557,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
                     </div>
                     <div class="space-y-2">
                         <h4 class="text-xs font-black text-white uppercase tracking-wider" data-i18n="supportHeading">تواصل معنا — طنجة، المغرب</h4>
-                        <div class="flex items-center gap-2.5 pt-1">
-                            <a id="support-wa-link" href="https://wa.me/212780077716" target="_blank" rel="noopener noreferrer" title="واتساب" aria-label="واتساب"
-                               class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-110 bg-[#25D366] text-black">
-                                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg>
-                            </a>
-                            <a id="support-maps-btn" href="https://maps.app.goo.gl/NczbCGHcWgvDfcQh8?g_st=ic" target="_blank" rel="noopener noreferrer" title="موقع المتجر في طنجة" aria-label="موقع المتجر"
-                               class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-110 bg-[#DC0A14] text-white">
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                            </a>
-                            <a href="tel:0535393516" title="اتصال هاتفي" aria-label="اتصال"
-                               class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-110 bg-elvon-black border border-elvon-border text-white">
-                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                            </a>
-                            <a href="https://www.tiktok.com/@.elvon_store" target="_blank" rel="noopener noreferrer" title="تيك توك" aria-label="تيك توك"
-                               class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-110 bg-zinc-900 border border-elvon-border text-white">
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
-                            </a>
-                            <a href="https://www.instagram.com/elvon_groupe" target="_blank" rel="noopener noreferrer" title="إنستغرام" aria-label="إنستغرام"
-                               class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-110 bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white">
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-                            </a>
-                            <a href="https://www.facebook.com/share/1E8MUe7q3p/" target="_blank" rel="noopener noreferrer" title="فيسبوك" aria-label="فيسبوك"
-                               class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-110 bg-[#1877F2] text-white">
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
-                            </a>
-                        </div>
+                        <button type="button" onclick="openSupportModal()" class="px-4 py-2.5 rounded-xl bg-[#DC0A14] hover:bg-[#B90810] text-white text-xs font-black">🎧 فريق دعم</button>
                     </div>
                 </div>
                 <div class="pt-3 border-t border-elvon-border flex items-center justify-between text-[11px] text-zinc-500">
@@ -1805,6 +1809,27 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
     <!-- نافذة دخول لوحة التحكم -->
     <!-- ===================================================================== -->
     
+
+    <!-- نافذة فريق الدعم (كل وسائل التواصل مجموعين هنا) -->
+    <div id="support-modal" role="dialog" aria-modal="true" aria-label="فريق دعم" class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
+        <div onclick="closeModalById('support-modal')" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+        <div class="relative bg-elvon-card border border-elvon-border rounded-3xl w-full max-w-md max-h-[82vh] overflow-y-auto p-5 z-10 space-y-4">
+            <div class="flex items-center justify-between border-b border-elvon-border pb-3">
+                <h3 class="text-base font-black text-white">فريق دعم</h3>
+                <button onclick="closeModalById('support-modal')" aria-label="سد" class="w-8 h-8 rounded-lg bg-elvon-black border border-elvon-border flex items-center justify-center text-zinc-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="sp-grid">
+                <a id="support-wa-link" href="https://wa.me/212780077716" target="_blank" rel="noopener noreferrer" title="واتساب" aria-label="واتساب" class="sp-it"><span class="w-14 h-14 rounded-full flex items-center justify-center shrink-0 bg-[#25D366] text-white"><svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg></span><b>واتساب</b></a>
+                <a id="support-maps-btn" href="https://maps.app.goo.gl/NczbCGHcWgvDfcQh8?g_st=ic" target="_blank" rel="noopener noreferrer" title="موقع المتجر في طنجة" aria-label="موقع المتجر" class="sp-it"><span class="w-14 h-14 rounded-full flex items-center justify-center shrink-0 bg-[#DC0A14] text-white"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><b>موقع المتجر</b></a>
+                <a href="tel:0535393516" title="اتصال هاتفي" aria-label="اتصال" class="sp-it"><span class="w-14 h-14 rounded-full flex items-center justify-center shrink-0 bg-black text-white"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><b>اتصال</b></a>
+                <a href="https://www.tiktok.com/@.elvon_store" target="_blank" rel="noopener noreferrer" title="تيك توك" aria-label="تيك توك" class="sp-it"><span class="w-14 h-14 rounded-full flex items-center justify-center shrink-0 bg-black text-white"><svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></span><b>تيك توك</b></a>
+                <a href="https://www.instagram.com/elvon_groupe" target="_blank" rel="noopener noreferrer" title="إنستغرام" aria-label="إنستغرام" class="sp-it"><span class="w-14 h-14 rounded-full flex items-center justify-center shrink-0 bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white"><svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></span><b>إنستغرام</b></a>
+                <a href="https://www.facebook.com/share/1E8MUe7q3p/" target="_blank" rel="noopener noreferrer" title="فيسبوك" aria-label="فيسبوك" class="sp-it"><span class="w-14 h-14 rounded-full flex items-center justify-center shrink-0 bg-[#1877F2] text-white"><svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg></span><b>فيسبوك</b></a>
+            </div>
+        </div>
+    </div>
 
     <!-- نافذة قائمة المفضلة -->
     <div id="wishlist-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
@@ -2728,9 +2753,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
 
         function applyWhatsappLinks() {
             const url = getWhatsappBaseUrl();
-            const fBtn = document.getElementById('floating-wa-btn');
             const sLink = document.getElementById('support-wa-link');
-            if (fBtn) fBtn.href = url;
             if (sLink) sLink.href = url;
         }
 
@@ -3131,7 +3154,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
                             <img src="${esc(img)}" data-pid="${esc(p.id)}" alt="${esc(p.name)}" loading="lazy" decoding="async" class="${img === PIXEL ? 'skel' : ''}">
                             ${dealTag ? `<div class="ptags">${dealTag}</div>` : ''}
                             ${discount > 0 ? `<span class="v2-off" dir="ltr">-${discount}%</span>` : ''}
-                            <button type="button" class="pw${wishlist.includes(p.id) ? ' on' : ''}" onclick="event.stopPropagation();toggleWishlist(${jsa(p.id)})" aria-label="المفضلة" aria-pressed="${wishlist.includes(p.id)}"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.6l8.8-8.6a5.2 5.2 0 0 0 0-7.4z"/></svg></button>
+                            <button type="button" class="pw${wishlist.includes(p.id) ? ' on' : ''}" data-wid="${esc(p.id)}" onclick="event.stopPropagation();toggleWishlist(${jsa(p.id)}, this)" aria-label="المفضلة" aria-pressed="${wishlist.includes(p.id)}"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.6l8.8-8.6a5.2 5.2 0 0 0 0-7.4z"/></svg></button>
                             ${left <= 0 ? '<div class="pout"><span>نفد المخزون</span></div>' : ''}
                         </div>
                         <div class="pb">
@@ -3238,9 +3261,30 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
         function bnCats() { switchView('store'); const el = document.getElementById('category-pills'); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 76; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } }
 
         // المفضلة والمقارنة
-        function toggleWishlist(productId) {
+        // كيلون القلب ف جميع البلايص اللي فيها المنتج (حتى "وصل جديد" اللي ما كيتعاودش يترسم)
+        function syncWishHearts() {
+            document.querySelectorAll('.pw[data-wid]').forEach(b => { const on = wishlist.includes(b.dataset.wid); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+        }
+        // القلب كيطير من المنتج حتى لخانة "المفضلة" الفوق
+        function flyHeart(from) {
+            try {
+                if (!from || !from.width || !document.body.animate || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('ev-still')) return;
+                const nav = document.getElementById('ev-nav-wish'); if (!nav) return;
+                const to = nav.getBoundingClientRect(); if (!to.width || to.bottom < 0) return;
+                const S = 34, x0 = from.left + from.width / 2 - S / 2, y0 = from.top + from.height / 2 - S / 2, x1 = to.left + to.width / 2 - S / 2, y1 = to.top + to.height / 2 - S / 2;
+                const h = document.createElement('div'); h.className = 'ev-fly-heart'; h.setAttribute('aria-hidden', 'true');
+                h.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.6l8.8-8.6a5.2 5.2 0 0 0 0-7.4z"/></svg>';
+                document.body.appendChild(h);
+                const t = (x, y, k) => `translate(${x}px,${y}px) scale(${k})`;
+                const a = h.animate([{ transform: t(x0, y0, .6), opacity: 1 }, { transform: t(x0, y0 - 14, 1.35), opacity: 1, offset: .22 }, { transform: t(x0 + (x1 - x0) * .6, y0 + (y1 - y0) * .75, 1), opacity: 1, offset: .7 }, { transform: t(x1, y1, .5), opacity: .9 }], { duration: 850, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
+                const end = () => h.remove(); a.oncancel = end;
+                a.onfinish = () => { end(); nav.animate([{ transform: 'scale(1)', color: '#E5322D' }, { transform: 'scale(1.18)', color: '#E5322D', offset: .4 }, { transform: 'scale(1)', color: '#E5322D' }], { duration: 420, easing: 'ease-out' }); };
+            } catch (e) {}
+        }
+        function toggleWishlist(productId, btn) {
             const idx = wishlist.indexOf(productId);
             if (idx === -1) {
+                flyHeart(btn && btn.getBoundingClientRect());
                 wishlist.push(productId);
                 showToast('تمت الإضافة إلى المفضلة');
             } else {
@@ -3250,7 +3294,15 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
             saveState('elvon_acc_wishlist_v1', wishlist);
             updateHeaderBadges();
             renderStoreProducts();
+            syncWishHearts();
         }
+
+        function openSupportModal() {
+            const m = document.getElementById('support-modal'); if (!m) return;
+            m.classList.remove('hidden'); m.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalById('support-modal'); });
 
         function openWishlistModal() {
             const modal = document.getElementById('wishlist-modal');
@@ -4767,6 +4819,46 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
             return { subtotal, discount, shipping, total, city, coins };
         }
 
+        // السلة العائمة: كتبين "توصيل فابور" غير ملي يكون التوصيل فابور بصح، وإلا كتبين المجموع
+        function updateFloatCart(text) {
+            const el = document.getElementById('fc-pill'); if (!el) return;
+            el.textContent = text; el.classList.toggle('hidden', !text);
+            el.classList.toggle('free', text === 'توصيل فابور');
+        }
+        function closeFloatGift() {
+            const g = document.getElementById('float-gift'); if (g) g.classList.add('off');
+            try { sessionStorage.setItem('ev_gift_off', '1'); } catch (e) {}
+        }
+        // جر السلة العائمة: البلاصة كتتحفظ ف التيليفون ديال الزبون
+        (function () {
+            const el = document.getElementById('float-cart'); if (!el) return;
+            try { if (sessionStorage.getItem('ev_gift_off')) document.getElementById('float-gift').classList.add('off'); } catch (e) {}
+            let pos = null, start = null, moved = false;
+            const place = () => {
+                if (!pos) return;
+                const w = el.offsetWidth, h = el.offsetHeight; if (!w) return;
+                const low = document.body.classList.contains('sticky-on') ? 96 : 12;
+                const x = Math.max(6, Math.min(innerWidth - w - 6, pos.x * innerWidth)), y = Math.max(8, Math.min(innerHeight - h - low, pos.y * innerHeight));
+                el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto';
+            };
+            try { const v = JSON.parse(localStorage.getItem('ev_cart_pos') || 'null'); if (v && isFinite(v.x) && isFinite(v.y)) pos = { x: +v.x, y: +v.y }; } catch (e) {}
+            place();
+            el.addEventListener('pointerdown', e => { if (e.button) return; const b = el.getBoundingClientRect(); start = { px: e.clientX, py: e.clientY, x: b.left, y: b.top }; moved = false; });
+            el.addEventListener('pointermove', e => {
+                if (!start) return; const dx = e.clientX - start.px, dy = e.clientY - start.py;
+                if (!moved) { if (Math.hypot(dx, dy) < 7) return; moved = true; el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (_) {} }
+                pos = { x: (start.x + dx) / innerWidth, y: (start.y + dy) / innerHeight }; place();
+            });
+            const end = () => {
+                if (!start) return; start = null; el.classList.remove('drag');
+                if (moved) { const b = el.getBoundingClientRect(); pos = { x: b.left / innerWidth, y: b.top / innerHeight }; try { localStorage.setItem('ev_cart_pos', JSON.stringify(pos)); } catch (e) {} setTimeout(() => { moved = false; }, 60); }
+            };
+            el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+            el.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopImmediatePropagation(); moved = false; } }, true);
+            window.addEventListener('resize', place);
+            new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        })();
+
         function updateCartUI() {
             try { renderPromoBanner(); if (activePromo && activePromo.campaign === 'wheel') ['cart', 'wa'].forEach(x => { const i = document.getElementById(x + '-promo'); if (i && !i.value) i.value = activePromo.code; }); } catch (e) {}
             const badge = document.getElementById('cart-count-badge');
@@ -4795,7 +4887,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
                 if (discRow) discRow.classList.add('hidden');
                 shipEl.textContent = 'مجاني';
                 totalEl.textContent = '0 درهم';
-                try { const cb0 = document.getElementById('ev-cartbar'); if (cb0) cb0.classList.remove('on'); } catch (e) {}
+                updateFloatCart('');
                 if (window.lucide) lucide.createIcons();
                 return;
             }
@@ -4840,7 +4932,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
             shipEl.className = shipping === 0 ? 'font-bold text-emerald-400' : 'font-bold text-white';
             totalEl.textContent = `${total} درهم`;
             updateFreeShipBar(subtotal);
-            try { const cb = document.getElementById('ev-cartbar'); if (cb) { cb.classList.toggle('on', totalQty > 0); document.getElementById('ev-cartbar-t').textContent = 'السلة (' + totalQty + ') • ' + totalEl.textContent; } } catch (e) {}
+            updateFloatCart(shipping === 0 ? 'توصيل فابور' : `${total} درهم`);
 
             if (window.lucide) lucide.createIcons();
         }
@@ -5770,7 +5862,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
     setTimeout(function () { if (b.classList.contains('done')) fly(b); }, 0);
   }, true);
   function fly(b) {
-    var tgt = null; document.querySelectorAll('#bottom-nav button[onclick*="toggleCartDrawer"],header button[onclick*="toggleCartDrawer"]').forEach(function (x) { var r = x.getBoundingClientRect(); if (!tgt && r.width > 0 && r.bottom > 0 && r.top < innerHeight) tgt = r; });
+    var tgt = null; document.querySelectorAll('#float-cart,header button[onclick*="toggleCartDrawer"]').forEach(function (x) { var r = x.getBoundingClientRect(); if (!tgt && r.width > 0 && r.bottom > 0 && r.top < innerHeight) tgt = r; });
     if (!tgt) return; var s = b.getBoundingClientRect(), d = document.createElement('div'); d.className = 'ev-fly'; document.body.appendChild(d);
     var x0 = s.left + s.width / 2 - 6, y0 = s.top + s.height / 2 - 6, x1 = tgt.left + tgt.width / 2 - 6, y1 = tgt.top + tgt.height / 2 - 6;
     var a = d.animate([{ transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(1)', opacity: 1 }, { transform: 'translate(' + (x0 + (x1 - x0) * .5) + 'px,' + (Math.min(y0, y1) - 60) + 'px) scale(.8)', opacity: 1, offset: .5 }, { transform: 'translate(' + x1 + 'px,' + y1 + 'px) scale(.3)', opacity: .2 }], { duration: 700, easing: 'cubic-bezier(.4,0,.2,1)' });
