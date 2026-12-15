@@ -1004,6 +1004,7 @@ button.ev-tr{cursor:pointer;transition:background .2s}button.ev-tr:hover{backgro
 .pc .pw{position:absolute;bottom:8px;inset-inline-end:8px;z-index:3;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(10,10,14,.72);border:1px solid rgba(255,255,255,.22);transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}
 .pc .pw svg{width:17px;height:17px;fill:none;stroke:currentColor}
 .pc .pw:active{transform:scale(.85)}
+.ev-fly-heart{position:fixed;left:0;top:0;width:34px;height:34px;z-index:120;pointer-events:none;will-change:transform}.ev-fly-heart svg{width:100%;height:100%;display:block;fill:#E5322D;stroke:#fff;stroke-width:1.5}
 .pc .pw.on{color:#FF4D55;background:rgba(229,50,45,.18);border-color:rgba(229,50,45,.55)}.pc .pw.on svg{fill:currentColor}
 html body .pc .pi .v2-off{background:linear-gradient(135deg,#F0403A,#C8201A)!important;color:#fff!important;border-radius:10px!important;font-weight:700;box-shadow:0 4px 12px rgba(229,50,45,.35)!important}
 @media(prefers-reduced-motion:reduce){.ev3-feat{transition:none}}
@@ -1286,7 +1287,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
         <button type="button" onclick="bnCats();evNavOn(this)">الأقسام</button>
         <button type="button" onclick="filterByDeal('lightning');evNavOn(this)">عروض البرق ⚡</button>
         <button type="button" onclick="filterByDeal('clearance');evNavOn(this)">التخفيضات 🔥</button>
-        <button type="button" onclick="openWishlistModal()">المفضلة</button>
+        <button type="button" id="ev-nav-wish" onclick="openWishlistModal()">المفضلة</button>
         <button type="button" onclick="openTrackOrderModal()">تتبع الطلب</button>
         <button type="button" onclick="openElvonAiModal()">اسأل المساعد ✨</button>
     </div></nav>
@@ -3117,7 +3118,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
                             <img src="${esc(img)}" data-pid="${esc(p.id)}" alt="${esc(p.name)}" loading="lazy" decoding="async" class="${img === PIXEL ? 'skel' : ''}">
                             ${dealTag ? `<div class="ptags">${dealTag}</div>` : ''}
                             ${discount > 0 ? `<span class="v2-off" dir="ltr">-${discount}%</span>` : ''}
-                            <button type="button" class="pw${wishlist.includes(p.id) ? ' on' : ''}" onclick="event.stopPropagation();toggleWishlist(${jsa(p.id)})" aria-label="المفضلة" aria-pressed="${wishlist.includes(p.id)}"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.6l8.8-8.6a5.2 5.2 0 0 0 0-7.4z"/></svg></button>
+                            <button type="button" class="pw${wishlist.includes(p.id) ? ' on' : ''}" data-wid="${esc(p.id)}" onclick="event.stopPropagation();toggleWishlist(${jsa(p.id)}, this)" aria-label="المفضلة" aria-pressed="${wishlist.includes(p.id)}"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.6l8.8-8.6a5.2 5.2 0 0 0 0-7.4z"/></svg></button>
                             ${left <= 0 ? '<div class="pout"><span>نفد المخزون</span></div>' : ''}
                         </div>
                         <div class="pb">
@@ -3224,9 +3225,30 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
         function bnCats() { switchView('store'); const el = document.getElementById('category-pills'); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 76; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } }
 
         // المفضلة والمقارنة
-        function toggleWishlist(productId) {
+        // كيلون القلب ف جميع البلايص اللي فيها المنتج (حتى "وصل جديد" اللي ما كيتعاودش يترسم)
+        function syncWishHearts() {
+            document.querySelectorAll('.pw[data-wid]').forEach(b => { const on = wishlist.includes(b.dataset.wid); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+        }
+        // القلب كيطير من المنتج حتى لخانة "المفضلة" الفوق
+        function flyHeart(from) {
+            try {
+                if (!from || !from.width || !document.body.animate || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('ev-still')) return;
+                const nav = document.getElementById('ev-nav-wish'); if (!nav) return;
+                const to = nav.getBoundingClientRect(); if (!to.width || to.bottom < 0) return;
+                const S = 34, x0 = from.left + from.width / 2 - S / 2, y0 = from.top + from.height / 2 - S / 2, x1 = to.left + to.width / 2 - S / 2, y1 = to.top + to.height / 2 - S / 2;
+                const h = document.createElement('div'); h.className = 'ev-fly-heart'; h.setAttribute('aria-hidden', 'true');
+                h.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.6l8.8-8.6a5.2 5.2 0 0 0 0-7.4z"/></svg>';
+                document.body.appendChild(h);
+                const t = (x, y, k) => `translate(${x}px,${y}px) scale(${k})`;
+                const a = h.animate([{ transform: t(x0, y0, .6), opacity: 1 }, { transform: t(x0, y0 - 14, 1.35), opacity: 1, offset: .22 }, { transform: t(x0 + (x1 - x0) * .6, y0 + (y1 - y0) * .75, 1), opacity: 1, offset: .7 }, { transform: t(x1, y1, .5), opacity: .9 }], { duration: 850, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
+                const end = () => h.remove(); a.oncancel = end;
+                a.onfinish = () => { end(); nav.animate([{ transform: 'scale(1)', color: '#E5322D' }, { transform: 'scale(1.18)', color: '#E5322D', offset: .4 }, { transform: 'scale(1)', color: '#E5322D' }], { duration: 420, easing: 'ease-out' }); };
+            } catch (e) {}
+        }
+        function toggleWishlist(productId, btn) {
             const idx = wishlist.indexOf(productId);
             if (idx === -1) {
+                flyHeart(btn && btn.getBoundingClientRect());
                 wishlist.push(productId);
                 showToast('تمت الإضافة إلى المفضلة');
             } else {
@@ -3236,6 +3258,7 @@ html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color
             saveState('elvon_acc_wishlist_v1', wishlist);
             updateHeaderBadges();
             renderStoreProducts();
+            syncWishHearts();
         }
 
         function openWishlistModal() {
