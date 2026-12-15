@@ -1250,10 +1250,6 @@ html[data-theme="day"] #ev-menu button:hover,html[data-theme="day"] #ev-menu but
         <span id="bn-cart-badge" class="fc-n hidden">0</span>
         <span id="fc-pill" class="fc-p hidden"></span>
     </button>
-    <div id="float-gift">
-        <button type="button" class="fg-b" onclick="openWalletModal()" aria-label="عجلة الحظ: الجائزة"><span class="fg-i" aria-hidden="true">🎡</span><span class="fg-p">الجائزة</span></button>
-        <button type="button" class="fg-x" onclick="closeFloatGift()" aria-label="خبي الجائزة">✕</button>
-    </div>
 
     <!-- شريط المزايا (v2) -->
     <div class="ev-benefits py-1.5 px-3">
@@ -1341,6 +1337,7 @@ html[data-theme="day"] #ev-menu button:hover,html[data-theme="day"] #ev-menu but
                     <div id="ev-menu" role="menu" hidden>
                         <button type="button" role="menuitem" onclick="evMenu(0);filterByDeal('lightning')"><span>⚡</span>عروض البرق</button>
                         <button type="button" role="menuitem" id="ev-menu-wish" onclick="evMenu(0);openWishlistModal()"><span>♡</span>المفضلة</button>
+                        <button type="button" role="menuitem" onclick="evMenu(0);openWalletModal()"><span>🎡</span>الجائزة</button>
                         <button type="button" role="menuitem" onclick="evMenu(0);openTrackOrderModal()"><span>📦</span>تتبع الطلب</button>
                         <button type="button" role="menuitem" onclick="evMenu(0);openElvonAiModal()"><span>✨</span>ELVON AI</button>
                         <button type="button" role="menuitem" onclick="evMenu(0);openSupportModal()"><span>🎧</span>الدعم</button>
