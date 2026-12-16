@@ -898,7 +898,8 @@ try {
   ST = await import(FB + 'firebase-storage.js'); const storage = ST.getStorage(app);
   stUpload = async (dataUrl, path) => { const r = ST.ref(storage, path); await ST.uploadString(r, dataUrl, 'data_url', { contentType: 'image/jpeg', cacheControl: 'public,max-age=31536000,immutable' }); return await ST.getDownloadURL(r); };
 } catch (e) { ST = null; }
-const admin = (await import('./mk-admin.js?v=5')).createAdmin({ upload: stUpload,
+let ordersReady = false;
+const admin = (await import('./mk-admin.js?v=6')).createAdmin({ upload: stUpload, getOrders: () => ordersReady ? allOrders : null,
   db, F: { doc, getDoc, setDoc, getDocs, deleteDoc, collection }, getProducts: () => products, notify: toast, compress,
   onChange: () => { try { renderProducts(); renderDashboard(); renderNotifs(); renderOrders(); renderConfirm(); } catch (e) {} }
 });
@@ -1039,7 +1040,7 @@ function processOrders(ordSnap, live) {
   campaigns = []; meetings = [];
   ordSnap.forEach(d => { const o = { ...d.data(), _id: d.id }; if (o.type === 'mkt' && o.kind === 'config') cfg = { costs: {}, ...o }; else if (o.type === 'mkt' && o.kind === 'campaign') campaigns.push(o); else if (o.type === 'mkt' && o.kind === 'meeting') meetings.push(o); else if (o.type === 'mkt') mkt[o.phone] = o; else if (!o.type) orders.push(o); else if (o.type === 'account') (extra.accounts = extra.accounts || {})[o._id] = o; });
   meetings.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  allOrders = orders; campaigns.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  allOrders = orders; ordersReady = true; campaigns.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   const map = {};
   for (const o of orders) {
     if (o.status !== 'تم التسليم') continue;

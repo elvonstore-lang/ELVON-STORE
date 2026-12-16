@@ -14,7 +14,7 @@ const resQty = (q) => Math.max(0, Math.floor(Number(q)) || 0);
 const hex = (buf) => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 const GAL = (id) => ['track', 'g_' + id, 'orders', 'imgs'];
 
-export function createAdmin({ db, F, getProducts, onChange = () => {}, notify = () => {}, compress = async (x) => x, stockDebounceMs = 1500, upload = null }) {
+export function createAdmin({ db, F, getProducts, onChange = () => {}, notify = () => {}, compress = async (x) => x, stockDebounceMs = 1500, upload = null, getOrders = null }) {
   const { doc, getDoc, setDoc, getDocs, deleteDoc, collection } = F;
   const clean = (o) => { const c = JSON.parse(JSON.stringify(o)); delete c._docId; return c; };
 
@@ -126,6 +126,15 @@ export function createAdmin({ db, F, getProducts, onChange = () => {}, notify = 
     folding = true; let n = 0;
     try {
       for (const r of stockRes.slice()) {
+        // الحجز خاصو يكون ديال طلب حقيقي: حجز بلا طلب (مزيف) كيتحيد بلا ما ينقص المخزون
+        const all = getOrders ? getOrders() : undefined;
+        if (all === null) break; // الطلبات باقي ما تحملوش
+        const ord = all ? all.find(o => (o._id || o.id) === r._docId) : undefined;
+        if (all && !ord) {
+          if (Date.now() - Number(r.createdAt || 0) < 2 * 3600000) continue;
+          if (await C.deleteItem(STOCK_PATH.join('/'), r._docId)) stockRes = stockRes.filter(x => x._docId !== r._docId);
+          continue;
+        }
         const ok = await C.deleteItem(STOCK_PATH.join('/'), r._docId);
         if (!ok) break;
         stockRes = stockRes.filter(x => x._docId !== r._docId);
@@ -134,7 +143,11 @@ export function createAdmin({ db, F, getProducts, onChange = () => {}, notify = 
         const changed = new Map();
         (r.items || []).forEach(i => {
           const p = products().find(x => x.id === i.id);
-          if (p && typeof p.stock === 'number') { p.stock = Math.max(0, p.stock - resQty(i.qty)); changed.set(p.id, p.stock); }
+          // الكمية ما تفوتش اللي ف الطلب
+          const oi = ord ? (ord.items || []).find(x => x.id === i.id) : null;
+          if (ord && !oi) return;
+          const q = oi ? Math.min(resQty(i.qty), resQty(oi.qty)) : resQty(i.qty);
+          if (p && typeof p.stock === 'number') { p.stock = Math.max(0, p.stock - q); changed.set(p.id, p.stock); }
         });
         for (const [id, st] of changed) await C.saveItem('products', id, { stock: st });
       }
