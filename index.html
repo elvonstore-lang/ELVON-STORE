@@ -2553,8 +2553,15 @@ html body .ev-new-tag{font-family:'IBM Plex Sans Arabic','Readex Pro',sans-serif
             if (!items.length) return false;
             stockRes = stockRes.filter(r => r._docId !== order.id).concat([{ _docId: order.id, status: 'جديد', items }]);
             applyStock(); refreshStockViews();
-            window.ElvonCloud.setPath(['track', 'stock', 'orders', order.id], { status: 'جديد', items, createdAt: Date.now() });
+            pendingRes[order.id] = { status: 'جديد', items, createdAt: Date.now() };
             return true;
+        }
+        // الحجز كيتصيفط من بعد ما يتسجل الطلب (القواعد كتأكد بلي الطلب كاين)
+        const pendingRes = {};
+        function flushReservation(id) {
+            const r = pendingRes[id]; if (!r || !window.ElvonCloud?.ready) return;
+            delete pendingRes[id];
+            window.ElvonCloud.setPath(['track', 'stock', 'orders', id], r);
         }
 
         // ===== المنتجات: باش نقصو القراءات ف Firebase (الحد المجاني 50 ألف ف النهار) =====
@@ -4055,7 +4062,7 @@ html body .ev-new-tag{font-family:'IBM Plex Sans Arabic','Readex Pro',sans-serif
             window.vt && vt('order', newOrder.id);
             if (via !== 'site') {
                 window.open(getWhatsappBaseUrl(waText), '_blank', 'noopener,noreferrer');
-                if (window.ElvonCloud?.ready) window.ElvonCloud.saveItem('orders', newOrder.id, newOrder);
+                if (window.ElvonCloud?.ready) Promise.resolve(window.ElvonCloud.saveItem('orders', newOrder.id, newOrder)).then(ok => { if (ok !== false) flushReservation(newOrder.id); });
                 return;
             }
             const waLink = document.getElementById('os-wa');
@@ -4064,6 +4071,7 @@ html body .ev-new-tag{font-family:'IBM Plex Sans Arabic','Readex Pro',sans-serif
             if (window.ElvonCloud && !window.ElvonCloud.ready) await window.ElvonCloud.whenReady(20000);
             if (window.ElvonCloud?.ready) {
                 try { saved = await window.ElvonCloud.saveItem('orders', newOrder.id, newOrder); } catch (err) { saved = false; }
+                if (saved !== false) flushReservation(newOrder.id);
             }
             const ok = saved !== false;
             document.getElementById('os-id').textContent = newOrder.id;
