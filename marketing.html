@@ -585,6 +585,14 @@ section[id^="t-"]:not(#t-dashboard)>*{animation:dxin .45s cubic-bezier(.22,1,.36
         <button onclick="copyReview()" class="btn bg-amber-500 text-black">✍️ الوصف الجديد</button>
       </div>
       <div id="copy-panel" class="hidden card p-4 space-y-3"></div>
+      <div class="card p-4 space-y-3" id="bn-card">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div><b class="text-[15px]">🖼️ صور الواجهة (أول الموقع)</b><p class="text-[12px] text-zinc-400 mt-1">هادو هوما الصور اللي كيبانو ف الكارت الكبير ف أول الموقع. تقدر تحط إعلانات ولا أي صورة بغيتي (حتى 6). إلا خليتيها خاوية، الموقع كيعرض المنتجات بوحدو.</p></div>
+          <label class="btn bg-black border border-[#242429] cursor-pointer">➕ زيد صورة<input id="bn-file" type="file" accept="image/*" multiple class="hidden" onchange="bnAdd(this.files);this.value=''"></label>
+        </div>
+        <div id="bn-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <div class="flex flex-wrap items-center gap-2"><button id="bn-save" onclick="bnSave()" class="btn bg-[#DC0A14]">💾 حفظ ونشر ف الموقع</button><span id="bn-msg" class="text-[12px] text-zinc-400"></span></div>
+      </div>
       <p id="p-count" class="text-[11px] text-zinc-400"></p>
       <div id="p-list" class="grid sm:grid-cols-2 gap-3"></div>
     </section>
@@ -895,6 +903,62 @@ const admin = (await import('./mk-admin.js?v=5')).createAdmin({ upload: stUpload
   onChange: () => { try { renderProducts(); renderDashboard(); renderNotifs(); renderOrders(); renderConfirm(); } catch (e) {} }
 });
 window.admin = admin;
+
+// ===== صور الواجهة: settings/banners (الموقع كيقراها ويعرضها ف الكارت الكبير) =====
+let BN = [], bnLoaded = false;
+const bnMsg = (t) => { const m = $('bn-msg'); if (m) m.textContent = t || ''; };
+window.bnRender = () => {
+  const box = $('bn-list'); if (!box) return;
+  if (!BN.length) { box.innerHTML = '<p class="text-[12px] text-zinc-500 sm:col-span-2 lg:col-span-3">ما كاينة حتى صورة. الموقع دابا كيعرض المنتجات أوتوماتيكيا.</p>'; return; }
+  const opts = (sel) => '<option value="">بلا رابط (غير صورة)</option>' + products.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'ar')).map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+  box.innerHTML = BN.map((b, i) => `<div class="rounded-xl border border-[#242429] overflow-hidden bg-black">
+    <div class="relative"><img src="${esc(b.img)}" class="w-full aspect-square object-contain bg-zinc-900" alt=""><span class="absolute top-2 right-2 bg-[#DC0A14] text-white text-[11px] font-bold rounded-full px-2 py-0.5">${i + 1}</span></div>
+    <div class="p-2 space-y-2">
+      <input class="inp w-full" placeholder="نص صغير تحت الصورة (اختياري)" value="${esc(b.title || '')}" oninput="BN_set(${i},'title',this.value)" maxlength="60">
+      <select class="inp w-full" onchange="BN_set(${i},'pid',this.value)">${opts(b.pid || '')}</select>
+      <div class="flex gap-2"><button class="btn bg-black border border-[#242429] flex-1" onclick="bnMove(${i},-1)" ${i === 0 ? 'disabled' : ''}>⬆️</button><button class="btn bg-black border border-[#242429] flex-1" onclick="bnMove(${i},1)" ${i === BN.length - 1 ? 'disabled' : ''}>⬇️</button><button class="btn bg-black border border-red-900 text-red-400 flex-1" onclick="bnDel(${i})">🗑️</button></div>
+    </div></div>`).join('');
+};
+window.BN_set = (i, k, v) => { if (BN[i]) { BN[i][k] = v; bnMsg('⚠️ ما تنساش تضغط "حفظ"'); } };
+window.bnMove = (i, d) => { const j = i + d; if (j < 0 || j >= BN.length) return; [BN[i], BN[j]] = [BN[j], BN[i]]; bnRender(); bnMsg('⚠️ ما تنساش تضغط "حفظ"'); };
+window.bnDel = (i) => { if (!confirm('نحيد هاد الصورة؟')) return; BN.splice(i, 1); bnRender(); bnMsg('⚠️ ما تنساش تضغط "حفظ"'); };
+window.bnAdd = async (files) => {
+  const list = [...(files || [])].filter(f => /^image\//.test(f.type));
+  if (!list.length) return;
+  if (BN.length + list.length > 6) { toast('الحد الأقصى 6 صور'); return; }
+  bnMsg('⏳ كنجهز الصور…');
+  for (const f of list) {
+    const raw = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.onerror = () => r(null); fr.readAsDataURL(f); });
+    if (!raw) continue;
+    const img = await compress(raw, 1200, 0.78);
+    if (img) BN.push({ img, title: '', pid: '' });
+  }
+  bnRender(); bnMsg('⚠️ ما تنساش تضغط "حفظ"');
+};
+window.bnSave = async () => {
+  const btn = $('bn-save'); btn.disabled = true; bnMsg('⏳ كنحفظ…');
+  try {
+    const items = [];
+    for (const b of BN) {
+      let img = b.img;
+      if (String(img).startsWith('data:image/') && stUpload) {
+        try { img = await stUpload(img, `products/_banners/b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.jpg`); } catch (e) { /* Storage ما مفعلش: كتبقى ف قاعدة البيانات */ }
+      }
+      items.push({ img, title: String(b.title || '').slice(0, 60), pid: String(b.pid || '') });
+    }
+    const size = JSON.stringify(items).length;
+    if (size > 900000) { bnMsg('❌ الصور كبار بزاف مجموعين. حيد شي وحدة ولا فعّل Storage.'); btn.disabled = false; return; }
+    await setDoc(doc(db, 'settings', 'banners'), { items, at: Date.now() });
+    BN = items.map(x => ({ ...x })); bnRender();
+    bnMsg('✅ تحفظات. غادي تبان ف الموقع ملي يتحل من جديد.'); toast('✅ صور الواجهة تحفظات');
+  } catch (e) { bnMsg('❌ ما تحفظاتش: ' + (e && e.message || e)); }
+  btn.disabled = false;
+};
+window.bnLoad = async () => {
+  if (bnLoaded) return bnRender(); bnLoaded = true;
+  try { const d = await getDoc(doc(db, 'settings', 'banners')); BN = d.exists() ? (d.data().items || []).map(x => ({ ...x })) : []; } catch (e) { BN = []; }
+  bnRender();
+};
 const imgsInDb = () => products.filter(p => (p.images || []).some(x => String(x).startsWith('data:image/'))).length;
 window.migrateImgs = async () => {
   const out = $('st-mig'), btn = $('st-mig-btn');
@@ -2189,7 +2253,7 @@ window.exportOrders = () => {
 window.exportProducts = () => csvDownload('elvon-products', ['id', 'name', 'category', 'price', 'stock', 'sold'], products.map(p => [p.id, p.name, CAT[p.category] || p.category, p.price, p.stock, SOLD[p.id] || 0]));
 window.exportCustomers = () => csvDownload('elvon-customers', ['name', 'phone', 'city', 'orders', 'spent', 'last'], customers.map(c => [c.name, '0' + c.phone, c.city, c.orders, c.spent, c.last ? new Date(c.last).toLocaleDateString('fr-MA') : '']));
 // ===== المنتجات والمخزون =====
-window.renderProducts = () => {
+window.renderProducts = () => { if (!bnLoaded && typeof bnLoad === 'function') bnLoad();
   if (!$('p-list')) return;
   SOLD = {}; realOrders().filter(o => o.status === PAID).forEach(o => (o.items || []).forEach(it => { SOLD[it.id] = (SOLD[it.id] || 0) + (Number(it.qty) || 1); }));
   const cats = $('p-cat'); if (cats.options.length <= 1) cats.innerHTML = '<option value="">كاع الأقسام</option>' + Object.entries(CAT).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');

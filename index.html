@@ -804,6 +804,14 @@ html body #order-success-modal a#os-wa{color:#052e16!important}
  #toast-container{bottom:calc(92px + env(safe-area-inset-bottom))!important}
  .ev3-hero h1{font-size:32px}
 }
+
+/* صور الواجهة (إعلانات من لوحة التحكم): الصورة كاملة بلا قص، وخلفية مضببة من نفس الصورة */
+html body .ev3-feat.bn{overflow:hidden;background:#0c0c10}
+html body .ev3-feat.bn::before{display:none}
+html body .ev3-feat.bn img.bn-bg{position:absolute;inset:0;width:100%;height:100%!important;max-height:none!important;aspect-ratio:auto!important;object-fit:cover;filter:blur(22px) brightness(.55);transform:scale(1.25);background:none}
+html body .ev3-feat.bn img.bn-img{position:relative;z-index:1;width:100%;aspect-ratio:1/1;max-height:330px;object-fit:contain!important;background:transparent!important}
+@media(min-width:768px){html body .ev3-feat.bn img.bn-img{max-height:380px}}
+html body .ev3-feat.bn .cap{z-index:2}
 </style>
 
 
@@ -3316,8 +3324,31 @@ html body .ev-new-tag{font-family:'IBM Plex Sans Arabic','Readex Pro',sans-serif
 
         function bnSearch() { switchView('store'); window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => { const i = document.getElementById('main-search-input'); if (i) i.focus(); }, 250); }
         function ev3Shop() { const el = document.getElementById('category-pills'); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 76; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } }
+        // صور الواجهة من لوحة التحكم (settings/banners): إلا كاينين، كيبانو هوما ف البلاصة ديال المنتجات
+        window.__evBN = (function () { try { const c = JSON.parse(localStorage.getItem('ev_banners') || 'null'); return Array.isArray(c) ? c : null; } catch (e) { return null; } })();
+        (async function () {
+            try {
+                const r = await fetch(`https://firestore.googleapis.com/v1/projects/${ELVON_REST.project}/databases/(default)/documents/settings/banners?key=${ELVON_REST.key}`);
+                let items = [];
+                if (r.ok) { const j = await r.json(); const d = fsVal({ mapValue: { fields: j.fields || {} } }); items = (Array.isArray(d.items) ? d.items : []).filter(x => x && typeof x.img === 'string' && /^(https:\/\/|data:image\/)/.test(x.img)).slice(0, 6); }
+                else if (r.status !== 404) return;
+                const before = JSON.stringify(window.__evBN || []);
+                window.__evBN = items;
+                try { if (items.length && JSON.stringify(items).length < 1500000) localStorage.setItem('ev_banners', JSON.stringify(items)); else localStorage.removeItem('ev_banners'); } catch (e) {}
+                if (before !== JSON.stringify(items)) { window.__evF = null; ev3Hero(); }
+            } catch (e) {}
+        })();
         function ev3Hero() {
             const box = document.getElementById('ev3-feat'); if (!box || !Array.isArray(products)) return;
+            const BN = window.__evBN;
+            if (BN && BN.length) {
+                const list = BN.map((b, k) => ({ bn: 1, id: 'bn' + k, img: b.img, name: b.title || '', pid: b.pid || '' }));
+                const key = 'bn:' + list.map(b => b.img.slice(-24) + b.name + b.pid).join('|');
+                if (window.__evF && window.__evF.key === key && box.classList.contains('on')) return;
+                box.classList.remove('off');
+                window.__evF = { key, list, i: 0 };
+                return evFeatShow(0, true);
+            }
             const pool = products.filter(p => p && p.images && p.images[0] && stockLeft(p) > 0);
             if (!pool.length) { box.classList.remove('on'); if (products.length === 0 && !catalogLoading) box.classList.add('off'); return; }
             const score = p => (p.deal === 'lightning' ? 1000 : 0) + (p.oldPrice > p.price ? Math.round((p.oldPrice - p.price) / p.oldPrice * 100) : 0);
@@ -3331,8 +3362,17 @@ html body .ev-new-tag{font-family:'IBM Plex Sans Arabic','Readex Pro',sans-serif
             const F = window.__evF, box = document.getElementById('ev3-feat'); if (!F || !box) return;
             const p = F.list[i]; if (!p) return; F.i = i;
             const paint = () => {
+                box.classList.toggle('bn', !!p.bn);
+                if (p.bn) {
+                    const prod = p.pid ? products.find(x => x.id === p.pid) : null;
+                    box.innerHTML = `<img class="bn-bg" src="${esc(p.img)}" alt="" aria-hidden="true"><img class="bn-img" src="${esc(p.img)}" alt="${esc(p.name || 'ELVON STORE')}" loading="eager" ${first ? 'fetchpriority="high"' : ''} decoding="async">` + (p.name ? `<div class="cap"><b>${esc(p.name)}</b>${prod ? `<em>شوف ←</em>` : ''}</div>` : '');
+                    box.onclick = prod ? () => openProductDetail(prod.id) : null;
+                    box.style.cursor = prod ? 'pointer' : 'default';
+                } else {
+                box.style.cursor = '';
                 box.innerHTML = `<img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="eager" ${first ? 'fetchpriority="high"' : ''} decoding="async"><div class="cap"><b>${esc(p.name)}</b><em dir="ltr">${p.price} DH</em></div>`;
                 box.onclick = () => openProductDetail(p.id);
+                }
                 box.classList.add('on'); box.classList.remove('sw');
                 const wrap = document.getElementById('ev3-featwrap'); if (wrap) wrap.classList.toggle('multi', F.list.length > 1);
                 const d = document.getElementById('ev3-dots'); if (d) d.innerHTML = F.list.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
