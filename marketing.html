@@ -1472,7 +1472,7 @@ window.markDone = async (idx, i, v) => { const m = meetings[idx]; m.done = { ...
 function refreshReports() { if (meetings[0]) $('team-report').innerHTML = reportHtml(meetings[0], 0); renderMeetings(); }
 async function teamCall(body) {
   for (let k = 0; k < 3; k++) {
-    try { const tok = auth.currentUser ? await auth.currentUser.getIdToken() : ''; const r = await fetch(AI, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(body) }); const d = await r.json(); if ((d.messages && d.messages.length) || d.opening || d.report || d.summary) return d; } catch (e) {}
+    try { const tok = auth.currentUser ? await auth.currentUser.getIdToken() : ''; const r = await fetch(AI, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(body) }); window.__teamErr = r.ok ? '' : (r.status === 401 ? 'auth' : 'http ' + r.status); if (r.status === 401) return null; const d = await r.json(); if ((d.messages && d.messages.length) || d.opening || d.report || d.summary) return d; } catch (e) {}
     await new Promise(r => setTimeout(r, 5000 + k * 5000));
   }
   return null;
@@ -1486,7 +1486,7 @@ window.runMeeting = async (auto) => {
   const transcript = () => all.map(m => m.agent + ': ' + m.text).join('\n').slice(-2600);
   btn.textContent = '👔 عثمان كيحل الاجتماع...';
   const ag = await teamCall({ mode: 'team', dept: 'agenda', topic: extra || 'الاجتماع اليومي: المدير كيختار المواضيع', context, memory });
-  if (!ag) { meetingRunning = false; offOn(false); btn.disabled = false; btn.textContent = '🎙️ اجتماع دابا'; $('team-chat').innerHTML = '<p class="text-xs text-red-300">ما قدرش الفريق يتجمع دابا (الحد ديال الذكاء الاصطناعي المجاني). عاود من بعد شوية.</p>'; return; }
+  if (!ag) { meetingRunning = false; offOn(false); btn.disabled = false; btn.textContent = '🎙️ اجتماع دابا'; $('team-chat').innerHTML = '<p class="text-xs text-red-300">' + (window.__teamErr === 'auth' ? 'السيرفر ما قبلش الدخول ديالك (401). خرج من لوحة التحكم ودخل من جديد، ومن بعد عاود.' : 'ما قدرش الفريق يتجمع دابا (الذكاء الاصطناعي ما جاوبش' + (window.__teamErr ? ': ' + esc(window.__teamErr) : '') + '). عاود من بعد شوية.') + '</p>'; return; }
   const topics = (ag.topics || []).concat(extra ? ['موضوع من مول الشركة: ' + extra] : []);
   await say({ agent: MANAGER.name, text: (ag.opening || 'نبداو الاجتماع ديال اليوم.') + '\n\nجدول الأعمال:\n' + topics.map((t, i) => `${i + 1}) ${t}`).join('\n') });
   const topic = topics.join(' • ');

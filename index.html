@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html{touch-action:manipulation}input,select,textarea{font-size:16px!important}</style> <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#F8F9FA"> <title>ELVON GROUPE | متجر إلفون للإكسسوارات - طنجة، المغرب</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><script>(function(){try{var n=navigator,c=n.connection||{},ua=n.userAgent||'',q=location.search,f=null;try{f=localStorage.getItem('ev_lite')}catch(e){}
+var ios=/iPhone|iPad|iPod|Macintosh/.test(ua),weak=!ios&&((n.deviceMemory&&n.deviceMemory<=3)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)),slow=c.saveData||/(^|-)2g|3g/.test(c.effectiveType||'');
+if(/[?&]lite=1/.test(q)||f==='1'||(f!=='0'&&(weak||slow)))document.documentElement.classList.add('ev-lite')}catch(e){}})()</script><style>html{touch-action:manipulation}input,select,textarea{font-size:16px!important}</style> <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#F8F9FA"> <title>ELVON GROUPE | متجر إلفون للإكسسوارات - طنجة، المغرب</title>
     <meta name="description" content="متجر ELVON GROUPE في طنجة للإكسسوارات والملحقات الذكية: شواحن سريعة، سماعات لاسلكية، كفرات حماية، حوامل، ساعات ذكية وبطاريات متنقلة. الدفع عند الاستلام وتوصيل مجاني فوق 300 درهم.">
     <meta name="keywords" content="ELVON GROUPE, إكسسوارات هواتف طنجة, شواحن سريعة, سماعات لاسلكية, كفرات حماية, الدفع عند الاستلام المغرب, accessoires téléphone Tanger">
     <meta name="robots" content="index, follow">
@@ -1279,6 +1281,14 @@ html body .ev-new-tag{font-family:'IBM Plex Sans Arabic','Readex Pro',sans-serif
 
 /* الهيدر ف التيليفون: شوية بلاصة تحت باش الكتابة "القائمة" و"الوضع" ما تلصقش ف الخط */
 @media(max-width:639px){.glass-header>div>div.h-16{height:4.5rem!important;padding-bottom:6px}}
+
+/* ===== وضع خفيف للتيليفونات الضعيفة (ev-lite): بلا ضبابية وبلا حركات دايمة ===== */
+html.ev-lite *,html.ev-lite *::before,html.ev-lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.12s!important}
+html.ev-lite .ev3-feat.bn img.bn-bg{filter:none!important;opacity:.25}
+html.ev-lite .glass-header,html.ev-lite #ev-menu,html.ev-lite #sticky-buy,html.ev-lite #cart-bar{background:#121217!important}
+html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-menu,html.ev-lite[data-theme="day"] #sticky-buy,html.ev-lite[data-theme="day"] #cart-bar{background:#fff!important}
+/* البطاقات اللي بعاد ما كيترسموش حتى يقربو (كيخفف على كل التيليفونات) */
+#store-products-grid>article{content-visibility:auto;contain-intrinsic-size:auto 330px}
 </style>
 <script>(function(){var d=0;try{d=localStorage.getItem('ev_theme')!=='night'}catch(e){d=1}var n=document.getElementById('ev-night');if(d&&n)n.media='not all';document.documentElement.setAttribute('data-theme',d?'day':'night')})();</script>
 
@@ -2548,7 +2558,7 @@ html body .ev-new-tag{font-family:'IBM Plex Sans Arabic','Readex Pro',sans-serif
         }
         // حجز الكمية ملي الزبون كيطلب (ما كنتسناوش الجواب باش ما يتبلوكاش واتساب)
         function reserveStock(order) {
-            if (!window.ElvonCloud?.ready) return false;
+            if (!window.ElvonCloud) return false;
             const items = (order.items || []).filter(i => i && i.id && products.some(p => p.id === i.id && typeof p.stock === 'number')).map(i => ({ id: String(i.id), qty: Math.max(1, resQty(i.qty)) }));
             if (!items.length) return false;
             stockRes = stockRes.filter(r => r._docId !== order.id).concat([{ _docId: order.id, status: 'جديد', items }]);
@@ -2791,7 +2801,17 @@ html body .ev-new-tag{font-family:'IBM Plex Sans Arabic','Readex Pro',sans-serif
             updateCartUI();
             initAiChatWelcome();
             // السحابة كتتصل ف الخلفية، والموقع كيبان دغيا
-            if (window.ElvonCloud) window.ElvonCloud.init().then(ok => { onCloud(ok); if (ok) loadRatingIndex(); }); else onCloud(false);
+            // مكتبة Firebase تقيلة (~700KB): كتتحمل من بعد ما يبان الموقع، ولا مع أول لمسة ديال الزبون (التيليفونات الضعيفة كيولّيو أسرع)
+            if (window.ElvonCloud) {
+                let started = false;
+                const go = () => { if (started) return; started = true; ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(ev => removeEventListener(ev, go, true)); window.ElvonCloud.init().then(ok => { onCloud(ok); if (ok) loadRatingIndex(); }); };
+                ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, go, { capture: true, passive: true }));
+                const idle = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1500));
+                if (document.readyState === 'complete') setTimeout(idle, 1200); else addEventListener('load', () => setTimeout(idle, 1200), { once: true });
+                // أي حاجة كتطلب السحابة (طلب، حساب...) كتشعلها مباشرة
+                const _wr = window.ElvonCloud.whenReady.bind(window.ElvonCloud);
+                window.ElvonCloud.whenReady = (ms) => { go(); return _wr(ms); };
+            } else onCloud(false);
 
             document.addEventListener('click', (e) => {
                 const wrap = document.getElementById('search-wrap');
@@ -4062,7 +4082,7 @@ html body .ev-new-tag{font-family:'IBM Plex Sans Arabic','Readex Pro',sans-serif
             window.vt && vt('order', newOrder.id);
             if (via !== 'site') {
                 window.open(getWhatsappBaseUrl(waText), '_blank', 'noopener,noreferrer');
-                if (window.ElvonCloud?.ready) Promise.resolve(window.ElvonCloud.saveItem('orders', newOrder.id, newOrder)).then(ok => { if (ok !== false) flushReservation(newOrder.id); });
+                if (window.ElvonCloud) window.ElvonCloud.whenReady(30000).then(r => r ? window.ElvonCloud.saveItem('orders', newOrder.id, newOrder) : false).then(ok => { if (ok) flushReservation(newOrder.id); });
                 return;
             }
             const waLink = document.getElementById('os-wa');
@@ -4813,6 +4833,7 @@ html body .ev-new-tag{font-family:'IBM Plex Sans Arabic','Readex Pro',sans-serif
                 </div>`).join('') : '<p class="text-xs text-zinc-500">لا توجد تقييمات بعد. كن أول من يقيّم هذا المنتج!</p>';
         }
         async function fetchReviews(pid) {
+            if (window.ElvonCloud && !window.ElvonCloud.ready) await window.ElvonCloud.whenReady(10000);
             if (window.ElvonCloud?.ready) {
                 const list = await window.ElvonCloud.listPath(revPath(pid));
                 return list.filter(r => !r.hidden).map(r => ({ ...r, id: r._docId, productId: pid })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -5310,7 +5331,7 @@ html body .ev-new-tag{font-family:'IBM Plex Sans Arabic','Readex Pro',sans-serif
         }
         async function pushTracking(order, isUpdate = false) {
             try {
-                if (!window.ElvonCloud?.ready) return;
+                if (!window.ElvonCloud || !(await window.ElvonCloud.whenReady(30000))) return;
                 const h = await phoneHash(order.phone);
                 if (!h) return;
                 const rec = isUpdate
@@ -5637,7 +5658,7 @@ html body .ev-new-tag{font-family:'IBM Plex Sans Arabic','Readex Pro',sans-serif
                 const rec = { id, name: R.name, phone: R.phone, model: R.model.label, family: R.model.fam, category: R.label, problem: R.problem, answers: R.answers, diagnosis: R.diag.cause, estimate: est, slot: R.slot, status: 'جديد', date: new Date().toLocaleDateString('ar-MA'), createdAt: Date.now() };
                 appointments.unshift(rec);
                 saveState('elvon_acc_rdv_v1', appointments);
-                if (window.ElvonCloud?.ready) window.ElvonCloud.saveItem('appointments', rec.id, rec);
+                if (window.ElvonCloud) window.ElvonCloud.whenReady(30000).then(r => { if (r) window.ElvonCloud.saveItem('appointments', rec.id, rec); });
                 const lines = [
                     `طلب موعد إصلاح — ELVON GROUPE (${id})`, '━━━━━━━━━━━━━━',
                     `👤 الاسم: ${rec.name}`, `📞 الهاتف: ${rec.phone}`,
