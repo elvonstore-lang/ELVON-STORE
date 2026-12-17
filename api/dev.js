@@ -16,7 +16,8 @@ async function verifyAdmin(idToken) {
   try {
     const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }), signal: AbortSignal.timeout(8000) });
     const u = ((await r.json()).users || [])[0];
-    return !!(u && u.email === ADMIN_EMAIL && u.emailVerified !== false);
+    // نفس الشرط ديال قواعد Firestore: الإيميل ديال المدير (الحساب واحد ف Firebase، ما يمكنش يتعاود بنفس الإيميل)
+    return !!(u && String(u.email || '').toLowerCase() === ADMIN_EMAIL);
   } catch { return false; }
 }
 
