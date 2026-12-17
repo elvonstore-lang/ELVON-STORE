@@ -3,12 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html{touch-action:manipulation}input,select,textarea{font-size:16px!important}</style> <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#F8F9FA"> <title>ELVON GROUPE | متجر إلفون للإكسسوارات - طنجة، المغرب</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><script>(function(){try{var n=navigator,c=n.connection||{},ua=n.userAgent||'',q=location.search,f=null;try{f=localStorage.getItem('ev_lite')}catch(e){}
+var ios=/iPhone|iPad|iPod|Macintosh/.test(ua),weak=!ios&&((n.deviceMemory&&n.deviceMemory<=3)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)),slow=c.saveData||/(^|-)2g|3g/.test(c.effectiveType||'');
+if(/[?&]lite=1/.test(q)||f==='1'||(f!=='0'&&(weak||slow)))document.documentElement.classList.add('ev-lite')}catch(e){}})()</script><style>html{touch-action:manipulation}input,select,textarea{font-size:16px!important}</style> <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#F8F9FA"> <title>ELVON GROUPE | متجر إلفون للإكسسوارات - طنجة، المغرب</title>
     <meta name="description" content="متجر ELVON GROUPE في طنجة للإكسسوارات والملحقات الذكية: شواحن سريعة، سماعات لاسلكية، كفرات حماية، حوامل، ساعات ذكية وبطاريات متنقلة. الدفع عند الاستلام وتوصيل مجاني فوق 300 درهم.">
     <meta name="keywords" content="ELVON GROUPE, إكسسوارات هواتف طنجة, شواحن سريعة, سماعات لاسلكية, كفرات حماية, الدفع عند الاستلام المغرب, accessoires téléphone Tanger">
     <meta name="robots" content="index, follow">
     <meta property="og:title" content="ELVON GROUPE | متجر إلفون للإكسسوارات - طنجة">
-    <meta property="og:description" content="الدفع عند الاستلام (COD) • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب">
+    <meta property="og:description" content="الدفع عند الاستلام • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ELVON GROUPE">
     <meta property="og:url" content="https://elvonstore-lang.github.io/ELVON-STORE/">
@@ -46,7 +48,7 @@
     <!-- خطوط جوجل: Cairo -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS -->
     <!-- tw.css: Tailwind مبني مسبقا (أسرع بزاف من cdn.tailwindcss.com). ملي تزيد classes جداد عاود بنيه: npx tailwindcss@3.4.17 -c tailwind.config.js -o tw.css --minify -->
@@ -567,6 +569,729 @@ html,body{background-color:var(--v2-bg)!important}
 #sticky-buy #sticky-order{border-radius:999px!important;height:46px!important;box-shadow:none!important}
 </style>
 
+<style id="ev3-apple">
+/* ===== ELVON v3: تصميم بسيط بحال Apple ===== */
+:root{--a-bg:#FBFBFD;--a-ink:#1D1D1F;--a-mute:#6E6E73;--a-soft:#F5F5F7;--a-line:rgba(0,0,0,.08);--a-red:#DC0A14}
+html,body{background:var(--a-bg)!important;color:var(--a-ink)}
+body{-webkit-font-smoothing:antialiased}
+.ev-benefits{background:var(--a-soft)!important;border-bottom:0!important;color:var(--a-mute)!important;font-weight:700!important}
+.ev-benefits .ck{color:var(--a-mute)}
+.glass-header{background:rgba(251,251,253,.82)!important;-webkit-backdrop-filter:saturate(180%) blur(20px)!important;backdrop-filter:saturate(180%) blur(20px)!important;box-shadow:0 1px 0 var(--a-line)!important}
+#main-search-input{background:var(--a-soft)!important;border:1px solid transparent!important;border-radius:14px!important;height:44px!important;font-weight:600}
+#main-search-input:focus{background:#fff!important;border-color:var(--a-ink)!important;box-shadow:0 0 0 4px rgba(0,0,0,.06)!important}
+#search-wrap .sbtn{background:transparent!important;color:var(--a-mute)!important}
+/* عناوين */
+.ev-h2{font-size:22px!important;font-weight:800!important;letter-spacing:-.02em;color:var(--a-ink)!important}
+#store-view h2{letter-spacing:-.01em}
+/* Hero */
+.ev3-hero{display:grid;gap:22px;background:#fff;border-radius:28px;padding:26px 20px 20px;box-shadow:0 1px 0 var(--a-line),0 24px 60px rgba(0,0,0,.05);overflow:hidden}
+.ev3-eyebrow{font-size:12px;font-weight:800;color:var(--a-red);letter-spacing:.06em;margin:0 0 8px}
+.ev3-hero h1{font-size:34px;line-height:1.15;font-weight:800;letter-spacing:-.025em;color:var(--a-ink);margin:0}
+.ev3-hero h1 span{color:var(--a-mute);display:block;font-size:.66em;font-weight:700;line-height:1.35;margin-top:6px;letter-spacing:-.01em}
+.ev3-sub{font-size:15px;line-height:1.7;color:var(--a-mute);font-weight:600;margin:12px 0 0}
+.ev3-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.ev3-btn{height:48px;padding:0 24px;border-radius:999px;background:var(--a-ink);color:#fff;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:8px;transition:transform .15s,opacity .15s}
+.ev3-btn:active{transform:scale(.97);opacity:.9}
+.ev3-btn.ghost{background:var(--a-soft);color:var(--a-ink)}
+.ev3-trust{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:18px;font-size:12.5px;font-weight:700;color:var(--a-mute)}
+.ev3-trust span{display:inline-flex;align-items:center;gap:5px}
+.ev3-trust svg{width:14px;height:14px;color:#0F7A3D;flex:none}
+.ev3-feat{display:none;position:relative;border-radius:22px;overflow:hidden;background:var(--a-soft);cursor:pointer;text-align:start;width:100%}
+.ev3-feat.on{display:block}
+.ev3-feat img{width:100%;aspect-ratio:1/1;max-height:300px;object-fit:cover;display:block;transition:transform .5s}
+.ev3-feat:active img{transform:scale(1.02)}
+.ev3-feat .cap{position:absolute;inset-inline:10px;bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:16px;padding:10px 14px}
+.ev3-feat .cap b{font-size:13px;font-weight:700;color:var(--a-ink);line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.ev3-feat .cap em{font-style:normal;font-weight:800;font-size:15px;color:var(--a-ink);white-space:nowrap;unicode-bidi:isolate}
+@media(min-width:768px){.ev3-hero{grid-template-columns:1.1fr .9fr;align-items:center;padding:44px 48px;gap:40px}.ev3-hero h1{font-size:52px}.ev3-sub{font-size:17px}.ev3-feat img{max-height:380px}}
+/* ===== ELVON tech layer: hero غامق تقني + لمسات مستقبلية ===== */
+.ev3-hero{position:relative;background:#0A0A0F;color:#fff;box-shadow:0 30px 70px rgba(10,10,15,.22);isolation:isolate}
+.ev3-hero::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(520px 320px at 85% -10%,rgba(220,10,20,.55),transparent 70%),radial-gradient(420px 300px at -10% 110%,rgba(220,10,20,.22),transparent 70%)}
+.ev3-hero::after{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 75%)}
+.ev3-chip{display:inline-flex;align-items:center;gap:8px;font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;color:rgba(255,255,255,.78);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 12px;margin-bottom:14px;direction:ltr;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ev3-chip i{width:7px;height:7px;border-radius:50%;background:#2BE37B;box-shadow:0 0 0 0 rgba(43,227,123,.6);animation:ev3p 2s infinite}
+@keyframes ev3p{70%{box-shadow:0 0 0 8px rgba(43,227,123,0)}100%{box-shadow:0 0 0 0 rgba(43,227,123,0)}}
+.ev3-hero .ev3-eyebrow{display:none}
+.ev3-hero h1{color:#fff;background:none}
+.ev3-hero h1 span{background:linear-gradient(90deg,#FF5A62,#FF1F2B 60%,#FF8A5B);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.ev3-hero .ev3-sub{color:rgba(255,255,255,.7)}
+.ev3-hero .ev3-btn{background:linear-gradient(135deg,#FF2A35,#C4000C);box-shadow:0 10px 30px rgba(220,10,20,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.ev3-hero .ev3-btn.ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);box-shadow:none;color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ev3-hero .ev3-trust{color:rgba(255,255,255,.62)}
+.ev3-hero .ev3-trust svg{color:#2BE37B}
+.ev3-feat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.ev3-feat img{background:#fff}
+.ev3-feat::before{content:"مختار لك";position:absolute;top:12px;inset-inline-start:12px;z-index:2;font:800 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#fff;background:#DC0A14;border-radius:999px;padding:6px 10px;direction:ltr}
+.ev3-feat .cap{background:rgba(10,10,15,.72);border:1px solid rgba(255,255,255,.14)}
+.ev3-feat .cap b,.ev3-feat .cap em{color:#fff}
+.pc{transition:transform .25s,box-shadow .25s,border-color .25s;border:1px solid var(--a-line)}
+@media(hover:hover){.pc:hover{transform:translateY(-4px);border-color:rgba(220,10,20,.35);box-shadow:0 18px 44px rgba(220,10,20,.12),0 2px 0 rgba(220,10,20,.5) inset}}
+html body #bottom-nav{background:rgba(12,12,16,.8)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 18px 40px rgba(0,0,0,.35)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html body #bottom-nav button{color:rgba(255,255,255,.62)!important}
+html body #bottom-nav button.on,html body #bottom-nav button.active{color:#fff!important;background:rgba(255,255,255,.1)!important}
+/* ===== ELVON luxe layer (Ferrari-style): أسود #181818 + أحمر #DA291C + حواف حادة + خطوط رقيقة ===== */
+:root{--l-black:#181818;--l-card:#232323;--l-hair:#303030;--l-red:#DA291C;--l-red-d:#B01E0A;--l-grey:#969696}
+.ev-benefits{background:var(--l-black)!important;color:var(--l-grey)!important;border-bottom:1px solid var(--l-hair)!important;letter-spacing:.02em}
+.ev-benefits .ck{color:var(--l-grey)!important}
+.ev-benefits .ck svg{color:var(--l-red)!important}
+.ev-benefits button,.ev-benefits a{color:var(--l-grey)!important}
+html body .glass-header{background:rgba(24,24,24,.94)!important;box-shadow:0 1px 0 var(--l-hair)!important;border-bottom:0!important}
+html body .glass-header #main-search-input{background:var(--l-card)!important;color:#fff!important;border:1px solid var(--l-hair)!important;border-radius:4px!important}
+html body .glass-header #main-search-input::placeholder{color:#7a7a7a}
+html body .glass-header #main-search-input:focus{background:#2a2a2a!important;border-color:var(--l-red)!important;box-shadow:0 0 0 3px rgba(218,41,28,.18)!important}
+html body .glass-header #search-wrap .sbtn,html body .glass-header button,html body .glass-header i,html body .glass-header svg{color:#fff}
+html body .glass-header .hwheel{background:var(--l-card)!important;border:1px solid var(--l-hair)!important;border-radius:4px!important}
+/* Hero: sparse, cinematic */
+.ev3-hero{border-radius:6px!important;padding:34px 22px 22px;box-shadow:none!important;border:1px solid var(--l-hair)}
+.ev3-hero::before{background:radial-gradient(600px 340px at 88% -8%,rgba(218,41,28,.5),transparent 68%),radial-gradient(380px 260px at -8% 112%,rgba(218,41,28,.18),transparent 70%)}
+.ev3-hero h1{font-weight:600!important;letter-spacing:-.035em!important;font-size:38px!important}
+.ev3-hero .ev3-btn,.ev3-hero .ev3-btn.ghost{border-radius:2px!important;height:50px;font-size:13px;font-weight:800;letter-spacing:.04em}
+.ev3-hero .ev3-btn{background:var(--l-red)!important;box-shadow:none!important}
+.ev3-hero .ev3-btn:hover{background:var(--l-red-d)!important}
+.ev3-hero .ev3-btn.ghost{background:transparent!important;border:1px solid rgba(255,255,255,.35)!important}
+.ev3-chip{border-radius:2px!important;background:transparent!important;border-color:var(--l-hair)!important}
+.ev3-feat{border-radius:4px!important}
+.ev3-feat::before{border-radius:2px!important;background:var(--l-red)!important}
+.ev3-feat .cap{border-radius:2px!important}
+@media(min-width:768px){.ev3-hero h1{font-size:60px!important}}
+/* المحتوى: بطاقات حادة وخطوط رقيقة */
+.pc{border-radius:4px!important;box-shadow:none!important;border:1px solid #E6E6E6!important}
+.pc .pi{background:#F7F7F7!important}
+.pc .pp{font-weight:800!important;letter-spacing:-.01em}
+.pc button[onclick*="addToCart"],.pc .add,.pc .pcart{border-radius:2px!important;background:var(--l-red)!important;color:#fff!important}
+@media(hover:hover){.pc:hover{border-color:var(--l-red)!important;box-shadow:0 14px 34px rgba(24,24,24,.14)!important;transform:translateY(-3px)}}
+#deals-banner-grid>*,#store-view section>div[class*="rounded"]{border-radius:6px!important}
+.dmini{border-radius:4px!important}
+#category-pills button,#category-pills .cat{border-radius:4px!important}
+.ev-h2{position:relative;padding-inline-start:12px;font-weight:700!important}
+.ev-h2::before{content:"";position:absolute;inset-inline-start:0;top:.15em;bottom:.15em;width:3px;background:var(--l-red)}
+/* Footer + nav */
+#support-section>div{background:var(--l-black)!important;border:1px solid var(--l-hair)!important;border-radius:6px!important}
+html body #bottom-nav{background:rgba(24,24,24,.92)!important;border:1px solid var(--l-hair)!important;border-radius:14px!important}
+html body #bottom-nav button.on,html body #bottom-nav button.active{background:var(--l-red)!important}
+/* ===== ELVON luxe v2: صفحة المنتج + السلة + الطلب + حركة ناعمة (حسب DESIGN.md) ===== */
+#product-view [class*="rounded-3xl"],#product-view [class*="rounded-2xl"]{border-radius:6px!important}
+#product-view [class*="rounded-xl"],#product-view [class*="rounded-lg"]{border-radius:4px!important}
+#product-view [class*="shadow"]{box-shadow:none!important}
+#product-view .pdp-benefits{background:#F7F7F7!important;border:1px solid #E6E6E6!important;border-radius:4px!important}
+#product-view h1{font-weight:700!important;letter-spacing:-.025em;line-height:1.25}
+#product-view button[class*="bg-[#DC0A14]"],#product-view button[class*="bg-gradient"]{background:var(--l-red)!important;border-radius:2px!important;box-shadow:none!important;letter-spacing:.01em}
+#product-view button[class*="bg-[#DC0A14]"]:hover{background:var(--l-red-d)!important}
+/* شريط الشراء الثابت (ف الهاتف) */
+#sticky-buy{background:rgba(24,24,24,.96)!important;border-top:1px solid var(--l-hair)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#sticky-buy #sticky-name{color:#969696!important}
+#sticky-buy #sticky-price{color:#fff!important}
+#sticky-buy #sticky-order{background:var(--l-red)!important;border-radius:2px!important;box-shadow:none!important}
+#sticky-buy #sticky-cart{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important;border-radius:2px!important;height:48px;padding:0 16px;font-weight:800;font-size:14px}
+/* السلة والفورمولير */
+#cart-panel{border-radius:0!important}
+#cart-panel input,#cart-panel select,#cart-panel textarea,#wa-order-modal-form input,#wa-order-modal-form select,#wa-order-modal-form textarea{border-radius:4px!important;border:1px solid #D2D2D2!important;background:#fff!important;transition:border-color .15s,box-shadow .15s}
+#cart-panel input:focus,#cart-panel select:focus,#wa-order-modal-form input:focus,#wa-order-modal-form select:focus{border-color:var(--l-red)!important;box-shadow:0 0 0 3px rgba(218,41,28,.14)!important;outline:0}
+#cart-panel [class*="rounded-xl"],#cart-panel [class*="rounded-2xl"]{border-radius:4px!important}
+#cart-panel button[type="submit"],#wa-order-modal-form button[type="submit"]{background:var(--l-red)!important;border-radius:2px!important;box-shadow:none!important;letter-spacing:.01em}
+#cart-free-ship [class*="rounded-full"]{height:3px!important}
+/* حركة ناعمة */
+html{scroll-behavior:smooth}
+button,a,.pc{-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled){transform:scale(.975)}
+@keyframes ev-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes ev-fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+::selection{background:var(--l-red);color:#fff}
+:focus-visible{outline:2px solid var(--l-red);outline-offset:2px}
+/* ===== ELVON typography v1: IBM Plex Sans Arabic (نص) + Alexandria (عناوين) ===== */
+:root{--f-body:'Readex Pro','Cairo',system-ui,sans-serif;--f-head:'Sora','Noto Kufi Arabic','Readex Pro','Cairo',sans-serif}
+html body,body button,body input,body select,body textarea{font-family:var(--f-body)!important}
+body{font-feature-settings:"kern","liga";text-rendering:optimizeLegibility;line-height:1.65}
+.font-black,.font-extrabold{font-weight:700!important}
+.font-bold{font-weight:600!important}
+h1,h2,h3,.ev-h2,.ev3-hero h1,#product-view h1{font-family:var(--f-head)!important;font-weight:700!important;letter-spacing:-.01em!important;line-height:1.3}
+.ev3-hero h1{font-weight:800!important;font-size:42px!important;line-height:1.18!important;letter-spacing:-.02em!important}
+.ev3-hero h1 span{font-family:var(--f-head);font-weight:700!important;font-size:.5em!important;line-height:1.5;margin-top:12px!important;letter-spacing:0!important}
+.ev3-hero .ev3-sub{font-size:16px;line-height:1.85;font-weight:400!important;max-width:34em}
+.ev3-btn{font-family:var(--f-body);font-weight:700!important;letter-spacing:0!important}
+.ev3-chip{font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important}
+.ev3-trust{font-weight:500!important;font-size:12.5px}
+@media(min-width:768px){.ev3-hero h1{font-size:64px!important}.ev3-hero .ev3-sub{font-size:19px}}
+/* منتجات: عنوان واضح + أسعار بأرقام متساوية */
+.pc .pn,.pc h3,.pc [class*="line-clamp"]{font-family:var(--f-body);font-weight:600!important;line-height:1.5!important;color:var(--a-ink)}
+.pc .pp,.dmini .dp,#sticky-price,#product-view [class*="text-4xl"],#product-view [class*="text-3xl"]{font-family:var(--f-head)!important;font-weight:700!important;font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.01em}
+.pc .po,.dmini .do{font-variant-numeric:tabular-nums;font-weight:400!important}
+.ev-h2{font-size:22px!important;font-weight:700!important}
+#category-pills button,#category-pills .cat{font-weight:600!important}
+#product-view p,#product-view li{line-height:1.85}
+#bottom-nav button{font-weight:600!important}
+.ev-benefits{font-weight:500!important;font-size:12px}
+/* جودة: تباين الألوان + ثبات التخطيط (CLS) */
+.pc .po,.dmini .do,.dmini .dop{color:#6B6B70!important}
+#lightning-timer{color:#A8140A!important;background:#FDECEA!important;border-color:rgba(168,20,10,.35)!important}
+.ev3-feat{display:block;min-height:min(88vw,330px);background:linear-gradient(110deg,rgba(255,255,255,.05) 30%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.05) 70%) 0 0/200% 100%,rgba(255,255,255,.04);animation:evShim 1.6s linear infinite}
+.ev3-feat.on{animation:evReveal 1.15s var(--ev-ease) .3s backwards;background:rgba(255,255,255,.06)}
+.ev3-feat.off{display:none}
+@keyframes evShim{to{background-position:-200% 0}}
+.ev3-feat.on img{aspect-ratio:1/1;max-height:330px}
+#ev-new{min-height:0}
+.deal-row{min-height:170px}
+
+/* صفحة التأكيد بعد الطلب (luxe) */
+#order-success-modal>div:nth-child(2){background:var(--l-black)!important;border:1px solid var(--l-hair)!important;border-radius:6px!important;color:#fff}
+#order-success-modal #os-icon{border-radius:50%;background:var(--l-red)!important;box-shadow:0 0 0 8px rgba(218,41,28,.15),0 0 40px rgba(218,41,28,.35)!important}
+#order-success-modal h3{color:#fff!important;font-family:var(--f-head)!important}
+#order-success-modal #os-text{color:var(--l-grey)!important}
+#order-success-modal [class*="rounded-2xl"],#order-success-modal [class*="rounded-xl"]{border-radius:2px!important}
+#order-success-modal .bg-elvon-black{background:var(--l-card)!important;border-color:var(--l-hair)!important}
+#order-success-modal #os-total{color:#fff!important}
+#order-success-modal #os-id{color:#FF5A62!important;letter-spacing:.06em}
+#order-success-modal button[class*="bg-[#DC0A14]"]{background:var(--l-red)!important}
+#order-success-modal button.bg-elvon-black{background:transparent!important;border:1px solid rgba(255,255,255,.3)!important;color:#fff!important}
+html body #order-success-modal button,html body #order-success-modal button.text-white{color:#fff!important}
+html body #order-success-modal a#os-wa{color:#052e16!important}
+/* زووم الصورة ف صفحة المنتج */
+.pdp-main{cursor:zoom-in;touch-action:manipulation}
+.pdp-main #detail-main-img{transition:transform .25s ease;transform-origin:var(--zx,50%) var(--zy,50%);will-change:transform}
+.pdp-main.zoomed{cursor:zoom-out;touch-action:none}
+.pdp-main.zoomed #detail-main-img{transform:scale(2.2);transition:transform .2s ease}
+
+#ev-new{margin:4px 0 2px}
+.ev-new-h{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px}
+.ev-new-tag{font:700 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:var(--l-red);border:1px solid var(--l-red);border-radius:2px;padding:6px 8px}
+.ev-new-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 14px;margin:0 -2px;scrollbar-width:none}
+.ev-new-row::-webkit-scrollbar{display:none}
+.ev-new-c{flex:0 0 min(46vw,200px);scroll-snap-align:start}
+@media(min-width:768px){.ev-new-c{flex-basis:220px}}
+
+
+
+
+/* أقسام */
+.cat-tile .ct-ic{background:var(--a-soft)!important;border-color:transparent!important;box-shadow:none!important}
+.cat-tile .ct-lb{color:var(--a-mute)!important;font-weight:700!important}
+.cat-tile.on .ct-ic{background:var(--a-ink)!important;filter:none}
+.cat-tile.on .ct-ic svg{color:#fff}
+.cat-tile.on .ct-lb{color:var(--a-ink)!important;font-weight:900!important}
+/* بطاقات العروض + المنتجات */
+.deal-box{border-radius:22px!important;padding:18px 16px!important;box-shadow:0 1px 0 var(--a-line)}
+.dmini .di{border-radius:16px!important;background:var(--a-soft)!important}
+.dmini .dp{color:var(--a-ink)!important;font-weight:800!important}
+.pc{border-radius:22px!important;box-shadow:0 1px 0 var(--a-line),0 10px 30px rgba(0,0,0,.045)!important;background:#fff!important}
+.pc:hover{box-shadow:0 1px 0 var(--a-line),0 18px 44px rgba(0,0,0,.09)!important}
+.pc .pi{background:var(--a-soft)!important;border-radius:0}
+.pc .pb{padding:12px 13px 14px!important;gap:5px!important}
+.pc .pt{font-size:14px!important;font-weight:700!important;letter-spacing:-.005em}
+.pc .pp{color:var(--a-ink)!important;font-size:21px!important;font-weight:800!important;letter-spacing:-.02em}
+.pc .po{color:#A1A1A6!important}
+.pc .pi .v2-off{background:rgba(255,255,255,.92)!important;color:var(--a-red)!important;border-radius:999px!important;padding:2px 9px!important;font-size:11.5px!important;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.pc .ptag{background:rgba(29,29,31,.86)!important;border-radius:999px!important;padding:2px 9px!important}
+.pc .ptag.l{background:var(--a-red)!important}
+.pc .padd{background:var(--a-ink)!important;border-color:var(--a-ink)!important;color:#fff!important;width:38px!important;height:38px!important;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.pc .padd.done{background:#0F7A3D!important;border-color:#0F7A3D!important}
+#store-products-grid{gap:12px!important}
+@media(min-width:640px){#store-products-grid{gap:18px!important}}
+.qadd,.ev3-btn.red{background:var(--a-red)}
+/* شريط التنقل السفلي (موبايل): كبسولة زجاجية */
+@media (max-width:639px){
+ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+ #bottom-nav{display:grid!important;grid-template-columns:repeat(5,1fr);position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));inset-inline:12px;z-index:40;border-radius:26px;padding:6px;background:rgba(255,255,255,.84)!important;-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border:1px solid var(--a-line)!important;box-shadow:0 10px 36px rgba(0,0,0,.14)}
+ body.sticky-on #bottom-nav,body:has(#product-view:not(.hidden)) #bottom-nav{display:none!important}
+ #bottom-nav button{min-height:52px;border-radius:20px;color:var(--a-mute)!important;font-size:10.5px;font-weight:700;gap:3px;transition:background .15s,color .15s}
+ #bottom-nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+ #bottom-nav button.on{background:var(--a-ink);color:#fff!important}
+ #bottom-nav button:active{background:var(--a-soft)}
+ #bottom-nav button.on:active{background:var(--a-ink)}
+ #bottom-nav .bdg.hidden{display:none!important}
+ #bottom-nav .bdg{top:4px!important;inset-inline-start:calc(50% + 4px)!important;background:var(--a-red)!important}
+ #floating-btns{bottom:calc(86px + env(safe-area-inset-bottom))!important}
+ #floating-btns > button{display:none!important}
+ #floating-wa-btn{width:3rem!important;height:3rem!important}
+ #toast-container{bottom:calc(92px + env(safe-area-inset-bottom))!important}
+ .ev3-hero h1{font-size:32px}
+}
+
+/* صور الواجهة (إعلانات من لوحة التحكم): الصورة كاملة بلا قص، وخلفية مضببة من نفس الصورة */
+html body .ev3-feat.bn{overflow:hidden;background:#0c0c10}
+html body .ev3-feat.bn::before{display:none}
+html body .ev3-feat.bn img.bn-bg{position:absolute;inset:0;width:100%;height:100%!important;max-height:none!important;aspect-ratio:auto!important;object-fit:cover;filter:blur(22px) brightness(.55);transform:scale(1.25);background:none}
+html body .ev3-feat.bn img.bn-img{position:relative;z-index:1;width:100%;aspect-ratio:1/1;max-height:330px;object-fit:contain!important;background:transparent!important}
+@media(min-width:768px){html body .ev3-feat.bn img.bn-img{max-height:380px}}
+html body .ev3-feat.bn .cap{z-index:2}
+</style>
+
+
+<style id="ev-motion">
+/* ===== ELVON Motion System: transform/opacity فقط، CSS + JS خفيف (بلا مكتبات) ===== */
+:root{--ev-ease:cubic-bezier(.22,1,.36,1)}
+@keyframes evUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes evReveal{from{opacity:0;transform:translateY(34px) scale(.95);clip-path:inset(0 0 100% 0 round 4px)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 4px)}}
+@keyframes evFloat{0%,100%{transform:translate3d(0,0,0) scale(1.03)}50%{transform:translate3d(0,-7px,0) scale(1.03)}}
+@keyframes evDrift{0%{transform:translate3d(-8%,-6%,0) scale(1)}100%{transform:translate3d(10%,8%,0) scale(1.18)}}
+@keyframes evPop{from{opacity:0;transform:translateY(18px) scale(.965)}to{opacity:1;transform:none}}
+@keyframes evBump{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}}
+@keyframes evRing{from{box-shadow:0 0 0 0 rgba(43,227,123,.55)}to{box-shadow:0 0 0 14px rgba(43,227,123,0)}}
+@keyframes evSwap{from{opacity:.15;transform:scale(1.035)}to{opacity:1;transform:none}}
+@keyframes evToast{from{opacity:0;transform:translateX(-18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes evLoad{from{transform:scaleX(0)}to{transform:scaleX(.88)}}
+/* دخول الهيرو: متدرج */
+.ev3-hero .ev3-chip{animation:evUp .8s var(--ev-ease) .05s backwards}
+.ev3-hero h1{animation:evUp 1s var(--ev-ease) .16s backwards}
+.ev3-hero .ev3-sub{animation:evUp .9s var(--ev-ease) .42s backwards}
+.ev3-hero .ev3-cta{animation:evUp .9s var(--ev-ease) .56s backwards}
+.ev3-hero .ev3-trust{animation:evUp .9s var(--ev-ease) .7s backwards}
+.ev3-feat.on{animation:evReveal 1.15s var(--ev-ease) .3s backwards}
+.ev3-feat{translate:0 var(--py,0px);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out}
+.ev3-feat img{animation:evFloat 7s ease-in-out 1.6s infinite}
+/* ضو أحمر كيتحرك + كيتبع الماوس */
+.ev-orb{position:absolute;z-index:-1;inset-inline-end:-6%;top:-18%;width:460px;height:460px;pointer-events:none;transform:translate3d(calc(var(--mx,0)*46px),calc(var(--my,0)*34px),0);transition:transform .5s ease-out}
+.ev-orb::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,60,50,.42),rgba(218,41,28,.12) 45%,transparent 70%);animation:evDrift 14s ease-in-out infinite alternate}
+@media(max-width:767px){.ev-orb{width:300px;height:300px}.ev-orb::after{animation:none}}
+/* ظهور عند السكرول (JS كيزيد الكلاسات، وإلا ما خدمش JS كلشي باين) */
+.ev-rv{opacity:0;transform:translate3d(0,24px,0)}
+.ev-rv.in{opacity:1;transform:none;transition:opacity .7s ease,transform .8s var(--ev-ease);transition-delay:var(--d,0ms)}
+/* بطاقات المنتجات: تكبير الصورة + ميلان ثلاثي الأبعاد + ضو أحمر */
+.pc .pi img{transition:transform .7s var(--ev-ease)}
+@media(hover:hover) and (pointer:fine){
+ .pc:hover .pi img{transform:scale(1.07)}
+ html body .pc.ev-t:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);transition:transform .15s ease-out,box-shadow .3s,border-color .3s}
+ .pc:hover::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(218,41,28,.55),0 0 28px rgba(218,41,28,.18)}
+}
+.pc .v2-off,.pc .ptag{transform-origin:center}
+.pc:hover .v2-off{animation:evBump .5s ease}
+/* إضافة للسلة */
+.pc .padd.done{animation:evRing .8s ease-out}
+.ev-bump{animation:evBump .45s var(--ev-ease)}
+.ev-fly{position:fixed;z-index:200;width:12px;height:12px;border-radius:50%;background:var(--l-red,#DA291C);box-shadow:0 0 14px rgba(218,41,28,.8);pointer-events:none;left:0;top:0}
+/* معرض الصور */
+#detail-main-img.ev-sw{animation:evSwap .5s var(--ev-ease)}
+.pdp-thumb{transition:transform .25s var(--ev-ease),border-color .2s,opacity .2s}
+.pdp-thumb[class*="border-[#DC0A14]"]{transform:scale(1.07)}
+.pdp-thumb:not([class*="border-[#DC0A14]"]){opacity:.72}
+/* ELVON AI + إشعارات + تحميل */
+#elvon-ai-modal:not(.hidden) .eai-shell{animation:evPop .5s var(--ev-ease) backwards}
+#elvon-ai-modal:not(.hidden)>div:first-child{animation:evFade2 .4s ease backwards}
+@keyframes evFade2{from{opacity:0}to{opacity:1}}
+.eai-msg-ai,.eai-msg-user{animation:evUp .45s var(--ev-ease) backwards}
+#toast-container>*{animation:evToast .45s var(--ev-ease) backwards}
+#cart-panel{transition:transform .4s var(--ev-ease)!important}
+#ev-load{position:fixed;top:0;left:0;right:0;height:2px;z-index:300;background:linear-gradient(90deg,#DA291C,#FF8A5B);transform-origin:left;animation:evLoad 2.6s cubic-bezier(.1,.8,.2,1) forwards;pointer-events:none;transition:opacity .4s}
+#ev-load.done{animation:none;transform:scaleX(1);opacity:0}
+/* زر إيقاف الحركة */
+.ev-pause{position:absolute;top:18px;inset-inline-start:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:3;font:700 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:rgba(255,255,255,.7);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:2px;padding:6px 8px;cursor:pointer;direction:ltr}
+.ev-pause:hover{color:#fff;border-color:rgba(255,255,255,.4)}
+html.ev-still .ev-orb::after,html.ev-still .ev3-feat img{animation:none!important}
+html.ev-still .ev-orb{transform:none!important}
+@media (prefers-reduced-motion:reduce){.ev-rv{opacity:1!important;transform:none!important}.ev-pause{display:none}}
+</style>
+<style id="ev-night">
+/* ===== ELVON NIGHT (2027): تصميم غامق مستوحى من المرجع، بالأسود والأحمر ديال ELVON ===== */
+:root{--n-bg:#08080A;--n-s1:#121216;--n-s2:#1A1A20;--n-in:#0D0D10;--n-line:rgba(255,255,255,.08);--n-txt:#F5F5F7;--n-mute:#9C9CA6;--n-red:#E5322D;--n-red2:#DA291C;--n-red3:#A81A10;--n-glow:rgba(229,50,45,.28);
+--lt-bg:#08080A;--lt-surface:#121216;--lt-hover:#1A1A20;--lt-border:rgba(255,255,255,.08);--lt-text:#F5F5F7;--lt-text2:#D4D4DA;--lt-muted:#9C9CA6;
+--v2-bg:#08080A;--v2-ink:#F5F5F7;--v2-mute:#9C9CA6;--v2-line:rgba(255,255,255,.08);--a-bg:#08080A;--a-ink:#F5F5F7;--a-mute:#9C9CA6;--a-soft:#1A1A20;--a-line:rgba(255,255,255,.08)}
+html,body{background:var(--n-bg)!important;color:var(--n-txt)!important;color-scheme:dark}
+body{background-image:radial-gradient(900px 420px at 85% -6%,rgba(229,50,45,.14),transparent 70%),radial-gradient(700px 380px at -10% 38%,rgba(229,50,45,.07),transparent 70%)!important;background-repeat:no-repeat!important}
+/* النصوص والأسطح (رجعنا الأصل الغامق) */
+.text-white{color:var(--n-txt)!important}
+.text-zinc-100,.text-zinc-200,.text-zinc-300{color:#D4D4DA!important}
+.text-zinc-400,.text-zinc-500{color:var(--n-mute)!important}
+.bg-elvon-black,.bg-elvon-dark,.bg-elvon-card{background-color:var(--n-s1)!important}
+.bg-elvon-cardHover,.hover\:bg-elvon-cardHover:hover{background-color:var(--n-s2)!important}
+.bg-zinc-900,.bg-zinc-950,.bg-zinc-800{background-color:var(--n-s2)!important}
+.border-elvon-border,.border-zinc-800,.border-zinc-700{border-color:var(--n-line)!important}
+.divide-elvon-border>*+*{border-color:var(--n-line)!important}
+.placeholder-zinc-500::placeholder{color:#6B6B75!important}
+input.bg-elvon-card,select.bg-elvon-card,textarea.bg-elvon-card,input.bg-elvon-black,select.bg-elvon-black,textarea.bg-elvon-black,#cart-panel input,#cart-panel select,#cart-panel textarea,#wa-order-modal-form input,#wa-order-modal-form select,#wa-order-modal-form textarea{background:var(--n-in)!important;color:var(--n-txt)!important;border:1px solid var(--n-line)!important;border-radius:14px!important}
+#cart-panel input:focus,#cart-panel select:focus,#wa-order-modal-form input:focus,#wa-order-modal-form select:focus{border-color:var(--n-red)!important;box-shadow:0 0 0 3px var(--n-glow)!important}
+/* الهيدر: شريط زجاجي عايم */
+html body .ev-benefits{background:transparent!important;border-bottom:0!important;color:var(--n-mute)!important}
+html body header.glass-header{margin:8px 10px 0;top:8px!important;border-radius:20px;border:1px solid var(--n-line)!important;background:rgba(18,18,22,.74)!important;-webkit-backdrop-filter:blur(18px) saturate(140%)!important;backdrop-filter:blur(18px) saturate(140%)!important;box-shadow:0 10px 40px rgba(0,0,0,.45)!important}
+html body .glass-header #main-search-input{background:var(--n-in)!important;border:1px solid var(--n-line)!important;border-radius:14px!important}
+html body .glass-header #main-search-input:focus{border-color:var(--n-red)!important;background:#15151A!important;box-shadow:0 0 0 3px var(--n-glow)!important}
+html body .glass-header .hwheel,.hcart:hover{background:var(--n-s2)!important;border:1px solid var(--n-line)!important;border-radius:14px!important}
+/* Hero: بطاقة كبيرة بضو أحمر */
+html body .ev3-hero{background:linear-gradient(180deg,#14141A,#0E0E12)!important;border:1px solid var(--n-line)!important;border-radius:26px!important;box-shadow:0 30px 80px rgba(0,0,0,.5)!important}
+html body .ev3-hero::before{background:radial-gradient(520px 340px at 82% 20%,rgba(229,50,45,.42),transparent 68%),radial-gradient(360px 240px at 6% 110%,rgba(229,50,45,.16),transparent 70%)!important}
+html body .ev3-hero h1{font-weight:700!important;color:#fff!important;letter-spacing:-.03em!important}
+html body .ev3-hero .ev3-btn{border-radius:999px!important;background:linear-gradient(135deg,#F0403A,#C8201A)!important;color:#fff!important;box-shadow:0 10px 28px var(--n-glow)!important;letter-spacing:0;font-size:15px}
+html body .ev3-hero .ev3-btn.ghost{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:none!important}
+html body .ev3-feat{background:var(--n-in)!important;border-radius:20px!important;border:1px solid var(--n-line)}
+html body .ev3-feat::before{border-radius:999px!important}
+/* أقسام + عناوين */
+.ev-h2{color:#fff!important}
+.ev-h2::before{border-radius:3px}
+html body .deal-box,html body #store-view section>div[class*="rounded"],html body #support-section>div{background:var(--n-s1)!important;border:1px solid var(--n-line)!important;border-radius:22px!important;box-shadow:none!important}
+.dmini{background:transparent!important}.dmini .di{background:var(--n-in)!important;border-radius:14px!important}
+.dmini .dt,.dmini .dp{color:var(--n-txt)!important}
+.pc .po,.dmini .do,.dmini .dop{color:#7D7D88!important}
+#lightning-timer{color:#FF8A84!important;background:rgba(229,50,45,.14)!important;border-color:rgba(229,50,45,.4)!important}
+.cat-tile .ct-ic{background:var(--n-s1)!important;border:1px solid var(--n-line)!important;box-shadow:none!important}
+.cat-tile.on .ct-ic,.cat-tile.active .ct-ic{background:linear-gradient(135deg,#F0403A,#C8201A)!important;border-color:transparent!important}
+.cat-tile span,.cat-tile .ct-n{color:#D4D4DA!important}
+#category-pills button,#category-pills .cat{border-radius:999px!important}
+/* بطاقات المنتجات: بحال المرجع */
+html body .pc{background:var(--n-s1)!important;border:1px solid var(--n-line)!important;border-radius:22px!important;box-shadow:none!important;padding:10px}
+html body .pc .pi{background:var(--n-in)!important;border-radius:16px!important}
+html body .pc .pb{padding:12px 4px 2px!important}
+html body .pc .pt{color:var(--n-txt)!important}
+html body .pc .pp{color:#fff!important}
+html body .pc .padd{position:static!important;width:100%!important;height:40px!important;margin-top:12px;border-radius:12px!important;border:1px solid rgba(229,50,45,.7)!important;background:transparent!important;color:#FF6B64!important;display:flex!important;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:13px;transition:background .2s,color .2s,box-shadow .2s}
+html body .pc .padd::after{content:"أضف للسلة"}
+html body .pc .padd svg{width:16px;height:16px}
+html body .pc .padd:hover,html body .pc .padd:active{background:linear-gradient(135deg,#F0403A,#C8201A)!important;color:#fff!important;box-shadow:0 8px 22px var(--n-glow)}
+html body .pc .padd.done{background:#16A34A!important;border-color:#16A34A!important;color:#fff!important}
+html body .pc .padd.done::after{content:"تزادت ✓"}
+html body .pc .chip{background:rgba(255,255,255,.06);color:#D4D4DA}
+html body .pc .chip.low{color:#FBBF24;background:rgba(251,191,36,.12)}
+@media(hover:hover){html body .pc:hover{border-color:rgba(229,50,45,.55)!important;box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 0 1px rgba(229,50,45,.25)!important}}
+/* صفحة المنتج + السلة + الطلب */
+#product-view .pdp-benefits{background:var(--n-s1)!important;border:1px solid var(--n-line)!important;border-radius:16px!important}
+#product-view [class*="rounded-3xl"],#product-view [class*="rounded-2xl"]{border-radius:22px!important}
+#product-view [class*="rounded-xl"],#product-view [class*="rounded-lg"]{border-radius:14px!important}
+#product-view button[class*="bg-[#DC0A14]"],#product-view button[class*="bg-gradient"],#cart-panel button[type="submit"],#wa-order-modal-form button[type="submit"],html body #sticky-buy #sticky-order{background:linear-gradient(135deg,#F0403A,#C8201A)!important;border-radius:999px!important;box-shadow:0 10px 28px var(--n-glow)!important}
+html body #sticky-buy{background:rgba(14,14,18,.9)!important;border-top:1px solid var(--n-line)!important}
+html body #sticky-buy #sticky-cart{border-radius:999px!important;border-color:rgba(255,255,255,.22)!important}
+#cart-panel{background:#0E0E12!important;border-radius:0!important}
+#cart-panel [class*="rounded-xl"],#cart-panel [class*="rounded-2xl"]{border-radius:16px!important}
+#order-success-modal>div>div,#whatsapp-order-modal>div>div,#elvon-ai-modal>div>div{border-radius:24px!important}
+html body #bottom-nav{background:rgba(18,18,22,.8)!important;border:1px solid var(--n-line)!important;border-radius:22px!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+html body #bottom-nav button.on,html body #bottom-nav button.active{background:linear-gradient(135deg,#F0403A,#C8201A)!important;border-radius:16px!important}
+[class*="bg-elvon-black/"],[class*="bg-elvon-card/"],[class*="bg-elvon-dark/"]{background-color:rgba(255,255,255,.04)!important}
+html body [class*="text-[#DC0A14]"]{color:#FF6B64!important}
+</style>
+<style id="ev-type2">
+/* خط جديد: Noto Kufi (عناوين عربية) + Sora (أرقام وحروف لاتينية) + Readex Pro (نص) */
+html body h1,html body h2,html body h3,html body .ev-h2,html body .ev3-hero h1,html body #product-view h1{font-family:var(--f-head)!important;letter-spacing:0!important;line-height:1.35!important}
+html body .ev3-hero h1{font-weight:800!important;font-size:clamp(34px,8.4vw,44px)!important;line-height:1.3!important}
+@media(min-width:768px){html body .ev3-hero h1{font-size:58px!important}}
+html body .ev3-hero h1 span{font-weight:700!important;font-size:.44em!important;line-height:1.6!important;letter-spacing:0!important}
+html body .pc .pp,html body .dmini .dp,html body #sticky-price{font-family:'Sora','Readex Pro',sans-serif!important;font-weight:700!important;letter-spacing:-.01em}
+html body .pc .pt{font-weight:500!important;line-height:1.6!important}
+html body .ev3-btn,html body .pc .padd{font-weight:600!important}
+html body #elvon-ai-banner{background:linear-gradient(135deg,#1C0B0D,#121216 60%)!important;border:1px solid rgba(229,50,45,.35)!important;border-radius:24px!important}
+html body #elvon-ai-banner h2{color:#fff!important}html body #elvon-ai-banner p{color:#B4B4BC!important}
+/* وصل جديد */
+#ev-new .ev-new-badge,.ev-badge{border-radius:999px}
+/* ===== Liquid Glass (بحال iOS الجديد): شريط التنقل والهيدر شفافين ===== */
+@media(max-width:1023px){
+html body #bottom-nav{inset-inline:14px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;padding:6px!important;border-radius:30px!important;border:1px solid rgba(255,255,255,.2)!important;
+background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05))!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.07),0 18px 44px rgba(0,0,0,.38)!important}
+html[data-theme="day"] body #bottom-nav{background:linear-gradient(180deg,rgba(40,40,46,.62),rgba(20,20,24,.48))!important}
+html body #bottom-nav button{background:transparent!important;color:rgba(255,255,255,.8)!important;border-radius:24px!important;-webkit-tap-highlight-color:transparent;transition:background .3s,color .3s,box-shadow .3s}
+html body #bottom-nav button svg{transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
+html body #bottom-nav button:active svg{transform:scale(1.3)}
+html body #bottom-nav button.on,html body #bottom-nav button.active{color:#fff!important;background:linear-gradient(180deg,rgba(255,92,84,.62),rgba(218,41,28,.42))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px rgba(229,50,45,.3)!important}
+html body #bottom-nav button.on svg,html body #bottom-nav button.active svg{transform:scale(1.14)}
+}
+html[data-theme="night"] body header.glass-header{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04))!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 36px rgba(0,0,0,.4)!important}
+/* ===== مرجع التصميم: شريط التنقل + كاروسيل + شريط الثقة + قلب المفضلة ===== */
+.ev3-featwrap{position:relative;width:100%}
+.ev3-featwrap::before{content:"";position:absolute;inset:-5% -3%;border-radius:50%;border:2px solid rgba(229,50,45,.5);box-shadow:0 0 70px rgba(229,50,45,.4),inset 0 0 70px rgba(229,50,45,.18);pointer-events:none;z-index:0}
+.ev3-featwrap .ev3-feat{position:relative;z-index:1}
+.ev3-feat.sw{opacity:.0;transform:scale(.97)}
+.ev3-feat{transition:opacity .18s,transform .18s}
+.ev3-arr{display:none;position:absolute;top:44%;z-index:3;width:42px;height:42px;border-radius:50%;align-items:center;justify-content:center;color:#fff;background:rgba(10,10,14,.62);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .2s,transform .2s}
+.ev3-arr svg{width:20px;height:20px}
+.ev3-arr:hover{background:rgba(229,50,45,.85)}.ev3-arr:active{transform:scale(.92)}
+.ev3-arr.prev{inset-inline-end:6px}.ev3-arr.next{inset-inline-start:6px}
+.ev3-featwrap.multi .ev3-arr{display:flex}
+.ev3-dots{display:flex;gap:6px;justify-content:center;margin-top:12px;min-height:7px}
+.ev3-dots i{width:7px;height:7px;border-radius:999px;background:rgba(255,255,255,.28);transition:width .3s,background .3s}
+.ev3-dots i.on{width:22px;background:#E5322D}
+/* شريط الثقة */
+.ev-trust{display:grid;grid-template-columns:repeat(2,1fr);border:1px solid rgba(255,255,255,.09);border-radius:22px;background:linear-gradient(180deg,#14141A,#0E0E12);overflow:hidden}
+.ev-tr{display:flex;align-items:center;gap:12px;padding:16px 14px;text-align:start;color:#fff;background:transparent;border:0;border-inline-start:1px solid rgba(255,255,255,.07);border-top:1px solid rgba(255,255,255,.07);cursor:default}
+.ev-tr:nth-child(-n+2){border-top:0}.ev-tr:nth-child(odd){border-inline-start:0}
+button.ev-tr{cursor:pointer;transition:background .2s}button.ev-tr:hover{background:rgba(229,50,45,.1)}
+.ev-tr svg{width:30px;height:30px;color:#E5322D;flex:none}
+.ev-tr b{display:block;font-size:13px;font-weight:600;color:#fff;line-height:1.4}
+.ev-tr span{display:block;font-size:11.5px;color:#9C9CA6;margin-top:2px;line-height:1.4}
+@media(min-width:900px){.ev-trust{grid-template-columns:repeat(4,1fr)}.ev-tr{border-top:0!important;border-inline-start:1px solid rgba(255,255,255,.07)!important;padding:20px 22px}.ev-tr:first-child{border-inline-start:0!important}.ev-tr b{font-size:15px}.ev-tr span{font-size:12.5px}}
+/* شريط التنقل (كومبيوتر فقط) */
+.ev-nav{display:none}
+@media(min-width:1024px){.ev-nav{display:block;border-top:1px solid rgba(255,255,255,.08)}.ev-nav-in{max-width:80rem;margin:0 auto;padding:0 24px;display:flex;gap:6px;justify-content:center}
+.ev-nav button{position:relative;padding:13px 16px;font-size:14px;font-weight:500;color:#D4D4DA;background:transparent;border:0;transition:color .2s}
+.ev-nav button::after{content:"";position:absolute;inset-inline:14px;bottom:0;height:2px;background:#E5322D;border-radius:2px;transform:scaleX(0);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.ev-nav button:hover{color:#fff}.ev-nav button:hover::after,.ev-nav button.on::after{transform:scaleX(1)}.ev-nav button.on{color:#fff;font-weight:600}}
+/* قلب المفضلة + شارة التخفيض */
+.pc .pw{position:absolute;bottom:8px;inset-inline-end:8px;z-index:3;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(10,10,14,.72);border:1px solid rgba(255,255,255,.22);transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}
+.pc .pw svg{width:17px;height:17px;fill:none;stroke:currentColor}
+.pc .pw:active{transform:scale(.85)}
+.ev-fly-heart{position:fixed;left:0;top:0;width:34px;height:34px;z-index:120;pointer-events:none;will-change:transform}.ev-fly-heart svg{width:100%;height:100%;display:block;fill:#E5322D;stroke:#fff;stroke-width:1.5}
+.pc .pw.on{color:#FF4D55;background:rgba(229,50,45,.18);border-color:rgba(229,50,45,.55)}.pc .pw.on svg{fill:currentColor}
+html body .pc .pi .v2-off{background:linear-gradient(135deg,#F0403A,#C8201A)!important;color:#fff!important;border-radius:10px!important;font-weight:700;box-shadow:0 4px 12px rgba(229,50,45,.35)!important}
+@media(prefers-reduced-motion:reduce){.ev3-feat{transition:none}}
+/* تبسيط الأعلى: حيدنا الشريط الفوقاني (المزايا) */
+.ev-benefits{display:none!important}
+/* ===== iOS Liquid Glass (مرجع الفيديو): بحث زجاجي، شيبس، كارت سينمائي، شيت ديال المنتج، FAB وسط ===== */
+html[data-theme="night"]{--g-bg:rgba(255,255,255,.075);--g-bd:rgba(255,255,255,.17);--g-tx:#fff;--g-mute:rgba(255,255,255,.62);--g-hi:rgba(255,255,255,.4)}
+html[data-theme="day"]{--g-bg:rgba(255,255,255,.7);--g-bd:rgba(17,17,20,.09);--g-tx:#111114;--g-mute:rgba(17,17,20,.6);--g-hi:rgba(255,255,255,.9)}
+@keyframes evSheet{from{opacity:.4;transform:translateY(70px)}to{opacity:1;transform:none}}
+@media(max-width:1023px){
+/* خلفية فيها ألوان باش الزجاج يبان */
+html[data-theme="night"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(520px 360px at 90% -4%,rgba(229,50,45,.32),transparent 70%),radial-gradient(460px 340px at -8% 30%,rgba(255,122,69,.16),transparent 70%),radial-gradient(520px 420px at 70% 78%,rgba(168,26,16,.2),transparent 72%);background-repeat:no-repeat}
+/* هيدر: سطر وحد: الشعار + العجلة + البحث + الأيقونات */
+html body header.glass-header #search-wrap{flex:1 1 auto!important;min-width:0;max-width:none!important;margin:0 8px!important}
+html body header.glass-header #main-search-input{height:42px!important;border-radius:21px!important;font-size:13px!important;padding-inline:14px 44px!important;background:var(--g-bg)!important;border:1px solid var(--g-bd)!important;box-shadow:inset 0 1px 0 var(--g-hi)!important;color:var(--g-tx)!important}
+html body header.glass-header #search-wrap .sbtn{left:4px!important;right:auto!important;top:50%;transform:translateY(-50%);width:34px!important;height:34px!important;border-radius:50%!important;background:linear-gradient(135deg,#F0403A,#C8201A)!important;color:#fff!important;box-shadow:0 4px 14px rgba(229,50,45,.4)}
+/* شيبس الأقسام زجاجية */
+.cat-tile{width:78px!important;padding:11px 6px 9px!important;border-radius:22px!important;background:var(--g-bg)!important;border:1px solid var(--g-bd)!important;box-shadow:inset 0 1px 0 var(--g-hi);transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .25s}
+.cat-tile .ct-ic{width:auto!important;height:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:25px!important}
+.cat-tile .ct-ic svg{width:26px!important;height:26px!important}
+html body .cat-tile .ct-lb,html body .cat-tile span{color:var(--g-mute)!important;font-weight:600!important;font-size:11px!important}
+.cat-tile:active{transform:scale(.94)}
+.cat-tile.on,.cat-tile.active{background:linear-gradient(180deg,rgba(255,92,84,.5),rgba(218,41,28,.28))!important;border-color:rgba(255,120,110,.6)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px rgba(229,50,45,.28)!important;position:relative}
+.cat-tile.on .ct-lb,.cat-tile.active .ct-lb,.cat-tile.on span{color:var(--g-tx)!important}
+.cat-tile.on::after{content:"";position:absolute;bottom:-5px;left:50%;width:18px;height:3px;margin-left:-9px;border-radius:3px;background:#FF5A52}
+/* الكارت السينمائي (المنتج المميز) */
+html[data-theme="night"] body .ev3-hero{background:transparent!important;border:0!important;box-shadow:none!important;padding:6px 0 0!important}
+html[data-theme="night"] body .ev3-hero::before{display:none!important}
+html body .ev3-feat{border-radius:30px!important;border:1px solid var(--g-bd)!important;box-shadow:0 24px 60px rgba(0,0,0,.45)!important;min-height:0!important}
+html body .ev3-feat.on img{aspect-ratio:4/5!important;max-height:none!important;width:100%}
+html body .ev3-feat .cap{inset-inline:0!important;bottom:0!important;border:0!important;border-radius:0!important;padding:56px 18px 18px!important;background:linear-gradient(180deg,transparent,rgba(0,0,0,.78))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .ev3-feat .cap b{font-size:17px!important;font-weight:600!important;-webkit-line-clamp:2!important;color:#fff!important}
+html body .ev3-feat .cap em{padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:15px!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+html body .ev3-featwrap::before{display:none}
+/* بطاقات المنتجات زجاجية */
+html body .pc{border-radius:26px!important;background:var(--g-bg)!important;border:1px solid var(--g-bd)!important;box-shadow:inset 0 1px 0 var(--g-hi)!important}
+html body .pc .pi{border-radius:20px!important}
+/* شريط التنقل: الزر الوسطي (بحث) FAB مرفوع */
+html body #bottom-nav button:nth-child(3){font-size:0!important;width:62px;height:62px;margin:-26px auto 0;border-radius:50%!important;background:linear-gradient(145deg,#FF5A52,#C8201A)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 12px 30px rgba(229,50,45,.55)!important;color:#fff!important;min-height:0!important;align-self:center}
+html body #bottom-nav button:nth-child(3) svg{width:26px;height:26px;margin:0}
+/* صفحة المنتج: شيت يطلع فوق الصورة */
+html body #product-view{padding:0!important;margin-top:-6px}
+html body #product-view>.grid{gap:0!important}
+html body #product-view>.grid>*{min-width:0!important}
+html body #product-view .pdp-gal{margin-inline:0!important;width:100%}
+html body #product-view .pdp-gal,html body #product-view .pdp-gal>.flex,html body #product-view .pdp-main{min-width:0!important;max-width:100%}
+html body #product-view .pdp-main img{max-width:100%}
+html body #product-view .pdp-gal{position:relative;border:0!important;background:transparent!important;border-radius:0!important;padding:0!important}
+html body #product-view .pdp-gal>div.sm\:hidden{position:absolute;bottom:52px;inset-inline:14px;margin:0!important;z-index:3;padding:6px;border-radius:20px;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html body #product-view .pdp-main{border:0!important;border-radius:0 0 0 0!important;aspect-ratio:1/1.08!important}
+html body #product-view .pdp-main>button:first-child{top:calc(12px + env(safe-area-inset-top))!important;width:42px!important;height:42px!important;background:rgba(255,255,255,.22)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.4)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)!important}
+html body #product-view>.grid>div:nth-child(2){margin-top:-38px;position:relative;z-index:2;animation:evSheet .6s cubic-bezier(.32,.72,0,1) both}
+html body #product-view>.grid>div:nth-child(2)>div{border-radius:32px 32px 0 0!important;border-width:1px 0 0!important;padding-top:26px!important;background:var(--g-bg)!important;-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%)}
+html body #product-view>.grid>div:nth-child(2)>div::before{content:"";position:absolute;top:9px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:5px;background:var(--g-mute);opacity:.5}
+html body #product-view>.grid>div:nth-child(3){position:relative;z-index:2}
+html body #product-view>.grid>div:nth-child(3)>div,html body #product-view>.grid>div:nth-child(3)>details{border-radius:0!important;border-width:0 0 1px!important;background:var(--g-bg)!important}
+html body #product-view>div:last-child{padding:16px 12px 8px}
+}
+@media(prefers-reduced-motion:reduce){html body #product-view>.grid>div:nth-child(2){animation:none}}
+/* زر الوضع ليلي/نهاري */
+#theme-toggle{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:14px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.12);transition:background .2s,transform .15s}
+#theme-toggle:hover{background:rgba(255,255,255,.08)}
+#theme-toggle svg{width:20px;height:20px}
+html[data-theme="night"] #theme-toggle .ic-moon{display:none}
+html[data-theme="day"] #theme-toggle .ic-sun{display:none}
+/* الهيرو: غير كارت المنتج المميز (بلا نص) */
+@media(max-width:1023px){html body .ev3-feat:not(.off){aspect-ratio:4/5}html body .ev3-feat img{animation:none!important}}
+html body .ev3-hero{grid-template-columns:1fr!important;justify-items:center}
+html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
+/* اقتراحات البحث ف الهاتف: لوحة ثابتة تحت الهيدر (كانت أعرض من الشاشة وكتوسع الصفحة ف أندرويد) */
+@media(max-width:1023px){
+#search-suggest{position:fixed!important;inset-inline:10px!important;width:auto!important;min-width:0!important;max-width:none!important;top:120px;max-height:52vh!important;margin:0!important}
+}
+/* شريط التنقل ف الهاتف: 4 أزرار (عروض البرق، المفضلة، تتبع الطلب، ELVON AI) */
+@media(max-width:1023px){
+.ev-nav{display:block!important;border-top:1px solid var(--g-bd)}
+.ev-nav-in{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px 8px 6px;max-width:none}
+.ev-nav button:nth-child(1),.ev-nav button:nth-child(2),.ev-nav button:nth-child(4){display:none!important}
+.ev-nav button{padding:9px 2px!important;font-size:12.5px!important;font-weight:600!important;color:var(--g-mute)!important;white-space:nowrap;border-radius:12px}
+.ev-nav button.on,.ev-nav button:active{color:var(--g-tx)!important}
+.ev-nav button{position:relative}
+.ev-nav button::after{content:"";position:absolute;inset-inline:18%;bottom:0;height:3px;border-radius:3px;background:#E5322D;box-shadow:0 0 10px rgba(229,50,45,.7);transform:scaleX(0);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.ev-nav button.on::after{transform:scaleX(1)}
+}
+/* ---- وضوح الموقع: كيفاش كتطلب + سلة سريعة + خطوات الطلب ---- */
+.ev-how{border:1px solid var(--n-line,rgba(255,255,255,.12));border-radius:18px;padding:14px 14px 12px;background:var(--n-s2,rgba(255,255,255,.04));text-align:center}
+.ev-how-h{font:800 17px/1.35 'Alexandria','IBM Plex Sans Arabic',sans-serif;margin:0 0 4px;color:inherit}
+.ev-how-p{font:500 12.5px/1.6 'IBM Plex Sans Arabic',sans-serif;margin:0 0 10px;opacity:.8}
+.ev-how-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.ev-how-steps li{display:flex;flex-direction:column;align-items:center;gap:6px;font:700 12px/1.4 'IBM Plex Sans Arabic',sans-serif}
+.ev-how-steps li b{width:26px;height:26px;border-radius:50%;background:#E5322D;color:#fff;display:flex;align-items:center;justify-content:center;font:800 13px/1 Sora,sans-serif}
+.ev-how-steps li small{display:block;font:500 10.5px/1.45 'IBM Plex Sans Arabic',sans-serif;opacity:.7;margin-top:2px}
+html[data-theme="day"] .ev-how{background:#fff;border-color:rgba(0,0,0,.1)}
+@media(min-width:640px){.ev-how{padding:18px}.ev-how-h{font-size:22px}.ev-how-steps li{font-size:13px}.ev-how-steps li small{font-size:12px}}
+#ev-cartbar{position:fixed;inset-inline:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:44;display:none;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:16px;background:#E5322D;color:#fff;font:800 13px/1.3 'IBM Plex Sans Arabic',sans-serif;box-shadow:0 8px 24px rgba(229,50,45,.4);border:0;cursor:pointer}
+#ev-cartbar.on{display:flex}
+#ev-cartbar span:last-child{white-space:nowrap}
+@media(min-width:1024px){#ev-cartbar{display:none!important}}
+.ck-step{font:800 12px/1.4 'IBM Plex Sans Arabic',sans-serif;color:#E5322D;margin:8px 0 2px;display:flex;gap:6px;align-items:center}
+.ck-step b{width:18px;height:18px;border-radius:50%;background:#E5322D;color:#fff;display:inline-flex;align-items:center;justify-content:center;font:800 10px/1 Sora,sans-serif}
+.hwheel,#theme-toggle{position:relative}
+@media(max-width:639px){.hwheel::after,#theme-toggle::after{display:block;position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);font:600 8.5px/1 'IBM Plex Sans Arabic',sans-serif;white-space:nowrap;opacity:.75;pointer-events:none}.hwheel::after{content:"الجائزة"}#theme-toggle::after{content:"الوضع"}}
+/* الفوتر أبيض ف الوضع النهاري */
+html[data-theme="day"] body #support-section>div{background:#fff!important;border:1px solid rgba(17,17,20,.1)!important}
+html[data-theme="day"] body #support-section :is(h3,h4){color:#111114!important}
+html[data-theme="day"] body #support-section h3 span{color:#DC0A14!important}
+html[data-theme="day"] body #support-section :is(p,#secret-tap,.text-zinc-400,.text-zinc-400 button){color:#55555E!important}
+html[data-theme="day"] body #support-section .border-t{border-color:rgba(17,17,20,.1)!important}
+/* ===== زر الدعم ف بلاصة السلة (موبايل): السلة ولات عائمة ===== */
+#support-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:14px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.12);transition:background .2s}
+#support-btn:hover{background:rgba(255,255,255,.08)}
+#support-btn svg{width:21px;height:21px}
+html[data-theme="day"] body #support-btn{background:#f1f1f4!important;border:1px solid rgba(17,17,20,.1)!important}
+@media(max-width:639px){
+#support-btn::after{content:"الدعم";position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);font:600 8.5px/1 'IBM Plex Sans Arabic',sans-serif;white-space:nowrap;opacity:.75;pointer-events:none}
+.glass-header .hcart{display:none}
+body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+#toast-container{bottom:calc(112px + env(safe-area-inset-bottom))!important}
+}
+/* ===== السلة العائمة + الجائزة العائمة ===== */
+#float-cart{position:fixed;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:46;display:flex;flex-direction:column;align-items:center;width:78px;padding:0;background:none;border:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#float-cart.drag{cursor:grabbing}#float-cart.drag .fc-c{transform:scale(1.07)}
+#float-cart .fc-c{width:62px;height:62px;border-radius:50%;background:#fff;color:#111114;border:3px solid #E5322D;box-shadow:0 8px 22px rgba(17,17,20,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:transform .15s}
+#float-cart .fc-c svg{width:24px;height:24px;color:#111114}
+#float-cart .fc-c b{font:700 10.5px/1.2 'IBM Plex Sans Arabic',sans-serif;color:#111114}
+#float-cart .fc-n{position:absolute;top:-4px;right:3px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#E5322D;color:#fff;border:2px solid #fff;font:800 11px/18px Sora,sans-serif;text-align:center}
+#float-cart .fc-p{margin-top:-9px;position:relative;max-width:78px;padding:4px 8px;border-radius:999px;background:#E5322D;color:#fff;font:700 10.5px/1.3 'IBM Plex Sans Arabic',sans-serif;white-space:nowrap}
+#float-cart .fc-p.free{background:#13803C}
+#float-cart .hidden{display:none}
+@media(min-width:1024px){#float-cart{display:none}}
+#float-gift{position:fixed;left:12px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:45}
+#float-gift.off,body:has(#product-view:not(.hidden)) #float-gift{display:none}
+#float-gift .fg-b{display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer}
+#float-gift .fg-i{font-size:50px;line-height:1;filter:drop-shadow(0 5px 10px rgba(17,17,20,.3))}
+#float-gift .fg-p{margin-top:-8px;position:relative;padding:4px 12px;border-radius:999px;background:#E5322D;color:#fff;font:700 12px/1.4 'IBM Plex Sans Arabic',sans-serif}
+#float-gift .fg-x{position:absolute;top:-16px;right:-20px;width:36px;height:36px;padding:0;border:0;background:none;color:#fff;font:700 10px/1 sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#float-gift .fg-x::before{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:rgba(17,17,20,.6);z-index:-1}
+@media(min-width:640px){#float-gift{bottom:96px;left:16px}}
+.sp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;padding:6px 0 4px}
+.sp-it{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:inherit;text-decoration:none}
+.sp-it b{font:700 12.5px/1.4 'IBM Plex Sans Arabic',sans-serif;color:#fff}
+html[data-theme="day"] .sp-it b{color:#111114}
+html body .sp-it span,html body .sp-it span svg{color:#fff!important}
+.sp-it:active span{transform:scale(.94)}
+/* ===== الوضع النهاري = موقع أبيض كامل (هيدر وتنقل وأزرار فاتحين) ===== */
+html[data-theme="day"] body header.glass-header{background:rgba(255,255,255,.92)!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;border:1px solid rgba(17,17,20,.08)!important;box-shadow:0 4px 18px rgba(17,17,20,.07)!important}
+html[data-theme="day"] body .glass-header #main-search-input{background:#f1f1f4!important;color:#111114!important;border:1px solid rgba(17,17,20,.1)!important}
+html[data-theme="day"] body .glass-header #main-search-input::placeholder{color:#6b6b73!important}
+html[data-theme="day"] body .glass-header #main-search-input:focus{background:#fff!important;border-color:#E5322D!important}
+html[data-theme="day"] body .glass-header #search-wrap .sbtn{color:#fff!important}
+html[data-theme="day"] body .glass-header button:not(.sbtn),html[data-theme="day"] body .glass-header i,html[data-theme="day"] body .glass-header svg:not(.sbtn svg){color:#111114!important}
+html[data-theme="day"] body .glass-header .hwheel,html[data-theme="day"] body #theme-toggle{background:#f1f1f4!important;border:1px solid rgba(17,17,20,.1)!important}
+html[data-theme="day"] .hwheel::after,html[data-theme="day"] #theme-toggle::after{color:#111114}
+html[data-theme="day"] .ev-nav{border-top:1px solid rgba(17,17,20,.08)!important}
+html[data-theme="day"] .ev-nav button{color:#44444c!important}
+html[data-theme="day"] .ev-nav button.on,html[data-theme="day"] .ev-nav button:active{color:#111114!important}
+html[data-theme="day"] body #bottom-nav{background:rgba(255,255,255,.92)!important;border:1px solid rgba(17,17,20,.1)!important;box-shadow:0 10px 30px rgba(17,17,20,.14)!important}
+html[data-theme="day"] body #bottom-nav button{color:#44444c!important}
+html[data-theme="day"] body #bottom-nav button.on,html[data-theme="day"] body #bottom-nav button.active{color:#E5322D!important;background:rgba(229,50,45,.1)!important;box-shadow:none!important}
+html[data-theme="day"] body::before{display:none!important}
+html[data-theme="day"] body .ev3-hero{background:transparent!important}
+html[data-theme="day"] .ev3-feat{background:#f4f4f6!important;border:1px solid rgba(17,17,20,.08)}
+.ev3-feat::before{letter-spacing:0!important;font-family:'IBM Plex Sans Arabic',sans-serif!important;font-size:11px!important;padding:5px 10px!important}
+body:has(#product-view:not(.hidden)) #ev-cartbar{display:none!important}
+html[data-theme="day"] #sticky-buy{background:rgba(255,255,255,.96)!important;border-top:1px solid rgba(17,17,20,.1)!important;box-shadow:0 -6px 20px rgba(17,17,20,.08)}
+html[data-theme="day"] body #sticky-buy #sticky-name{color:#6b6b74!important}
+html[data-theme="day"] body #sticky-buy #sticky-price{color:#E5322D!important}
+html[data-theme="day"] body #sticky-buy #sticky-cart{color:#111114!important;border-color:rgba(17,17,20,.35)!important;background:#fff!important}
+/* صفحة المنتج: السلة العائمة كتغطي السمية، وكاين شريط الشراء */
+body:has(#product-view:not(.hidden)) #float-cart{display:none!important}
+html[data-theme="day"] #sticky-name{color:#44444c!important}
+html[data-theme="day"] #sticky-cart{background:#fff!important;color:#111114!important;border:1px solid rgba(17,17,20,.25)!important}
+html[data-theme="day"] .ev-pause{background:rgba(255,255,255,.9)!important;color:#111114!important;border-color:rgba(17,17,20,.15)!important}
+
+/* ===== قائمة الهيدر (بلاصة الدعم): عروض البرق، المفضلة، تتبع الطلب، ELVON AI، الدعم ===== */
+#ev-menu-wrap{position:relative}
+#ev-menu-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:14px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.12);transition:background .2s}
+#ev-menu-btn:hover,#ev-menu-btn[aria-expanded="true"]{background:rgba(255,255,255,.08)}
+#ev-menu-btn svg{width:21px;height:21px}
+html[data-theme="day"] body #ev-menu-btn{background:#f1f1f4!important;border:1px solid rgba(17,17,20,.1)!important;color:#111114!important}
+#ev-menu{position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:80;min-width:200px;padding:6px;border-radius:16px;background:rgba(18,18,22,.97);border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 40px rgba(0,0,0,.35);transform-origin:top left;animation:evMenuIn .18s ease-out}
+#ev-menu[hidden]{display:none}
+#ev-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;border-radius:11px;background:transparent;color:#ECECF0;font-size:14px;font-weight:600;text-align:start}
+#ev-menu button span{width:22px;text-align:center;font-size:15px}
+#ev-menu button:hover,#ev-menu button:focus-visible{background:rgba(229,50,45,.14);color:#fff;outline:none}
+html[data-theme="day"] #ev-menu{background:#fff;border:1px solid rgba(17,17,20,.1);box-shadow:0 18px 40px rgba(17,17,20,.14)}
+html[data-theme="day"] #ev-menu button{color:#111114}
+html[data-theme="day"] #ev-menu button:hover,html[data-theme="day"] #ev-menu button:focus-visible{background:rgba(229,50,45,.08);color:#C91F1A}
+@keyframes evMenuIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#ev-menu{animation:none}}
+@media(max-width:639px){
+#ev-menu-btn::after{content:"القائمة";position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);font:600 8.5px/1 'IBM Plex Sans Arabic',sans-serif;white-space:nowrap;opacity:.75;pointer-events:none}
+.ev-nav{display:none!important}
+}
+
+/* ===== السلة: منتجات واضحين + زر تأكيد الطلب لتحت ===== */
+#cart-items-container{display:flex;flex-direction:column;gap:0}
+#cart-panel .ci{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+#cart-panel .ci:last-child{border-bottom:0}
+#cart-panel .ci-img{position:relative;flex:0 0 104px;width:104px;height:104px;padding:0;border:0;border-radius:14px;overflow:hidden;background:#fff}
+#cart-panel .ci-img img{width:100%;height:100%;object-fit:cover}
+#cart-panel .ci-low{position:absolute;inset-inline:6px;bottom:6px;padding:3px 6px;border-radius:999px;background:#E5322D;color:#fff;font:700 10.5px/1.3 'IBM Plex Sans Arabic',sans-serif;text-align:center}
+#cart-panel .ci-b{flex:1;min-width:0;display:flex;flex-direction:column}
+#cart-panel .ci-top{display:flex;gap:6px;align-items:flex-start}
+#cart-panel .ci-name{flex:1;min-width:0;margin:0;font-size:13.5px;font-weight:600;line-height:1.45;color:#ECECF0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#cart-panel .ci-del{flex:0 0 30px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:#9A9AA4;padding:0}
+#cart-panel .ci-del svg{width:19px;height:19px}
+#cart-panel .ci-off{margin:auto 0 0;padding-top:6px;display:flex;gap:6px;align-items:baseline;font-size:14px}
+#cart-panel .ci-off b{color:#E5322D;font-weight:800}
+#cart-panel .ci-off s{color:#9A9AA4;font-weight:600}
+#cart-panel .ci-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px}
+#cart-panel .ci-off+.ci-row{margin-top:2px;padding-top:0}
+#cart-panel .ci-price{margin:0;font-family:Sora,'IBM Plex Sans Arabic',sans-serif;font-size:22px;font-weight:800;color:#fff;line-height:1.2}
+#cart-panel .ci-price.hot{color:#E5322D}
+#cart-panel .ci-price small{font-size:12px;font-weight:700}
+#cart-panel .ci-qty{display:flex;align-items:center;border:1px solid rgba(255,255,255,.16);border-radius:10px;overflow:hidden}
+#cart-panel .ci-qty button{width:34px;height:34px;border:0;background:none;color:inherit;font-size:18px;font-weight:700;color:#ECECF0}
+#cart-panel .ci-qty span{min-width:26px;text-align:center;font-weight:800;color:#fff}
+#cart-bar{display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.1);background:#0E0E12}
+#cart-bar[hidden]{display:none}
+#cart-bar .cb-tot{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+#cart-bar .cb-tot s{color:#9A9AA4;font-size:12.5px;font-weight:600}
+#cart-bar .cb-tot b{color:#E5322D;font-family:Sora,'IBM Plex Sans Arabic',sans-serif;font-size:20px;font-weight:800;white-space:nowrap}
+#cart-bar .cb-tot small{color:#9A9AA4;font-size:11px}
+#cb-go{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:8px 10px;border:0;border-radius:999px;background:linear-gradient(135deg,#F0453F,#C91F1A);color:#fff;box-shadow:0 8px 22px rgba(229,50,45,.35);transition:transform .15s}
+#cb-go:active{transform:scale(.97)}
+#cb-go b{font-size:15px;font-weight:800;line-height:1.3}
+#cb-go small{font-size:11.5px;opacity:.9}
+#cb-save{position:absolute;top:-13px;inset-inline-end:14px;padding:2px 9px;border-radius:999px;background:#16A34A;color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
+html[data-theme="day"] #cart-panel .ci{border-bottom-color:rgba(17,17,20,.08)}
+html[data-theme="day"] #cart-panel .ci-img{background:#f4f4f6}
+html[data-theme="day"] #cart-panel .ci-name{color:#26262c}
+html[data-theme="day"] #cart-panel .ci-price{color:#111114}
+html[data-theme="day"] #cart-panel .ci-price.hot{color:#E5322D}
+html[data-theme="day"] #cart-panel .ci-qty{border-color:rgba(17,17,20,.16)}
+html[data-theme="day"] #cart-panel .ci-qty button,html[data-theme="day"] #cart-panel .ci-qty span{color:#111114}
+html[data-theme="day"] #cart-bar{background:#fff;border-top-color:rgba(17,17,20,.1);box-shadow:0 -8px 24px rgba(17,17,20,.06)}
+@media(prefers-reduced-motion:reduce){#cb-go{transition:none}}
+#checkout-form button[data-via="site"]{display:none!important}
+#cart-panel .ci-off{justify-content:flex-end}
+
+/* ===== صفحة المنتج ف التيليفون: صور كبار كيتسحبو بالصبع + عداد 3/7 (بحال تطبيقات التسوق) ===== */
+.pdp-track,.pdp-share{display:none}
+@media(max-width:639px){
+html body #product-view .pdp-gal>div.sm\:hidden{display:none!important}
+html body #product-view .pdp-main{aspect-ratio:1/1.1!important;cursor:default}
+html body #product-view .pdp-main #detail-main-img{display:none}
+html body #product-view .pdp-track{display:flex;position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+html body #product-view .pdp-track::-webkit-scrollbar{display:none}
+html body #product-view .pdp-track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;scroll-snap-stop:always;-webkit-user-select:none;user-select:none}
+html body #product-view .pdp-share{display:flex;position:absolute;z-index:10;top:calc(12px + env(safe-area-inset-top));left:12px;width:42px;height:42px;align-items:center;justify-content:center;border-radius:50%;color:#fff;background:rgba(17,17,20,.32);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.35)}
+html body #product-view .pdp-share svg{width:20px;height:20px}
+html body #product-view .pdp-main>button:first-child{background:rgba(17,17,20,.32)!important}
+html body #product-view #detail-img-count{z-index:5;left:auto!important;right:14px;bottom:44px!important;padding:5px 12px!important;border-radius:999px;background:rgba(17,17,20,.62)!important;font:700 13px/1.2 Sora,sans-serif!important;letter-spacing:.02em}
+html body #product-view>.grid>div:nth-child(2){margin-top:-28px}
+}
+
+/* "وصل جديد": بلاصة محجوزة حتى يوصلو المنتجات (باش الصفحة ما تقفزش ف التيليفون) */
+#ev-new.ev-wait{display:none}
+@media(max-width:639px){#ev-new.ev-wait{display:block!important;min-height:86vw}}
+
+/* الحروف العربية ما خاصهاش تباعد بين الحروف (كتقطع الكلمة) */
+html body .ev-new-tag{font-family:'IBM Plex Sans Arabic','Readex Pro',sans-serif!important;letter-spacing:0!important;font-size:11.5px!important;font-weight:700!important}
+
+/* الهيدر ف التيليفون: شوية بلاصة تحت باش الكتابة "القائمة" و"الوضع" ما تلصقش ف الخط */
+@media(max-width:639px){.glass-header>div>div.h-16{height:4.5rem!important;padding-bottom:6px}}
+
+/* ===== وضع خفيف للتيليفونات الضعيفة (ev-lite): بلا ضبابية وبلا حركات دايمة ===== */
+html.ev-lite *,html.ev-lite *::before,html.ev-lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.12s!important}
+html.ev-lite .ev3-feat.bn img.bn-bg{filter:none!important;opacity:.25}
+html.ev-lite .glass-header,html.ev-lite #ev-menu,html.ev-lite #sticky-buy,html.ev-lite #cart-bar{background:#121217!important}
+html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-menu,html.ev-lite[data-theme="day"] #sticky-buy,html.ev-lite[data-theme="day"] #cart-bar{background:#fff!important}
+/* البطاقات اللي بعاد ما كيترسموش حتى يقربو (كيخفف على كل التيليفونات) */
+#store-products-grid>article{content-visibility:auto;contain-intrinsic-size:auto 330px}
+</style>
+<script>(function(){var d=0;try{d=localStorage.getItem('ev_theme')!=='night'}catch(e){d=1}var n=document.getElementById('ev-night');if(d&&n)n.media='not all';document.documentElement.setAttribute('data-theme',d?'day':'night')})();</script>
+
 </head>
 <body class="antialiased selection:bg-[#DC0A14] selection:text-white pb-16 sm:pb-0">
     <!-- عملة ELVON -->
@@ -598,7 +1323,7 @@ html,body{background-color:var(--v2-bg)!important}
     <!-- حاوية الإشعارات الفورية -->
     <div id="toast-container" class="fixed bottom-20 sm:bottom-6 left-4 z-[110] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- أزرار عائمة سريعة: ELVON AI + واتساب -->
+    <!-- زر عائم: ELVON AI (واتساب ولا ف نافذة الدعم) -->
     <div id="floating-btns" class="fixed bottom-4 left-4 z-40 flex items-center gap-2 transition-all">
         <button onclick="openElvonAiModal()" title="ELVON AI" aria-label="ELVON AI"
                 class="w-14 h-14 rounded-full bg-black border-2 border-[#DC0A14] flex items-center justify-center p-2 shadow-2xl shadow-[#DC0A14]/50 hover:border-[#ff2a33] transition-transform hover:scale-110 active:scale-95">
@@ -612,20 +1337,14 @@ html,body{background-color:var(--v2-bg)!important}
                 <path d="M56 32 L38 55 H50 L42 74 L66 49 H53 Z" fill="#DC0A14"/>
             </svg>
         </button>
-        <a id="floating-wa-btn" href="https://wa.me/212780077716" target="_blank" rel="noopener noreferrer" title="واتساب" aria-label="WhatsApp"
-           class="w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white flex items-center justify-center shadow-2xl shadow-emerald-500/30 transition-transform hover:scale-110 active:scale-95">
-            <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>"/></svg>
-        </a>
     </div>
 
-    <!-- شريط تنقل سفلي (موبايل فقط) -->
-    <nav id="bottom-nav" aria-label="التنقل السريع">
-        <button onclick="bnHome()" id="bn-home" class="on" aria-label="الرئيسية"><span class="ic">🏠</span>الرئيسية</button>
-        <button onclick="bnCats()" aria-label="الأقسام"><span class="ic">🧭</span>الأقسام</button>
-        <button onclick="toggleCartDrawer(true)" aria-label="السلة"><span class="ic">🛒</span>السلة<span id="bn-cart-badge" class="bdg hidden">0</span></button>
-        <button onclick="openElvonAiModal()" aria-label="ELVON AI"><span class="ic">✨</span>مساعد AI</button>
-        <button onclick="openWalletModal()" aria-label="عجلة الحظ"><span class="ic">🎡</span>عجلة الحظ</button>
-    </nav>
+    <!-- السلة العائمة (الزبون كيجرها فين ما بغا) + الجائزة العائمة -->
+    <button type="button" id="float-cart" onclick="toggleCartDrawer(true)" aria-label="السلة">
+        <span class="fc-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.6a1.6 1.6 0 0 0 1.6 1.3h8.7a1.6 1.6 0 0 0 1.6-1.2L21.5 8H6.2"/></svg><b>السلة</b></span>
+        <span id="bn-cart-badge" class="fc-n hidden">0</span>
+        <span id="fc-pill" class="fc-p hidden"></span>
+    </button>
 
     <!-- شريط المزايا (v2) -->
     <div class="ev-benefits py-1.5 px-3">
@@ -656,7 +1375,6 @@ html,body{background-color:var(--v2-bg)!important}
                         <div class="text-[10px] text-zinc-400 font-bold" data-i18n="citySubtitle">طنجة، المغرب • الهواتف والإكسسوارات</div>
                     </div>
                 </div>
-                <button onclick="openWalletModal()" class="hwheel sm:hidden" title="عجلة الحظ" aria-label="عجلة الحظ"><span aria-hidden="true">🎡</span></button>
 
                 <!-- شريط البحث الذكي (وسط) -->
                 <div id="search-wrap" dir="rtl" class="relative flex-1 max-w-xl mx-auto">
@@ -691,7 +1409,7 @@ html,body{background-color:var(--v2-bg)!important}
                         </div>
                     </div>
 
-                    <button onclick="openWalletModal()" class="hidden sm:flex relative h-10 min-w-10 px-2 items-center justify-center gap-1 rounded-xl bg-elvon-card hover:bg-elvon-cardHover border border-amber-400/40 text-white transition-all" title="عجلة الحظ" aria-label="عجلة الحظ">
+                    <button onclick="openWalletModal()" class="hidden relative h-10 min-w-10 px-2 items-center justify-center gap-1 rounded-xl bg-elvon-card hover:bg-elvon-cardHover border border-amber-400/40 text-white transition-all" title="عجلة الحظ" aria-label="عجلة الحظ">
                         <span class="text-xl leading-none" aria-hidden="true">🎡</span>
                         <span class="hidden md:inline text-xs font-black text-zinc-200 pl-1">عجلة الحظ</span>
                         <span id="coin-badge" class="hidden text-xs font-black text-amber-300 pl-0.5"></span>
@@ -702,6 +1420,25 @@ html,body{background-color:var(--v2-bg)!important}
                         <span>ELVON AI</span>
                     </button>
 
+                    <button id="theme-toggle" type="button" onclick="evSetTheme()" aria-label="تبديل الوضع ليلي/نهاري" title="الوضع ليلي / نهاري">
+                        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    </button>
+
+                    <div id="ev-menu-wrap">
+                    <button id="ev-menu-btn" type="button" onclick="evMenu()" title="القائمة" aria-label="القائمة" aria-haspopup="menu" aria-expanded="false" aria-controls="ev-menu">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+                    </button>
+                    <div id="ev-menu" role="menu" hidden>
+                        <button type="button" role="menuitem" onclick="evMenu(0);filterByDeal('lightning')"><span>⚡</span>عروض البرق</button>
+                        <button type="button" role="menuitem" id="ev-menu-wish" onclick="evMenu(0);openWishlistModal()"><span>♡</span>المفضلة</button>
+                        <button type="button" role="menuitem" onclick="evMenu(0);openWalletModal()"><span>🎡</span>الجائزة</button>
+                        <button type="button" role="menuitem" onclick="evMenu(0);openTrackOrderModal()"><span>📦</span>تتبع الطلب</button>
+                        <button type="button" role="menuitem" onclick="evMenu(0);openElvonAiModal()"><span>✨</span>ELVON AI</button>
+                        <button type="button" role="menuitem" onclick="evMenu(0);openSupportModal()"><span>🎧</span>الدعم</button>
+                    </div>
+                    </div>
+
                     <button onclick="toggleCartDrawer(true)" class="hcart" title="السلة" aria-label="السلة">
                         <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.6a1.6 1.6 0 0 0 1.6 1.3h8.7a1.6 1.6 0 0 0 1.6-1.2L21.5 8H6.2"/></svg>
                         <span id="cart-count-badge">0</span>
@@ -709,6 +1446,15 @@ html,body{background-color:var(--v2-bg)!important}
                 </div>
             </div>
         </div>
+    <nav id="ev-nav" class="ev-nav" aria-label="التنقل الرئيسي"><div class="ev-nav-in">
+        <button type="button" class="on" onclick="bnHome();evNavOn(this)">الرئيسية</button>
+        <button type="button" onclick="bnCats();evNavOn(this)">الأقسام</button>
+        <button type="button" onclick="filterByDeal('lightning');evNavOn(this)">عروض البرق ⚡</button>
+        <button type="button" onclick="filterByDeal('clearance');evNavOn(this)">التخفيضات 🔥</button>
+        <button type="button" id="ev-nav-wish" onclick="openWishlistModal()">المفضلة</button>
+        <button type="button" onclick="openTrackOrderModal()">تتبع الطلب</button>
+        <button type="button" onclick="openElvonAiModal()">ELVON AI ✨</button>
+    </div></nav>
     </header>
 
     <!-- ===================================================================== -->
@@ -719,7 +1465,23 @@ html,body{background-color:var(--v2-bg)!important}
         <!-- بانر كود الخصم المفعل (عجلة الحظ) -->
         <div id="promo-banner" class="hidden" role="status"></div>
 
+        <h1 style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">متجر إكسسوارات الهواتف ف طنجة</h1>
+
+        <!-- Hero (v3) -->
+        <section id="ev3-hero" class="ev3-hero" aria-label="ELVON STORE">
+            <div class="ev3-featwrap" id="ev3-featwrap">
+                <button type="button" id="ev3-feat" class="ev3-feat" aria-label="المنتج المميز"></button>
+                <button type="button" class="ev3-arr prev" onclick="evFeatGo(-1)" aria-label="السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+                <button type="button" class="ev3-arr next" onclick="evFeatGo(1)" aria-label="التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+                <div class="ev3-dots" id="ev3-dots" aria-hidden="true"></div>
+            </div>
+        </section>
+
+
+
         <!-- قسم العروض الحصرية وعروض البرق (24 ساعة) -->
+        <section id="ev-new" class="hidden ev-wait" aria-label="وصل جديد"></section>
+
         <section id="deals-banner-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3">
             <div class="deal-box">
                 <div class="flex items-center justify-between mb-3">
@@ -735,7 +1497,7 @@ html,body{background-color:var(--v2-bg)!important}
                         <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
-                <div id="lightning-deals-row" class="deal-row"></div>
+                <div id="lightning-deals-row" class="deal-row" tabindex="0" role="region" aria-label="عروض البرق"></div>
             </div>
 
             <div class="deal-box">
@@ -752,7 +1514,7 @@ html,body{background-color:var(--v2-bg)!important}
                         <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
-                <div id="clearance-deals-row" class="deal-row"></div>
+                <div id="clearance-deals-row" class="deal-row" tabindex="0" role="region" aria-label="تخفيضات التصفية"></div>
             </div>
         </section>
 
@@ -805,9 +1567,9 @@ html,body{background-color:var(--v2-bg)!important}
                     </select>
                     <select id="price-filter-select" onchange="renderStoreProducts()" class="bg-elvon-card border border-elvon-border text-white text-xs font-bold rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-[#DC0A14]">
                         <option value="all">كل الأسعار</option>
-                        <option value="under-100">أقل من 100 MAD</option>
-                        <option value="100-300">100 - 300 MAD</option>
-                        <option value="over-300">أكثر من 300 MAD</option>
+                        <option value="under-100">أقل من 100 درهم</option>
+                        <option value="100-300">100 - 300 درهم</option>
+                        <option value="over-300">أكثر من 300 درهم</option>
                     </select>
                 </div>
             </div>
@@ -862,7 +1624,7 @@ html,body{background-color:var(--v2-bg)!important}
                     <i data-lucide="hand-coins" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h3 class="text-xs sm:text-sm font-black text-white" data-i18n="codTitle">الدفع عند الاستلام (COD)</h3>
+                    <h3 class="text-xs sm:text-sm font-black text-white" data-i18n="codTitle">الدفع عند الاستلام</h3>
                     <p class="text-[11px] text-zinc-400 mt-0.5 leading-relaxed" data-i18n="codDesc">ادفع نقداً عند استلام طلبك وتأكيد مطابقته في طنجة ومختلف مدن المغرب.</p>
                 </div>
             </div>
@@ -871,7 +1633,7 @@ html,body{background-color:var(--v2-bg)!important}
                     <i data-lucide="truck" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h3 class="text-xs sm:text-sm font-black text-white" data-i18n="shippingTitle">توصيل سريع ومجاني فوق 300 MAD</h3>
+                    <h3 class="text-xs sm:text-sm font-black text-white" data-i18n="shippingTitle">توصيل سريع ومجاني فوق 300 درهم</h3>
                     <p class="text-[11px] text-zinc-400 mt-0.5 leading-relaxed" data-i18n="shippingDesc">توصيل سريع داخل طنجة وخارجها مع حساب تلقائي لمصاريف الشحن حسب المدينة.</p>
                 </div>
             </div>
@@ -917,32 +1679,7 @@ html,body{background-color:var(--v2-bg)!important}
                     </div>
                     <div class="space-y-2">
                         <h4 class="text-xs font-black text-white uppercase tracking-wider" data-i18n="supportHeading">تواصل معنا — طنجة، المغرب</h4>
-                        <div class="flex items-center gap-2.5 pt-1">
-                            <a id="support-wa-link" href="https://wa.me/212780077716" target="_blank" rel="noopener noreferrer" title="واتساب" aria-label="واتساب"
-                               class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-110 bg-[#25D366] text-black">
-                                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg>
-                            </a>
-                            <a id="support-maps-btn" href="https://maps.app.goo.gl/NczbCGHcWgvDfcQh8?g_st=ic" target="_blank" rel="noopener noreferrer" title="موقع المتجر في طنجة" aria-label="موقع المتجر"
-                               class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-110 bg-[#DC0A14] text-white">
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                            </a>
-                            <a href="tel:0535393516" title="اتصال هاتفي" aria-label="اتصال"
-                               class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-110 bg-elvon-black border border-elvon-border text-white">
-                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                            </a>
-                            <a href="https://www.tiktok.com/@.elvon_store" target="_blank" rel="noopener noreferrer" title="تيك توك" aria-label="تيك توك"
-                               class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-110 bg-zinc-900 border border-elvon-border text-white">
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
-                            </a>
-                            <a href="https://www.instagram.com/elvon_groupe" target="_blank" rel="noopener noreferrer" title="إنستغرام" aria-label="إنستغرام"
-                               class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-110 bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white">
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-                            </a>
-                            <a href="https://www.facebook.com/share/1E8MUe7q3p/" target="_blank" rel="noopener noreferrer" title="فيسبوك" aria-label="فيسبوك"
-                               class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-110 bg-[#1877F2] text-white">
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
-                            </a>
-                        </div>
+                        <button type="button" onclick="openSupportModal()" class="px-4 py-2.5 rounded-xl bg-[#DC0A14] hover:bg-[#B90810] text-white text-xs font-black">🎧 فريق دعم</button>
                     </div>
                 </div>
                 <div class="pt-3 border-t border-elvon-border flex items-center justify-between text-[11px] text-zinc-500">
@@ -976,39 +1713,42 @@ html,body{background-color:var(--v2-bg)!important}
                 </button>
             </div>
 
-            <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+            <div id="cart-scroll" class="flex-1 overflow-y-auto">
+            <div id="cart-items-container" class="p-3"></div>
 
-            <div class="p-4 border-t border-elvon-border bg-elvon-card space-y-3 overflow-y-auto max-h-[68vh]">
+            <div id="cart-form-area" class="p-4 border-t border-elvon-border bg-elvon-card space-y-3">
                 <div id="cart-free-ship" class="hidden rounded-xl bg-elvon-black/60 border border-elvon-border p-2.5 space-y-1.5">
                     <p id="cart-free-ship-text" class="text-[11px] sm:text-xs font-black text-white"></p>
                     <div class="h-2 rounded-full bg-zinc-800 overflow-hidden"><div id="cart-free-ship-bar" class="h-full rounded-full bg-gradient-to-l from-emerald-400 to-[#DC0A14] transition-all" style="width:0%"></div></div>
                 </div>
                 <!-- ملخص الأسعار والتوصيل -->
+                <p class="ck-step"><b>1</b>طلبيتك والثمن</p>
                 <div class="space-y-1 text-xs bg-elvon-black/60 border border-elvon-border rounded-xl p-3">
                     <div class="flex justify-between text-zinc-400">
                         <span data-i18n="subtotalLabel">المجموع الفرعي</span>
-                        <span id="cart-subtotal" class="font-bold text-white">0 MAD</span>
+                        <span id="cart-subtotal" class="font-bold text-white">0 درهم</span>
                     </div>
                     <div id="cart-coins-row" class="hidden justify-between text-amber-300 font-bold">
                         <span>خصم</span>
-                        <span id="cart-coins">-0 MAD</span>
+                        <span id="cart-coins">-0 درهم</span>
                     </div>
                     <div id="cart-discount-row" class="hidden justify-between text-emerald-400 font-bold">
                         <span>الخصم</span>
-                        <span id="cart-discount">-0 MAD</span>
+                        <span id="cart-discount">-0 درهم</span>
                     </div>
                     <div class="flex justify-between text-zinc-400">
-                        <span>التوصيل (مجاني فوق <span id="free-ship-threshold">300</span> MAD)</span>
+                        <span>التوصيل (مجاني فوق <span id="free-ship-threshold">300</span> درهم)</span>
                         <span id="cart-shipping" class="font-bold text-emerald-400">مجاني</span>
                     </div>
                     <div class="flex justify-between text-sm font-black text-white pt-1.5 border-t border-elvon-border">
-                        <span data-i18n="totalCodLabel">الإجمالي (COD)</span>
-                        <span id="cart-total" class="text-[#DC0A14]">0 MAD</span>
+                        <span data-i18n="totalCodLabel">المجموع اللي غتخلص</span>
+                        <span id="cart-total" class="text-[#DC0A14]">0 درهم</span>
                     </div>
                 </div>
 
                 <!-- نموذج معلومات العميل وإرسال الطلب إلى واتساب -->
                 <form id="checkout-form" onsubmit="submitOrder(event)" class="space-y-2">
+                    <p class="ck-step"><b>2</b>معلومات التوصيل (غير هادشي)</p>
                     <input type="text" id="customer-name" required autocomplete="name" placeholder="الاسم الكامل"
                            class="w-full bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]">
                     <div class="grid grid-cols-2 gap-2">
@@ -1020,15 +1760,20 @@ html,body{background-color:var(--v2-bg)!important}
                     <input type="text" id="customer-address" required autocomplete="street-address" placeholder="العنوان التفصيلي / الحي"
                            class="w-full bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]">
                     <div class="flex gap-2"><input type="text" id="cart-promo" maxlength="20" autocomplete="off" dir="ltr" placeholder="عندك كود تخفيض؟" class="flex-1 min-w-0 bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-[#DC0A14]"><button type="button" onclick="applyDiscountCode('cart')" class="shrink-0 px-3 rounded-xl bg-elvon-black border border-zinc-600 text-white text-xs font-black">طبق</button></div><p id="cart-promo-msg" class="hidden text-[11px] font-bold"></p>
-                    <label class="flex items-start gap-2 text-[11px] text-zinc-300 font-bold cursor-pointer leading-relaxed"><input type="checkbox" id="customer-optin" class="mt-0.5 w-4 h-4 shrink-0 accent-[#DC0A14]"><span>بغيت توصلني العروض والتخفيضات ديال ELVON ف واتساب (تقدر توقفها ف أي وقت)</span></label>
-                    <p class="text-[10px] text-zinc-400 leading-relaxed" data-i18n="topTrustBar">الدفع عند الاستلام (COD) • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب</p>
+                    <label class="flex items-start gap-2 text-[11px] text-zinc-300 font-bold cursor-pointer leading-relaxed"><input type="checkbox" id="customer-optin" class="mt-0.5 w-4 h-4 shrink-0 accent-[#DC0A14]"><span>بغيت العروض ف واتساب (اختياري)</span></label>
+                    <p class="ck-step"><b>3</b>أكد وخلص عند الاستلام</p><p class="text-[10px] text-zinc-400 leading-relaxed" data-i18n="topTrustBar">الدفع عند الاستلام • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب</p>
                     <button type="submit" data-via="site" class="w-full py-3 rounded-xl bg-[#DC0A14] hover:bg-[#B90810] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="confirmSiteBtn">تأكيد الطلب من الموقع (الدفع عند الاستلام)</span>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="confirmSiteBtn">أكد الطلب (خلص عند الاستلام)</span>
                     </button>
                     <button type="submit" data-via="wa" class="w-full py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-black font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95">
                         <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.5-.6-2.7-1.2-4.4-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.5.1.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.1.1.7-.1 1.3z"/></svg><span data-i18n="confirmWhatsappBtn">ولا اطلب عبر واتساب</span>
                     </button>
                 </form>
+            </div>
+            </div>
+            <div id="cart-bar" hidden>
+                <div class="cb-tot"><s id="cb-old" hidden></s><b id="cb-total">0 درهم</b><small id="cb-ship"></small></div>
+                <button type="button" id="cb-go" onclick="evCartConfirm()"><span id="cb-save" hidden></span><b>أكد الطلب من الموقع (<span id="cb-n">0</span>)</b><small>الدفع عند الاستلام</small></button>
             </div>
         </aside>
     </div>
@@ -1047,7 +1792,7 @@ html,body{background-color:var(--v2-bg)!important}
                     <span id="wa-modal-coinicon" class="hidden w-9 h-9"><svg class="w-9 h-9" viewBox="0 0 100 100" aria-hidden="true"><use href="#ECOIN"/></svg></span>
                     <div>
                         <h3 id="wa-modal-title" class="text-sm sm:text-base font-black text-white">إتمام الطلب</h3>
-                        <p id="wa-modal-sub" class="text-[11px] text-zinc-400">الدفع نقداً عند الاستلام (COD)</p>
+                        <p id="wa-modal-sub" class="text-[11px] text-zinc-400">الدفع نقداً عند الاستلام</p>
                     </div>
                 </div>
                 <button onclick="closeModalById('whatsapp-order-modal')" class="w-8 h-8 rounded-lg bg-elvon-black border border-elvon-border flex items-center justify-center text-zinc-400 hover:text-white">
@@ -1139,7 +1884,7 @@ html,body{background-color:var(--v2-bg)!important}
             <p id="os-text" class="text-xs sm:text-sm text-zinc-300 leading-relaxed">فريق ELVON غادي يتاصل بيك ف أقرب وقت باش يأكد معاك الطلب. الدفع عند الاستلام.</p>
             <div class="bg-elvon-black border border-elvon-border rounded-2xl p-3 grid grid-cols-2 gap-2 text-xs">
                 <div><p class="text-zinc-500 font-bold">رقم الطلب</p><p id="os-id" class="font-black text-[#DC0A14] text-base" dir="ltr"></p></div>
-                <div><p class="text-zinc-500 font-bold">المجموع (COD)</p><p id="os-total" class="font-black text-white text-base"></p></div>
+                <div><p class="text-zinc-500 font-bold">المجموع اللي غتخلص</p><p id="os-total" class="font-black text-white text-base"></p></div>
             </div>
             <p class="text-[11px] text-zinc-400">تقدر تتبع الطلب ديالك ف أي وقت برقم الهاتف لي دخلتي.</p>
             <div class="grid grid-cols-2 gap-2">
@@ -1193,6 +1938,27 @@ html,body{background-color:var(--v2-bg)!important}
     <!-- ===================================================================== -->
     
 
+    <!-- نافذة فريق الدعم (كل وسائل التواصل مجموعين هنا) -->
+    <div id="support-modal" role="dialog" aria-modal="true" aria-label="فريق دعم" class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
+        <div onclick="closeModalById('support-modal')" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+        <div class="relative bg-elvon-card border border-elvon-border rounded-3xl w-full max-w-md max-h-[82vh] overflow-y-auto p-5 z-10 space-y-4">
+            <div class="flex items-center justify-between border-b border-elvon-border pb-3">
+                <h3 class="text-base font-black text-white">فريق دعم</h3>
+                <button onclick="closeModalById('support-modal')" aria-label="سد" class="w-8 h-8 rounded-lg bg-elvon-black border border-elvon-border flex items-center justify-center text-zinc-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="sp-grid">
+                <a id="support-wa-link" href="https://wa.me/212780077716" target="_blank" rel="noopener noreferrer" title="واتساب" aria-label="واتساب" class="sp-it"><span class="w-14 h-14 rounded-full flex items-center justify-center shrink-0 bg-[#25D366] text-white"><svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg></span><b>واتساب</b></a>
+                <a id="support-maps-btn" href="https://maps.app.goo.gl/NczbCGHcWgvDfcQh8?g_st=ic" target="_blank" rel="noopener noreferrer" title="موقع المتجر في طنجة" aria-label="موقع المتجر" class="sp-it"><span class="w-14 h-14 rounded-full flex items-center justify-center shrink-0 bg-[#DC0A14] text-white"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><b>موقع المتجر</b></a>
+                <a href="tel:0535393516" title="اتصال هاتفي" aria-label="اتصال" class="sp-it"><span class="w-14 h-14 rounded-full flex items-center justify-center shrink-0 bg-black text-white"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><b>اتصال</b></a>
+                <a href="https://www.tiktok.com/@.elvon_store" target="_blank" rel="noopener noreferrer" title="تيك توك" aria-label="تيك توك" class="sp-it"><span class="w-14 h-14 rounded-full flex items-center justify-center shrink-0 bg-black text-white"><svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></span><b>تيك توك</b></a>
+                <a href="https://www.instagram.com/elvon_groupe" target="_blank" rel="noopener noreferrer" title="إنستغرام" aria-label="إنستغرام" class="sp-it"><span class="w-14 h-14 rounded-full flex items-center justify-center shrink-0 bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white"><svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></span><b>إنستغرام</b></a>
+                <a href="https://www.facebook.com/share/1E8MUe7q3p/" target="_blank" rel="noopener noreferrer" title="فيسبوك" aria-label="فيسبوك" class="sp-it"><span class="w-14 h-14 rounded-full flex items-center justify-center shrink-0 bg-[#1877F2] text-white"><svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg></span><b>فيسبوك</b></a>
+            </div>
+        </div>
+    </div>
+
     <!-- نافذة قائمة المفضلة -->
     <div id="wishlist-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
         <div onclick="closeModalById('wishlist-modal')" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
@@ -1240,7 +2006,7 @@ html,body{background-color:var(--v2-bg)!important}
                 </button>
             </div>
             <form onsubmit="searchTrackedOrder(event)" class="flex items-center gap-2">
-                <input type="text" id="track-query-input" required placeholder="رقم الطلب (ELV-...) ولا رقم الهاتف" enterkeyhint="search"
+                <input type="text" id="track-query-input" required placeholder="رقم الطلب ولا الهاتف" enterkeyhint="search"
                        class="flex-1 min-w-0 bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC0A14]">
                 <button type="submit" class="shrink-0 px-4 py-2 rounded-xl bg-[#DC0A14] hover:bg-[#B90810] text-white text-xs font-black">بحث</button>
             </form>
@@ -1265,7 +2031,7 @@ html,body{background-color:var(--v2-bg)!important}
 
         const I18N_DICT = {
             ar: {
-                topTrustBar: 'الدفع عند الاستلام (COD) • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب',
+                topTrustBar: 'الدفع عند الاستلام • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب',
                 topTrustBarShort: 'الدفع عند الاستلام • توصيل مجاني فوق 300 درهم',
                 trackOrderBtn: 'تتبع الطلب',
                 storeLocationLink: 'طنجة، المغرب',
@@ -1279,18 +2045,18 @@ html,body{background-color:var(--v2-bg)!important}
                 noResultsTitle: 'لم نجد منتجات مطابقة',
                 noResultsDesc: 'جرب البحث بكلمة أخرى أو اعرض جميع الإكسسوارات المتوفرة.',
                 showAllBtn: 'عرض كل المنتجات',
-                codTitle: 'الدفع عند الاستلام (COD)',
+                codTitle: 'الدفع عند الاستلام',
                 codDesc: 'ادفع نقداً عند استلام طلبك وتأكيد مطابقته في طنجة ومختلف مدن المغرب.',
-                shippingTitle: 'توصيل سريع ومجاني فوق 300 MAD',
+                shippingTitle: 'توصيل سريع ومجاني فوق 300 درهم',
                 shippingDesc: 'توصيل سريع داخل طنجة وخارجها مع حساب تلقائي لمصاريف الشحن حسب المدينة.',
                 returnTitle: 'شروط التوصيل والإرجاع',
                 returnDesc: 'إمكانية الاستبدال أو الإرجاع خلال 48 ساعة في حال وجود عيب مصنعي وبحالته الأصلية.',
                 supportHeading: 'فريق دعم ELVON GROUPE — طنجة، المغرب',
                 cartTitle: 'سلة التسوق',
                 subtotalLabel: 'المجموع الفرعي',
-                totalCodLabel: 'الإجمالي (COD)',
+                totalCodLabel: 'المجموع اللي غتخلص',
                 confirmWhatsappBtn: 'ولا اطلب عبر واتساب',
-                confirmSiteBtn: 'تأكيد الطلب من الموقع (الدفع عند الاستلام)',
+                confirmSiteBtn: 'أكد الطلب (خلص عند الاستلام)',
                 searchPlaceholder: 'ابحث عن إكسسوار، شاحن، سماعة، كفر...',
                 langToggle: 'FR'
             },
@@ -1792,13 +2558,20 @@ html,body{background-color:var(--v2-bg)!important}
         }
         // حجز الكمية ملي الزبون كيطلب (ما كنتسناوش الجواب باش ما يتبلوكاش واتساب)
         function reserveStock(order) {
-            if (!window.ElvonCloud?.ready) return false;
+            if (!window.ElvonCloud) return false;
             const items = (order.items || []).filter(i => i && i.id && products.some(p => p.id === i.id && typeof p.stock === 'number')).map(i => ({ id: String(i.id), qty: Math.max(1, resQty(i.qty)) }));
             if (!items.length) return false;
             stockRes = stockRes.filter(r => r._docId !== order.id).concat([{ _docId: order.id, status: 'جديد', items }]);
             applyStock(); refreshStockViews();
-            window.ElvonCloud.setPath(['track', 'stock', 'orders', order.id], { status: 'جديد', items, createdAt: Date.now() });
+            pendingRes[order.id] = { status: 'جديد', items, createdAt: Date.now() };
             return true;
+        }
+        // الحجز كيتصيفط من بعد ما يتسجل الطلب (القواعد كتأكد بلي الطلب كاين)
+        const pendingRes = {};
+        function flushReservation(id) {
+            const r = pendingRes[id]; if (!r || !window.ElvonCloud?.ready) return;
+            delete pendingRes[id];
+            window.ElvonCloud.setPath(['track', 'stock', 'orders', id], r);
         }
 
         // ===== المنتجات: باش نقصو القراءات ف Firebase (الحد المجاني 50 ألف ف النهار) =====
@@ -2028,7 +2801,17 @@ html,body{background-color:var(--v2-bg)!important}
             updateCartUI();
             initAiChatWelcome();
             // السحابة كتتصل ف الخلفية، والموقع كيبان دغيا
-            if (window.ElvonCloud) window.ElvonCloud.init().then(ok => { onCloud(ok); if (ok) loadRatingIndex(); }); else onCloud(false);
+            // مكتبة Firebase تقيلة (~700KB): كتتحمل من بعد ما يبان الموقع، ولا مع أول لمسة ديال الزبون (التيليفونات الضعيفة كيولّيو أسرع)
+            if (window.ElvonCloud) {
+                let started = false;
+                const go = () => { if (started) return; started = true; ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(ev => removeEventListener(ev, go, true)); window.ElvonCloud.init().then(ok => { onCloud(ok); if (ok) loadRatingIndex(); }); };
+                ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, go, { capture: true, passive: true }));
+                const idle = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1500));
+                if (document.readyState === 'complete') setTimeout(idle, 1200); else addEventListener('load', () => setTimeout(idle, 1200), { once: true });
+                // أي حاجة كتطلب السحابة (طلب، حساب...) كتشعلها مباشرة
+                const _wr = window.ElvonCloud.whenReady.bind(window.ElvonCloud);
+                window.ElvonCloud.whenReady = (ms) => { go(); return _wr(ms); };
+            } else onCloud(false);
 
             document.addEventListener('click', (e) => {
                 const wrap = document.getElementById('search-wrap');
@@ -2115,9 +2898,7 @@ html,body{background-color:var(--v2-bg)!important}
 
         function applyWhatsappLinks() {
             const url = getWhatsappBaseUrl();
-            const fBtn = document.getElementById('floating-wa-btn');
             const sLink = document.getElementById('support-wa-link');
-            if (fBtn) fBtn.href = url;
             if (sLink) sLink.href = url;
         }
 
@@ -2357,7 +3138,7 @@ html,body{background-color:var(--v2-bg)!important}
                             <p class="text-xs font-bold text-white truncate">${esc(p.name)}</p>
                             <p class="text-[11px] text-zinc-400">${CATEGORY_LABELS[p.category] || ''}</p>
                         </div>
-                        <span class="text-xs font-black text-elvon-red shrink-0">${p.price} MAD</span>
+                        <span class="text-xs font-black text-elvon-red shrink-0">${p.price} درهم</span>
                     </div>
                 `;
             }).join('');
@@ -2518,6 +3299,7 @@ html,body{background-color:var(--v2-bg)!important}
                             <img src="${esc(img)}" data-pid="${esc(p.id)}" alt="${esc(p.name)}" loading="lazy" decoding="async" class="${img === PIXEL ? 'skel' : ''}">
                             ${dealTag ? `<div class="ptags">${dealTag}</div>` : ''}
                             ${discount > 0 ? `<span class="v2-off" dir="ltr">-${discount}%</span>` : ''}
+                            <button type="button" class="pw${wishlist.includes(p.id) ? ' on' : ''}" data-wid="${esc(p.id)}" onclick="event.stopPropagation();toggleWishlist(${jsa(p.id)}, this)" aria-label="المفضلة" aria-pressed="${wishlist.includes(p.id)}"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.6l8.8-8.6a5.2 5.2 0 0 0 0-7.4z"/></svg></button>
                             ${left <= 0 ? '<div class="pout"><span>نفد المخزون</span></div>' : ''}
                         </div>
                         <div class="pb">
@@ -2566,13 +3348,129 @@ html,body{background-color:var(--v2-bg)!important}
                 clearTimeout(btn._t); btn._t = setTimeout(() => { btn.classList.remove('done'); btn.innerHTML = CART_ICON; }, 1400);
             }
         }
+
+        function bnSearch() { switchView('store'); window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => { const i = document.getElementById('main-search-input'); if (i) i.focus(); }, 250); }
+        function ev3Shop() { const el = document.getElementById('category-pills'); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 76; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } }
+        // صور الواجهة من لوحة التحكم (settings/banners): إلا كاينين، كيبانو هوما ف البلاصة ديال المنتجات
+        window.__evBN = (function () { try { const c = JSON.parse(localStorage.getItem('ev_banners') || 'null'); return Array.isArray(c) ? c : null; } catch (e) { return null; } })();
+        (async function () {
+            try {
+                const r = await fetch(`https://firestore.googleapis.com/v1/projects/${ELVON_REST.project}/databases/(default)/documents/settings/banners?key=${ELVON_REST.key}`);
+                let items = [];
+                if (r.ok) { const j = await r.json(); const d = fsVal({ mapValue: { fields: j.fields || {} } }); items = (Array.isArray(d.items) ? d.items : []).filter(x => x && typeof x.img === 'string' && /^(https:\/\/|data:image\/)/.test(x.img)).slice(0, 6); }
+                else if (r.status !== 404) return;
+                const before = JSON.stringify(window.__evBN || []);
+                window.__evBN = items;
+                try { if (items.length && JSON.stringify(items).length < 1500000) localStorage.setItem('ev_banners', JSON.stringify(items)); else localStorage.removeItem('ev_banners'); } catch (e) {}
+                if (before !== JSON.stringify(items)) { window.__evF = null; ev3Hero(); }
+            } catch (e) {}
+        })();
+        function ev3Hero() {
+            const box = document.getElementById('ev3-feat'); if (!box || !Array.isArray(products)) return;
+            const BN = window.__evBN;
+            if (BN && BN.length) {
+                const list = BN.map((b, k) => ({ bn: 1, id: 'bn' + k, img: b.img, name: b.title || '', pid: b.pid || '' }));
+                const key = 'bn:' + list.map(b => b.img.slice(-24) + b.name + b.pid).join('|');
+                if (window.__evF && window.__evF.key === key && box.classList.contains('on')) return;
+                box.classList.remove('off');
+                window.__evF = { key, list, i: 0 };
+                return evFeatShow(0, true);
+            }
+            const pool = products.filter(p => p && p.images && p.images[0] && stockLeft(p) > 0);
+            if (!pool.length) { box.classList.remove('on'); if (products.length === 0 && !catalogLoading) box.classList.add('off'); return; }
+            const score = p => (p.deal === 'lightning' ? 1000 : 0) + (p.oldPrice > p.price ? Math.round((p.oldPrice - p.price) / p.oldPrice * 100) : 0);
+            const list = pool.slice().sort((a, b) => score(b) - score(a)).slice(0, 5);
+            const key = list.map(p => p.id).join(',');
+            if (window.__evF && window.__evF.key === key && box.classList.contains('on')) return;
+            window.__evF = { key, list, i: (window.__evF && window.__evF.key === key) ? window.__evF.i : 0 };
+            evFeatShow(window.__evF.i, true);
+        }
+        function evFeatShow(i, first) {
+            const F = window.__evF, box = document.getElementById('ev3-feat'); if (!F || !box) return;
+            const p = F.list[i]; if (!p) return; F.i = i;
+            const paint = () => {
+                box.classList.toggle('bn', !!p.bn);
+                if (p.bn) {
+                    const prod = p.pid ? products.find(x => x.id === p.pid) : null;
+                    box.innerHTML = `<img class="bn-bg" src="${esc(p.img)}" alt="" aria-hidden="true"><img class="bn-img" src="${esc(p.img)}" alt="${esc(p.name || 'ELVON STORE')}" loading="eager" ${first ? 'fetchpriority="high"' : ''} decoding="async">` + (p.name ? `<div class="cap"><b>${esc(p.name)}</b>${prod ? `<em>شوف ←</em>` : ''}</div>` : '');
+                    box.onclick = prod ? () => openProductDetail(prod.id) : null;
+                    box.style.cursor = prod ? 'pointer' : 'default';
+                } else {
+                box.style.cursor = '';
+                box.innerHTML = `<img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="eager" ${first ? 'fetchpriority="high"' : ''} decoding="async"><div class="cap"><b>${esc(p.name)}</b><em dir="ltr">${p.price} DH</em></div>`;
+                box.onclick = () => openProductDetail(p.id);
+                }
+                box.classList.add('on'); box.classList.remove('sw');
+                const wrap = document.getElementById('ev3-featwrap'); if (wrap) wrap.classList.toggle('multi', F.list.length > 1);
+                const d = document.getElementById('ev3-dots'); if (d) d.innerHTML = F.list.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
+            };
+            if (first) paint(); else { box.classList.add('sw'); setTimeout(paint, 180); }
+        }
+        function evFeatGo(d) { const F = window.__evF; if (!F || F.list.length < 2) return; evFeatShow((F.i + d + F.list.length) % F.list.length); window.__evFT = Date.now(); }
+        // تنقل أوتوماتيكي هادئ (كيوقف إلا كان "تقليل الحركة" ولا زر MOTION موقف ولا الماوس فوق الكارت)
+        (function () { setInterval(() => { try { const F = window.__evF; if (!F || F.list.length < 2 || document.hidden) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('ev-still')) return; const w = document.getElementById('ev3-featwrap'); if (w && w.matches(':hover')) return; if (Date.now() - (window.__evFT || 0) < 5000) return; evFeatGo(1); } catch (e) {} }, 6000); })();
+        (function () { const f = () => { try { if (innerWidth > 1023) return; const h = document.querySelector('header.glass-header'), sg = document.getElementById('search-suggest'); if (h && sg) sg.style.top = Math.round(h.getBoundingClientRect().bottom + 6) + 'px'; } catch (e) {} }; document.addEventListener('input', e => { if (e.target && e.target.id === 'main-search-input') f(); }, true); document.addEventListener('focusin', e => { if (e.target && e.target.id === 'main-search-input') f(); }, true); })();
+        function evMenu(open) {
+            const m = document.getElementById('ev-menu'), b = document.getElementById('ev-menu-btn'); if (!m || !b) return;
+            const on = open === undefined ? m.hidden : !!open;
+            m.hidden = !on; b.setAttribute('aria-expanded', String(on));
+            if (on) { const f = m.querySelector('button'); f && f.focus({ preventScroll: true }); }
+        }
+        document.addEventListener('click', e => { const w = document.getElementById('ev-menu-wrap'); if (w && !w.contains(e.target)) evMenu(0); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = document.getElementById('ev-menu'); if (m && !m.hidden) { evMenu(0); document.getElementById('ev-menu-btn').focus(); } } });
+        function evNavOn(btn) { document.querySelectorAll('#ev-nav button').forEach(b => b.classList.toggle('on', b === btn)); }
+        document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#ev-nav button'); if (b) evNavOn(b); });
+        (function () { let n = 0; const iv = setInterval(() => { try { ev3Hero(); } catch (e) {} if (++n > 25 || (document.getElementById('ev3-feat') || {}).classList && document.getElementById('ev3-feat').classList.contains('on')) clearInterval(iv); }, 600); })();
+        // وصل جديد: غير منتجات حقيقية، الترتيب حسب وقت الإضافة (الرقم ف الـ id)
+        function evNew() {
+            const box = document.getElementById('ev-new'); if (!box || !Array.isArray(products)) return;
+            const ts = p => { const m = /(\d{13})$/.exec(String(p.id || '')); return m ? Number(m[1]) : 0; };
+            const list = products.filter(p => p && stockLeft(p) > 0 && ts(p) > 1.5e12 - 1e12 * 0.9).sort((a, b) => ts(b) - ts(a)).slice(0, 10);
+            if (products.length || !catalogLoading) box.classList.remove('ev-wait');
+            if (list.length < 4) { box.classList.add('hidden'); return; }
+            const key = list.map(p => p.id).join(',');
+            if (box.dataset.k === key) return; box.dataset.k = key;
+            box.innerHTML = `<div class="ev-new-h"><h2 class="ev-h2">وصل جديد</h2><span class="ev-new-tag">وصل دابا</span></div><div class="ev-new-row">${list.map(p => '<div class="ev-new-c">' + productCardHtml(p) + '</div>').join('')}</div>`;
+            box.classList.remove('hidden');
+        }
+        (function () { const _r = renderDealsRows; renderDealsRows = function () { _r.apply(this, arguments); try { ev3Hero(); evNew(); } catch (e) {} }; })();
+        (function () { let n = 0; const iv = setInterval(() => { try { evNew(); } catch (e) {} if (++n > 25) clearInterval(iv); }, 800); })();
+
+        // زووم الصورة: كليك/ضغطة كتكبر، وتحريك الماوس/الصبع كيبدل بلاصة الزووم، وضغطة أخرى كترجعها
+        (function () {
+            const mv = (e, box) => { const r = box.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; box.style.setProperty('--zx', Math.max(0, Math.min(100, (t.clientX - r.left) / r.width * 100)) + '%'); box.style.setProperty('--zy', Math.max(0, Math.min(100, (t.clientY - r.top) / r.height * 100)) + '%'); };
+            document.addEventListener('click', e => { const box = e.target.closest && e.target.closest('.pdp-main'); if (!box || e.target.closest('button') || e.target.closest('.pdp-track')) return; if (!box.classList.contains('zoomed')) mv(e, box); box.classList.toggle('zoomed'); });
+            document.addEventListener('mousemove', e => { const box = e.target.closest && e.target.closest('.pdp-main.zoomed'); if (box) mv(e, box); });
+            document.addEventListener('touchmove', e => { const box = e.target.closest && e.target.closest('.pdp-main.zoomed'); if (box) { mv(e, box); e.preventDefault(); } }, { passive: false });
+        })();
         function bnHome() { switchView('store'); resetFilters(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         function bnCats() { switchView('store'); const el = document.getElementById('category-pills'); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 76; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } }
 
         // المفضلة والمقارنة
-        function toggleWishlist(productId) {
+        // كيلون القلب ف جميع البلايص اللي فيها المنتج (حتى "وصل جديد" اللي ما كيتعاودش يترسم)
+        function syncWishHearts() {
+            document.querySelectorAll('.pw[data-wid]').forEach(b => { const on = wishlist.includes(b.dataset.wid); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+        }
+        // القلب كيطير من المنتج حتى لخانة "المفضلة" الفوق
+        function flyHeart(from) {
+            try {
+                if (!from || !from.width || !document.body.animate || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('ev-still')) return;
+                let nav = document.getElementById('ev-nav-wish'); if (!nav || !nav.getBoundingClientRect().width) nav = document.getElementById('ev-menu-btn'); if (!nav) return;
+                const to = nav.getBoundingClientRect(); if (!to.width || to.bottom < 0) return;
+                const S = 34, x0 = from.left + from.width / 2 - S / 2, y0 = from.top + from.height / 2 - S / 2, x1 = to.left + to.width / 2 - S / 2, y1 = to.top + to.height / 2 - S / 2;
+                const h = document.createElement('div'); h.className = 'ev-fly-heart'; h.setAttribute('aria-hidden', 'true');
+                h.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.6l8.8-8.6a5.2 5.2 0 0 0 0-7.4z"/></svg>';
+                document.body.appendChild(h);
+                const t = (x, y, k) => `translate(${x}px,${y}px) scale(${k})`;
+                const a = h.animate([{ transform: t(x0, y0, .6), opacity: 1 }, { transform: t(x0, y0 - 14, 1.35), opacity: 1, offset: .22 }, { transform: t(x0 + (x1 - x0) * .6, y0 + (y1 - y0) * .75, 1), opacity: 1, offset: .7 }, { transform: t(x1, y1, .5), opacity: .9 }], { duration: 850, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
+                const end = () => h.remove(); a.oncancel = end;
+                a.onfinish = () => { end(); nav.animate([{ transform: 'scale(1)', color: '#E5322D' }, { transform: 'scale(1.18)', color: '#E5322D', offset: .4 }, { transform: 'scale(1)', color: '#E5322D' }], { duration: 420, easing: 'ease-out' }); };
+            } catch (e) {}
+        }
+        function toggleWishlist(productId, btn) {
             const idx = wishlist.indexOf(productId);
             if (idx === -1) {
+                flyHeart(btn && btn.getBoundingClientRect());
                 wishlist.push(productId);
                 showToast('تمت الإضافة إلى المفضلة');
             } else {
@@ -2582,7 +3480,15 @@ html,body{background-color:var(--v2-bg)!important}
             saveState('elvon_acc_wishlist_v1', wishlist);
             updateHeaderBadges();
             renderStoreProducts();
+            syncWishHearts();
         }
+
+        function openSupportModal() {
+            const m = document.getElementById('support-modal'); if (!m) return;
+            m.classList.remove('hidden'); m.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalById('support-modal'); });
 
         function openWishlistModal() {
             const modal = document.getElementById('wishlist-modal');
@@ -2600,7 +3506,7 @@ html,body{background-color:var(--v2-bg)!important}
                                 <img src="${esc(img)}" alt="${esc(p.name)}" class="w-12 h-12 rounded-xl object-cover shrink-0">
                                 <div class="min-w-0">
                                     <p class="text-xs font-black text-white truncate cursor-pointer hover:text-[#DC0A14]" onclick="closeModalById('wishlist-modal'); openProductDetail(${jsa(p.id)})">${esc(p.name)}</p>
-                                    <p class="text-xs font-black text-[#DC0A14]">${p.price} MAD</p>
+                                    <p class="text-xs font-black text-[#DC0A14]">${p.price} درهم</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
@@ -2631,7 +3537,7 @@ html,body{background-color:var(--v2-bg)!important}
                 $('wa-modal-box').className = 'relative w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 sm:p-6 z-10 space-y-4 rounded-3xl ' + (c ? 'bg-gradient-to-b from-amber-400 via-amber-300 to-yellow-200 border-2 border-amber-200 text-black coin-order' : 'bg-elvon-card border border-elvon-border');
                 $('wa-modal-icon').classList.toggle('hidden', c); $('wa-modal-coinicon').classList.toggle('hidden', !c);
                 $('wa-modal-title').textContent = c ? 'الطلب بعملات ELVON' : 'إتمام الطلب';
-                $('wa-modal-sub').textContent = c ? 'كتخلص بالعملات • التوصيل عند الاستلام' : 'الدفع نقداً عند الاستلام (COD)';
+                $('wa-modal-sub').textContent = c ? 'كتخلص بالعملات • التوصيل عند الاستلام' : 'الدفع نقداً عند الاستلام';
                 $('wa-modal-sitetxt').textContent = c ? 'تأكيد الطلب بالعملات' : 'تأكيد الطلب من الموقع';
                 $('wa-modal-sitebtn').className = 'w-full py-3 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95 ' + (c ? 'bg-black hover:bg-zinc-900 text-amber-300' : 'bg-[#DC0A14] hover:bg-[#B90810] text-white');
                 $('wa-modal-wabtn').classList.toggle('hidden', c || only === 'site');
@@ -2642,7 +3548,7 @@ html,body{background-color:var(--v2-bg)!important}
             document.getElementById('wa-modal-prod-id').value = p.id;
             document.getElementById('wa-modal-prod-img').src = img;
             document.getElementById('wa-modal-prod-name').textContent = p.name;
-            document.getElementById('wa-modal-prod-unit-price').textContent = waCoinMode ? `الثمن: ${Math.floor(p.coins)} عملة ELVON للوحدة` : `السعر للوحدة: ${p.price} MAD`;
+            document.getElementById('wa-modal-prod-unit-price').textContent = waCoinMode ? `الثمن: ${Math.floor(p.coins)} عملة ELVON للوحدة` : `السعر للوحدة: ${p.price} درهم`;
             document.getElementById('wa-modal-qty').value = Math.max(1, qty);
             document.getElementById('wa-modal-variant').value = '';
             { const n = document.getElementById('wa-modal-notes'); if (n) n.value = ''; }
@@ -2669,24 +3575,24 @@ html,body{background-color:var(--v2-bg)!important}
             const sumEl = document.getElementById('wa-modal-summary');
             if (sumEl) {
                 const row = (l, v, c) => `<div class="row"><span class="text-zinc-300">${l}</span><span class="${c || 'text-white'}">${v}</span></div>`;
-                const freeWhy = p.freeShip ? 'على حسابنا 🎁 (مجاني)' : (subtotal - disc >= settings.freeShippingThreshold ? 'على حسابنا 🎁 (طلب فوق ' + settings.freeShippingThreshold + ' MAD)' : 'على حسابنا 🎁 (مجاني)');
-                const shipRow = shipping === 0 ? row('🚚 التوصيل', freeWhy, 'text-emerald-400') : row('🚚 التوصيل (على حساب الزبون)', shipping + ' MAD', 'text-amber-300');
+                const freeWhy = p.freeShip ? 'على حسابنا 🎁 (مجاني)' : (subtotal - disc >= settings.freeShippingThreshold ? 'على حسابنا 🎁 (طلب فوق ' + settings.freeShippingThreshold + ' درهم)' : 'على حسابنا 🎁 (مجاني)');
+                const shipRow = shipping === 0 ? row('🚚 التوصيل', freeWhy, 'text-emerald-400') : row('🚚 التوصيل (على حساب الزبون)', shipping + ' درهم', 'text-amber-300');
                 if (waCoinMode) {
                     const need = Math.floor(p.coins) * qty;
-                    sumEl.innerHTML = row('📦 ' + esc(String(p.name).slice(0, 28)) + ' × ' + qty, need + ' عملة') + shipRow + `<div class="row tot"><span>المجموع</span><span><b>${need} عملة</b>${shipping ? ' + ' + shipping + ' MAD عند الاستلام' : ''}</span></div>`;
+                    sumEl.innerHTML = row('📦 ' + esc(String(p.name).slice(0, 28)) + ' × ' + qty, need + ' عملة') + shipRow + `<div class="row tot"><span>المجموع</span><span><b>${need} عملة</b>${shipping ? ' + ' + shipping + ' درهم عند الاستلام' : ''}</span></div>`;
                 } else {
-                    sumEl.innerHTML = row('📦 ' + esc(String(p.name).slice(0, 28)) + ' × ' + qty, subtotal + ' MAD') + (disc ? row('🎁 تخفيض ' + esc(activePromo.code), '-' + disc + ' MAD', 'text-emerald-400') : '') + (coins ? row('العملات', '-' + coins + ' MAD', 'text-amber-300') : '') + shipRow + `<div class="row tot"><span>المجموع <small class="text-[10px] text-zinc-400 font-bold">(عند الاستلام)</small></span><span><b>${total} MAD</b></span></div>`;
+                    sumEl.innerHTML = row('📦 ' + esc(String(p.name).slice(0, 28)) + ' × ' + qty, subtotal + ' درهم') + (disc ? row('🎁 تخفيض ' + esc(activePromo.code), '-' + disc + ' درهم', 'text-emerald-400') : '') + (coins ? row('العملات', '-' + coins + ' درهم', 'text-amber-300') : '') + shipRow + `<div class="row tot"><span>المجموع <small class="text-[10px] text-zinc-400 font-bold">(عند الاستلام)</small></span><span><b>${total} درهم</b></span></div>`;
                 }
             }
             const previewEl = document.getElementById('wa-modal-prod-total-preview');
             if (previewEl && waCoinMode) {
                 const need = Math.floor(p.coins) * qty, have = walletCache ? walletCache.available : 0;
-                previewEl.innerHTML = `${need} عملة • التوصيل: ${shipping === 0 ? 'مجاني' : shipping + ' MAD عند الاستلام'}${need > have ? `<br><span class="text-red-400">عندك غير ${have} عملة</span>` : ''}`;
+                previewEl.innerHTML = `${need} عملة • التوصيل: ${shipping === 0 ? 'مجاني' : shipping + ' درهم عند الاستلام'}${need > have ? `<br><span class="text-red-400">عندك غير ${have} عملة</span>` : ''}`;
                 return;
             }
             if (previewEl) {
                 const thr = Number(settings.freeShippingThreshold) || 0, gap = thr - subtotal;
-                previewEl.textContent = `${disc ? `🎁 ${activePromo.code}: -${disc} MAD • ` : ''}التوصيل: ${shipping === 0 ? 'مجاني' : shipping + ' MAD'}${coins ? ` • العملات: -${coins} MAD` : ''} • المجموع: ${total} MAD (COD)\n🚚 ${deliveryEta(city)}${shipping > 0 && gap > 0 && gap <= 150 ? `\n💡 زيد ${gap} MAD ف الطلب وتولي التوصيل مجاني` : ''}`;
+                previewEl.textContent = `${disc ? `🎁 ${activePromo.code}: -${disc} درهم • ` : ''}التوصيل: ${shipping === 0 ? 'مجاني' : shipping + ' درهم'}${coins ? ` • العملات: -${coins} درهم` : ''} • المجموع: ${total} درهم \n🚚 ${deliveryEta(city)}${shipping > 0 && gap > 0 && gap <= 150 ? `\n💡 زيد ${gap} درهم ف الطلب وتولي التوصيل مجاني` : ''}`;
                 previewEl.style.whiteSpace = 'pre-line';
             }
         }
@@ -2777,13 +3683,13 @@ html,body{background-color:var(--v2-bg)!important}
                 const dark = sg.c === '#f59e0b' || sg.c === '#fbbf24';
                 const label = sg.v ? sg.v + '%' : 'حظ آخر';
                 return `<path d="M${cx} ${cy} L${pt(a0, r)} A${r} ${r} 0 0 1 ${pt(a1, r)} Z" fill="${sg.c}" stroke="#fbbf24" stroke-width="1.5"/>
-                    <g transform="rotate(${mid} ${cx} ${cy})"><text x="${cx}" y="${cy - 70}" text-anchor="middle" dominant-baseline="middle" font-family="Cairo, sans-serif" font-weight="900" font-size="${sg.v ? 18 : 12}" fill="${dark ? '#000' : '#fff'}">${label}</text>${sg.v ? `<text x="${cx}" y="${cy - 52}" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="800" font-size="9" fill="${dark ? '#000' : '#fbbf24'}">خصم</text>` : ''}</g>`;
+                    <g transform="rotate(${mid} ${cx} ${cy})"><text x="${cx}" y="${cy - 70}" text-anchor="middle" dominant-baseline="middle" font-family="Readex Pro, Cairo, sans-serif" font-weight="900" font-size="${sg.v ? 18 : 12}" fill="${dark ? '#000' : '#fff'}">${label}</text>${sg.v ? `<text x="${cx}" y="${cy - 52}" text-anchor="middle" font-family="Readex Pro, Cairo, sans-serif" font-weight="800" font-size="9" fill="${dark ? '#000' : '#fbbf24'}">خصم</text>` : ''}</g>`;
             }).join('');
             const dots = Array.from({ length: 16 }, (_, i) => `<circle cx="${pt(i * 22.5, 109).split(' ')[0]}" cy="${pt(i * 22.5, 109).split(' ')[1]}" r="2.6" fill="#fff7d6"/>`).join('');
             return `<div class="relative mx-auto" style="width:220px;height:220px">
                 <svg viewBox="0 0 220 220" class="absolute inset-0 w-full h-full"><circle cx="110" cy="110" r="109" fill="#fbbf24"/></svg>
                 <svg id="wheel-disc" viewBox="0 0 220 220" class="absolute inset-0 w-full h-full" style="transform:rotate(${wheelRestRot}deg)">${segs}</svg>
-                <svg viewBox="0 0 220 220" class="absolute inset-0 w-full h-full pointer-events-none">${dots}<circle cx="110" cy="110" r="22" fill="#050505" stroke="#fbbf24" stroke-width="3"/><text x="110" y="111" text-anchor="middle" dominant-baseline="middle" font-family="Cairo, sans-serif" font-weight="900" font-size="9" fill="#fbbf24">ELVON</text><path d="M110 22 L98 0 L122 0 Z" fill="#DC0A14" stroke="#fff" stroke-width="2"/></svg>
+                <svg viewBox="0 0 220 220" class="absolute inset-0 w-full h-full pointer-events-none">${dots}<circle cx="110" cy="110" r="22" fill="#050505" stroke="#fbbf24" stroke-width="3"/><text x="110" y="111" text-anchor="middle" dominant-baseline="middle" font-family="Readex Pro, Cairo, sans-serif" font-weight="900" font-size="9" fill="#fbbf24">ELVON</text><path d="M110 22 L98 0 L122 0 Z" fill="#DC0A14" stroke="#fff" stroke-width="2"/></svg>
             </div>`;
         }
         function fmtWait(ms) {
@@ -3176,7 +4082,7 @@ html,body{background-color:var(--v2-bg)!important}
             window.vt && vt('order', newOrder.id);
             if (via !== 'site') {
                 window.open(getWhatsappBaseUrl(waText), '_blank', 'noopener,noreferrer');
-                if (window.ElvonCloud?.ready) window.ElvonCloud.saveItem('orders', newOrder.id, newOrder);
+                if (window.ElvonCloud) window.ElvonCloud.whenReady(30000).then(r => r ? window.ElvonCloud.saveItem('orders', newOrder.id, newOrder) : false).then(ok => { if (ok) flushReservation(newOrder.id); });
                 return;
             }
             const waLink = document.getElementById('os-wa');
@@ -3185,6 +4091,7 @@ html,body{background-color:var(--v2-bg)!important}
             if (window.ElvonCloud && !window.ElvonCloud.ready) await window.ElvonCloud.whenReady(20000);
             if (window.ElvonCloud?.ready) {
                 try { saved = await window.ElvonCloud.saveItem('orders', newOrder.id, newOrder); } catch (err) { saved = false; }
+                if (saved !== false) flushReservation(newOrder.id);
             }
             const ok = saved !== false;
             document.getElementById('os-id').textContent = newOrder.id;
@@ -3769,7 +4676,7 @@ html,body{background-color:var(--v2-bg)!important}
                                     <img src="${esc(img)}" alt="" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-elvon-border">
                                     <div class="min-w-0 flex-1">
                                         <p class="text-xs font-black text-white break-words">${esc(p.name)}</p>
-                                        <p class="text-xs font-black text-[#DC0A14] mt-0.5">${esc(p.price)} MAD ${p.oldPrice > p.price ? `<span class="text-[10px] text-zinc-500 line-through font-bold">${esc(p.oldPrice)}</span>` : ''}</p>
+                                        <p class="text-xs font-black text-[#DC0A14] mt-0.5">${esc(p.price)} درهم ${p.oldPrice > p.price ? `<span class="text-[10px] text-zinc-500 line-through font-bold">${esc(p.oldPrice)}</span>` : ''}</p>
                                         <p class="text-[10px] ${Number(p.stock) <= 5 ? 'text-amber-400' : 'text-emerald-400'} font-bold">${Number(p.stock) <= 5 ? 'آخر القطع: ' + esc(p.stock) : 'متوفر'}</p>
                                     </div>
                                 </div>
@@ -3926,6 +4833,7 @@ html,body{background-color:var(--v2-bg)!important}
                 </div>`).join('') : '<p class="text-xs text-zinc-500">لا توجد تقييمات بعد. كن أول من يقيّم هذا المنتج!</p>';
         }
         async function fetchReviews(pid) {
+            if (window.ElvonCloud && !window.ElvonCloud.ready) await window.ElvonCloud.whenReady(10000);
             if (window.ElvonCloud?.ready) {
                 const list = await window.ElvonCloud.listPath(revPath(pid));
                 return list.filter(r => !r.hidden).map(r => ({ ...r, id: r._docId, productId: pid })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -3972,6 +4880,23 @@ html,body{background-color:var(--v2-bg)!important}
             document.getElementById('detail-main-img').src = btn.src;
             document.querySelectorAll('.pdp-thumb').forEach(b => { const on = b.dataset.thumb == i; b.classList.toggle('border-[#DC0A14]', on); b.classList.toggle('border-transparent', !on); });
             const c = document.getElementById('detail-img-count'); if (c) c.textContent = `${i + 1}/${document.querySelectorAll('.pdp-thumb').length / (window.innerWidth >= 640 ? 2 : 2)}`;
+        }
+        // مشاركة المنتج (رابط الصفحة)
+        function evShareProduct() {
+            const p = products.find(x => x.id === currentDetailId); const url = location.href;
+            if (navigator.share) { navigator.share({ title: p ? p.name : 'ELVON STORE', url }).catch(() => {}); return; }
+            try { navigator.clipboard.writeText(url).then(() => showToast('تنسخ الرابط ✓'), () => showToast(url)); } catch (e) { showToast(url); }
+        }
+        // ف التيليفون: الصور كيتسحبو بالصبع واحدة بواحدة، والعداد كيتبدل
+        function bindDetailTrack() {
+            const t = document.querySelector('#product-view .pdp-track'); if (!t) return;
+            const c = document.getElementById('detail-img-count'); const n = t.children.length;
+            let raf = 0;
+            t.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+                const i = Math.max(0, Math.min(n - 1, Math.round(t.scrollLeft / (t.clientWidth || 1))));
+                if (c) c.textContent = `${i + 1}/${n}`;
+                document.querySelectorAll('.pdp-thumb').forEach(b => { const on = b.dataset.thumb == i; b.classList.toggle('border-[#DC0A14]', on); b.classList.toggle('border-transparent', !on); });
+            }); }, { passive: true });
         }
         // سحب الصورة بالصبع (يمين/يسار) باش تشوف الصور الأخرى
         function bindDetailSwipe() {
@@ -4055,6 +4980,7 @@ html,body{background-color:var(--v2-bg)!important}
         function openLinkedProduct() {
             const m = location.hash.match(/^#p=([A-Za-z0-9_-]{2,80})(&review)?$/);
             if (!m) return;
+            if (currentDetailId === m[1] && !document.getElementById('product-view').classList.contains('hidden')) return;
             const tryOpen = (n) => {
                 if (products.some(p => p.id === m[1])) {
                     openProductDetail(m[1]);
@@ -4065,6 +4991,48 @@ html,body{background-color:var(--v2-bg)!important}
         }
         window.addEventListener('hashchange', openLinkedProduct);
         window.addEventListener('load', () => setTimeout(openLinkedProduct, 300));
+        // زر الرجوع ف التيليفون (أندرويد وآيفون): كيسد صفحة المنتج ولا السلة وكيرجعك لبلاصتك، بدل ما يخرج من الموقع
+        (function () {
+            const origSwitch = switchView, origOpen = openProductDetail, origCart = toggleCartDrawer;
+            let popping = false, storeY = 0;
+            const pdpOpen = () => !document.getElementById('product-view').classList.contains('hidden');
+            const cartOpen = () => !document.getElementById('cart-drawer').classList.contains('hidden');
+            const toStore = () => { const y = storeY; origSwitch('store'); requestAnimationFrame(() => window.scrollTo(0, y)); };
+            openProductDetail = function (id) {
+                if (!pdpOpen()) storeY = window.scrollY;
+                origOpen.apply(this, arguments);
+                if (!pdpOpen()) return;
+                const h = '#p=' + id;
+                if (location.hash.split('&')[0] !== h) { try { history.pushState({ ev: 'p' }, '', h); } catch (e) {} }
+            };
+            switchView = function (view) {
+                if (view === 'store' && pdpOpen() && !popping) {
+                    if (history.state && history.state.ev === 'p') { history.back(); return; }
+                    if (/^#p=/.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+                    return toStore();
+                }
+                return origSwitch.apply(this, arguments);
+            };
+            toggleCartDrawer = function (open) {
+                if (open && !cartOpen()) { try { history.pushState({ ev: 'c' }, '', location.href); } catch (e) {} }
+                else if (!open && !popping && cartOpen() && history.state && history.state.ev === 'c') { history.back(); return; }
+                return origCart.apply(this, arguments);
+            };
+            // من السلة لصفحة المنتج: كنسدو السلة بلا ما نرجعو ف التاريخ
+            window.evCartToProduct = function (id) {
+                if (cartOpen()) { origCart(false); if (history.state && history.state.ev === 'c') { try { history.replaceState(null, '', location.href); } catch (e) {} } }
+                openProductDetail(id);
+            };
+            window.addEventListener('popstate', () => {
+                popping = true;
+                try {
+                    if (cartOpen()) origCart(false);
+                    const m = location.hash.match(/^#p=([A-Za-z0-9_-]{2,80})/);
+                    if (m && products.some(p => p.id === m[1])) { if (!pdpOpen() || currentDetailId !== m[1]) origOpen(m[1]); }
+                    else if (pdpOpen()) toStore();
+                } finally { popping = false; }
+            });
+        })();
 
         function applyPromoCode() {
             const input = document.getElementById('promo-code-input');
@@ -4099,6 +5067,46 @@ html,body{background-color:var(--v2-bg)!important}
             return { subtotal, discount, shipping, total, city, coins };
         }
 
+        // السلة العائمة: كتبين "توصيل فابور" غير ملي يكون التوصيل فابور بصح، وإلا كتبين المجموع
+        function updateFloatCart(text) {
+            const el = document.getElementById('fc-pill'); if (!el) return;
+            el.textContent = text; el.classList.toggle('hidden', !text);
+            el.classList.toggle('free', text === 'توصيل فابور');
+        }
+        function closeFloatGift() {
+            const g = document.getElementById('float-gift'); if (g) g.classList.add('off');
+            try { sessionStorage.setItem('ev_gift_off', '1'); } catch (e) {}
+        }
+        // جر السلة العائمة: البلاصة كتتحفظ ف التيليفون ديال الزبون
+        (function () {
+            const el = document.getElementById('float-cart'); if (!el) return;
+            try { if (sessionStorage.getItem('ev_gift_off')) document.getElementById('float-gift').classList.add('off'); } catch (e) {}
+            let pos = null, start = null, moved = false;
+            const place = () => {
+                if (!pos) return;
+                const w = el.offsetWidth, h = el.offsetHeight; if (!w) return;
+                const low = document.body.classList.contains('sticky-on') ? 96 : 12;
+                const x = Math.max(6, Math.min(innerWidth - w - 6, pos.x * innerWidth)), y = Math.max(8, Math.min(innerHeight - h - low, pos.y * innerHeight));
+                el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto';
+            };
+            try { const v = JSON.parse(localStorage.getItem('ev_cart_pos') || 'null'); if (v && isFinite(v.x) && isFinite(v.y)) pos = { x: +v.x, y: +v.y }; } catch (e) {}
+            place();
+            el.addEventListener('pointerdown', e => { if (e.button) return; const b = el.getBoundingClientRect(); start = { px: e.clientX, py: e.clientY, x: b.left, y: b.top }; moved = false; });
+            el.addEventListener('pointermove', e => {
+                if (!start) return; const dx = e.clientX - start.px, dy = e.clientY - start.py;
+                if (!moved) { if (Math.hypot(dx, dy) < 7) return; moved = true; el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (_) {} }
+                pos = { x: (start.x + dx) / innerWidth, y: (start.y + dy) / innerHeight }; place();
+            });
+            const end = () => {
+                if (!start) return; start = null; el.classList.remove('drag');
+                if (moved) { const b = el.getBoundingClientRect(); pos = { x: b.left / innerWidth, y: b.top / innerHeight }; try { localStorage.setItem('ev_cart_pos', JSON.stringify(pos)); } catch (e) {} setTimeout(() => { moved = false; }, 60); }
+            };
+            el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+            el.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopImmediatePropagation(); moved = false; } }, true);
+            window.addEventListener('resize', place);
+            new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        })();
+
         function updateCartUI() {
             try { renderPromoBanner(); if (activePromo && activePromo.campaign === 'wheel') ['cart', 'wa'].forEach(x => { const i = document.getElementById(x + '-promo'); if (i && !i.value) i.value = activePromo.code; }); } catch (e) {}
             const badge = document.getElementById('cart-count-badge');
@@ -4123,10 +5131,12 @@ html,body{background-color:var(--v2-bg)!important}
                         <p class="text-xs text-zinc-500">اختر الإكسسوارات التي تناسبك وأضفها هنا.</p>
                     </div>
                 `;
-                subEl.textContent = '0 MAD';
+                subEl.textContent = '0 درهم';
                 if (discRow) discRow.classList.add('hidden');
                 shipEl.textContent = 'مجاني';
-                totalEl.textContent = '0 MAD';
+                totalEl.textContent = '0 درهم';
+                updateFloatCart('');
+                const cbE = document.getElementById('cart-bar'); if (cbE) cbE.hidden = true;
                 if (window.lucide) lucide.createIcons();
                 return;
             }
@@ -4134,47 +5144,71 @@ html,body{background-color:var(--v2-bg)!important}
             container.innerHTML = cart.map(item => {
                 const prod = products.find(p => p.id === item.id);
                 const img = (prod && prod.images && prod.images[0]) || createAccessoryVisual('chargers', item.name, 'ELVON');
+                const old = prod && Number(prod.oldPrice) > Number(item.price) ? Number(prod.oldPrice) : 0;
+                const pct = old ? Math.round((1 - item.price / old) * 100) : 0;
+                const left = prod ? stockLeft(prod) : Infinity;
                 return `
-                    <div class="flex items-center gap-3 bg-elvon-card border border-elvon-border rounded-2xl p-2.5">
-                        <img src="${esc(img)}" alt="${esc(item.name)}" class="w-14 h-14 rounded-xl object-cover shrink-0">
-                        <div class="flex-1 min-w-0">
-                            <p class="text-xs font-extrabold text-white truncate">${esc(item.name)}</p>
-                            <p class="text-xs font-black text-[#DC0A14] mt-0.5">${item.price * item.qty} MAD</p>
-                            <div class="flex items-center gap-2 mt-1.5">
-                                <button onclick="updateCartItemQty(${jsa(item.id)}, -1)" class="w-6 h-6 rounded-lg bg-elvon-black border border-elvon-border text-white text-xs font-black">-</button>
-                                <span class="text-xs font-black text-white">${item.qty}</span>
-                                <button onclick="updateCartItemQty(${jsa(item.id)}, 1)" class="w-6 h-6 rounded-lg bg-elvon-black border border-elvon-border text-white text-xs font-black">+</button>
-                            </div>
-                        </div>
-                        <button onclick="updateCartItemQty(${jsa(item.id)}, -999)" class="text-zinc-500 hover:text-red-400 p-1" title="حذف">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <div class="ci">
+                        <button type="button" class="ci-img" onclick="evCartToProduct(${jsa(item.id)})" aria-label="${esc(item.name)}">
+                            <img src="${esc(img)}" alt="" loading="lazy">
+                            ${left <= 5 ? `<span class="ci-low">⏳ بقا غير ${left}</span>` : ''}
                         </button>
+                        <div class="ci-b">
+                            <div class="ci-top"><p class="ci-name">${esc(item.name)}</p>
+                                <button type="button" class="ci-del" onclick="updateCartItemQty(${jsa(item.id)}, -999)" title="حذف" aria-label="حذف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
+                            ${old ? `<p class="ci-off" dir="ltr"><b>-${pct}%</b><s>${old}</s></p>` : ''}
+                            <div class="ci-row"><p class="ci-price${old ? ' hot' : ''}">${item.price}<small> درهم</small></p>
+                                <div class="ci-qty"><button type="button" onclick="updateCartItemQty(${jsa(item.id)}, -1)" aria-label="نقص">−</button><span>${item.qty}</span><button type="button" onclick="updateCartItemQty(${jsa(item.id)}, 1)" aria-label="زيد">+</button></div></div>
+                        </div>
                     </div>
                 `;
             }).join('');
 
             const { subtotal, discount, shipping, total, coins } = computeCartTotals();
-            subEl.textContent = `${subtotal} MAD`;
+            subEl.textContent = `${subtotal} درهم`;
             const coinsRow = document.getElementById('cart-coins-row');
-            if (coinsRow) { coinsRow.classList.toggle('hidden', !coins); coinsRow.classList.toggle('flex', !!coins); document.getElementById('cart-coins').textContent = `-${coins} MAD`; }
+            if (coinsRow) { coinsRow.classList.toggle('hidden', !coins); coinsRow.classList.toggle('flex', !!coins); document.getElementById('cart-coins').textContent = `-${coins} درهم`; }
             if (discRow && discEl) {
                 if (discount > 0) {
                     discRow.classList.remove('hidden');
                     discRow.classList.add('flex');
-                    discEl.textContent = `-${discount} MAD`;
+                    discEl.textContent = `-${discount} درهم`;
                 } else {
                     discRow.classList.add('hidden');
                     discRow.classList.remove('flex');
                 }
             }
-            shipEl.textContent = shipping === 0 ? 'مجاني 🎉' : `${shipping} MAD`;
+            shipEl.textContent = shipping === 0 ? 'مجاني 🎉' : `${shipping} درهم`;
             shipEl.className = shipping === 0 ? 'font-bold text-emerald-400' : 'font-bold text-white';
-            totalEl.textContent = `${total} MAD`;
+            totalEl.textContent = `${total} درهم`;
             updateFreeShipBar(subtotal);
+            updateFloatCart(shipping === 0 ? 'توصيل فابور' : `${total} درهم`);
+            try {
+                const oldSum = cart.reduce((t, it) => { const pr = products.find(p => p.id === it.id); const o = pr && Number(pr.oldPrice) > Number(it.price) ? Number(pr.oldPrice) : Number(it.price); return t + o * it.qty; }, 0) + shipping;
+                const cb = document.getElementById('cart-bar'); cb.hidden = false;
+                document.getElementById('cb-total').textContent = `${total} درهم`;
+                const o = document.getElementById('cb-old'); o.hidden = !(oldSum > total); o.textContent = `${oldSum} درهم`;
+                document.getElementById('cb-ship').textContent = shipping === 0 ? 'التوصيل فابور' : `فيه التوصيل ${shipping} درهم`;
+                document.getElementById('cb-n').textContent = totalQty;
+                const sv = document.getElementById('cb-save'); sv.hidden = !(oldSum > total); sv.textContent = `✓ وفرتي ${oldSum - total} درهم`;
+            } catch (e) {}
 
             if (window.lucide) lucide.createIcons();
         }
 
+        // زر "أكد الطلب" اللي لتحت: إلا المعلومات كاملين كيصيفط الطلب، وإلا كيديك للخانة الناقصة
+        function evCartConfirm() {
+            const f = document.getElementById('checkout-form'); if (!f) return;
+            const bad = f.querySelector(':invalid');
+            if (bad) {
+                bad.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+                setTimeout(() => { try { bad.focus({ preventScroll: true }); } catch (e) {} }, 350);
+                showToast('عمر معلوماتك باش نوصلو ليك الطلب');
+                return;
+            }
+            const btn = f.querySelector('button[data-via="site"]');
+            if (f.requestSubmit) f.requestSubmit(btn); else btn.click();
+        }
         function submitOrder(e) {
             e.preventDefault();
             const via = (e.submitter && e.submitter.dataset.via) || 'wa';
@@ -4297,7 +5331,7 @@ html,body{background-color:var(--v2-bg)!important}
         }
         async function pushTracking(order, isUpdate = false) {
             try {
-                if (!window.ElvonCloud?.ready) return;
+                if (!window.ElvonCloud || !(await window.ElvonCloud.whenReady(30000))) return;
                 const h = await phoneHash(order.phone);
                 if (!h) return;
                 const rec = isUpdate
@@ -4624,7 +5658,7 @@ html,body{background-color:var(--v2-bg)!important}
                 const rec = { id, name: R.name, phone: R.phone, model: R.model.label, family: R.model.fam, category: R.label, problem: R.problem, answers: R.answers, diagnosis: R.diag.cause, estimate: est, slot: R.slot, status: 'جديد', date: new Date().toLocaleDateString('ar-MA'), createdAt: Date.now() };
                 appointments.unshift(rec);
                 saveState('elvon_acc_rdv_v1', appointments);
-                if (window.ElvonCloud?.ready) window.ElvonCloud.saveItem('appointments', rec.id, rec);
+                if (window.ElvonCloud) window.ElvonCloud.whenReady(30000).then(r => { if (r) window.ElvonCloud.saveItem('appointments', rec.id, rec); });
                 const lines = [
                     `طلب موعد إصلاح — ELVON GROUPE (${id})`, '━━━━━━━━━━━━━━',
                     `👤 الاسم: ${rec.name}`, `📞 الهاتف: ${rec.phone}`,
@@ -4769,7 +5803,7 @@ html,body{background-color:var(--v2-bg)!important}
             box.classList.toggle('hidden', !cart.length || !thr);
             if (!cart.length || !thr) return;
             const gap = thr - subtotal;
-            document.getElementById('cart-free-ship-text').textContent = gap > 0 ? `🚚 زيد ${gap} MAD وتولي التوصيل مجاني!` : '🎉 مبروك! التوصيل ديالك مجاني';
+            document.getElementById('cart-free-ship-text').textContent = gap > 0 ? `🚚 زيد ${gap} درهم وتولي التوصيل مجاني!` : '🎉 مبروك! التوصيل ديالك مجاني';
             document.getElementById('cart-free-ship-bar').style.width = Math.min(100, Math.round(subtotal / thr * 100)) + '%';
         }
         // 3) رقم الهاتف خاصو يكون مغربي صحيح (كينقص الطلبات المزورة والمرجوعة)
@@ -4856,14 +5890,14 @@ html,body{background-color:var(--v2-bg)!important}
             const bar = document.getElementById('sticky-buy'), target = document.getElementById('detail-buy-btns');
             if (!bar || !target || !('IntersectionObserver' in window)) return;
             document.getElementById('sticky-name').textContent = p.name;
-            document.getElementById('sticky-price').textContent = `${p.price} DH`;
+            document.getElementById('sticky-price').textContent = `${p.price} درهم`;
             document.getElementById('sticky-cart').onclick = () => addToCart(p.id, Math.max(1, currentDetailQty));
             document.getElementById('sticky-order').onclick = () => openWhatsappOrderModal(p.id, Math.max(1, currentDetailQty), false, 'site');
             (function () { const b = document.getElementById('sticky-order'); if (b && window.elvonAB && window.elvonAB() === 'B') { b.innerHTML = '<span class="block leading-tight">اطلب دابا</span><span class="block text-[10px] font-bold leading-tight opacity-90">الدفع عند الاستلام</span>'; } else if (b) { b.textContent = 'اطلب دابا'; } })();
             stickyObs = new IntersectionObserver(([e]) => {
                 const show = !e.isIntersecting && stockLeft(p) > 0 && !document.getElementById('product-view').classList.contains('hidden');
                 bar.classList.toggle('hidden', !show); document.body.classList.toggle('sticky-on', show);
-            });
+            }, { rootMargin: '-84px 0px 0px 0px' });
             stickyObs.observe(target);
         }
 
@@ -4894,6 +5928,8 @@ html,body{background-color:var(--v2-bg)!important}
                     <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </button>
                                 <img id="detail-main-img" src="${esc(imgs[0])}" alt="${esc(p.name)}" class="w-full h-full object-cover">
+                                <div class="pdp-track" dir="ltr" aria-label="صور المنتج">${imgs.map((src, i) => `<img src="${esc(src)}" alt="${esc(p.name)} - صورة ${i + 1}" ${i ? 'loading="lazy"' : ''} draggable="false">`).join('')}</div>
+                                <button type="button" class="pdp-share" onclick="evShareProduct()" title="شارك المنتج" aria-label="شارك المنتج"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
                                 ${imgs.length > 1 ? `<span id="detail-img-count" class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-black/70 text-[11px] font-black text-white" dir="ltr">1/${imgs.length}</span>` : ''}
                             </div>
                         </div>
@@ -4974,11 +6010,11 @@ html,body{background-color:var(--v2-bg)!important}
             updateDetailStock();
             updateDetailEta();
             updateBundleTotal();
-            bindDetailSwipe();
+            bindDetailSwipe(); bindDetailTrack();
             trackRecent(p.id);
             switchView('product');
             setupStickyBuy(p);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo(0, 0);
         }
 
 
@@ -5053,5 +6089,102 @@ html,body{background-color:var(--v2-bg)!important}
     };
     </script>
     <script src="elvon-ai-boost.js"></script>
+
+<script>
+/* ELVON Motion: IntersectionObserver + rAF، بلا مكتبات. وإلا فشل كلشي كيبقى باين. */
+(function () { try {
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var FINE = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  var root = document.documentElement;
+  try { if (RM || localStorage.getItem('ev_still') === '1') root.classList.add('ev-still'); } catch (e) { if (RM) root.classList.add('ev-still'); }
+  var still = function () { return root.classList.contains('ev-still'); };
+
+  /* شريط تحميل رقيق بلوغو ELVON ألوان */
+  var bar = document.createElement('div'); bar.id = 'ev-load'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar);
+  var t0 = Date.now(), chk = setInterval(function () {
+    var ok = typeof products !== 'undefined' && products && products.length > 0;
+    if ((ok && Date.now() - t0 > 500) || Date.now() - t0 > 7000) { clearInterval(chk); bar.classList.add('done'); setTimeout(function () { bar.remove(); }, 600); }
+  }, 250);
+
+  /* ظهور متدرج عند السكرول */
+  var io = null;
+  if (!RM && 'IntersectionObserver' in window) {
+    io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var el = e.target; el.classList.add('in'); io.unobserve(el); setTimeout(function () { el.classList.remove('ev-rv', 'in'); el.style.removeProperty('--d'); }, 1300); } }); }, { rootMargin: '0px 0px -5% 0px', threshold: .06 });
+  }
+  function tag(el, d) { if (!io || el.dataset.rv) return; el.dataset.rv = '1'; el.style.setProperty('--d', d + 'ms'); el.classList.add('ev-rv'); io.observe(el); }
+  function scan() {
+    if (!io) return;
+    /* المنتجات (البطاقات وصفوف العروض) ما كتتحركش ملي كتسكرول: كتبان ثابتة */
+    document.querySelectorAll('.ev-h2:not([data-rv]),#support-section>div:not([data-rv])').forEach(function (c, i) { tag(c, i * 90); });
+  }
+  var q = 0; function schedule() { if (q) return; q = requestAnimationFrame(function () { q = 0; scan(); }); }
+  ['store-products-grid', 'deals-banner-grid', 'ev-new'].forEach(function (id) { var el = document.getElementById(id); if (el) new MutationObserver(schedule).observe(el, { childList: true, subtree: true }); });
+  scan(); setTimeout(scan, 1200); setTimeout(scan, 3500);
+
+  /* ميلان 3D + ضو ديال الماوس (غير ف الكومبيوتر) */
+  if (FINE && !RM) {
+    var last = null, raf = 0, ev = null;
+    var reset = function (c) { c.classList.remove('ev-t'); c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); };
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || still()) return; ev = e; if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0; var t = ev.target, c = t && t.closest ? t.closest('.pc,.ev3-feat') : null;
+        if (last && last !== c) { reset(last); last = null; }
+        if (c) { var r = c.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width - .5, py = (ev.clientY - r.top) / r.height - .5; var k = c.classList.contains('ev3-feat') ? 6 : 7; c.classList.add('ev-t'); c.style.setProperty('--ry', (px * k).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-py * k).toFixed(2) + 'deg'); last = c; }
+        var h = document.getElementById('ev3-hero'); if (h && h.contains(ev.target)) { var hr = h.getBoundingClientRect(); h.style.setProperty('--mx', (((ev.clientX - hr.left) / hr.width) * 2 - 1).toFixed(3)); h.style.setProperty('--my', (((ev.clientY - hr.top) / hr.height) * 2 - 1).toFixed(3)); }
+      });
+    }, { passive: true });
+  }
+
+  /* باراليكس خفيف للصورة المميزة */
+  if (!RM) {
+    var pr = 0; window.addEventListener('scroll', function () {
+      if (pr || still()) return; pr = requestAnimationFrame(function () { pr = 0; var f = document.getElementById('ev3-feat'); if (f && scrollY < 900) f.style.setProperty('--py', Math.min(36, scrollY * .07).toFixed(1) + 'px'); });
+    }, { passive: true });
+  }
+
+  /* السلة: نبضة على العداد + نقطة كتطير من الزر للسلة */
+  ['cart-count-badge', 'bn-cart-badge'].forEach(function (id) { var el = document.getElementById(id); if (el) new MutationObserver(function () { el.classList.remove('ev-bump'); void el.offsetWidth; el.classList.add('ev-bump'); }).observe(el, { childList: true, characterData: true, subtree: true }); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.padd'); if (!b || RM || !b.animate) return;
+    setTimeout(function () { if (b.classList.contains('done')) fly(b); }, 0);
+  }, true);
+  function fly(b) {
+    var tgt = null; document.querySelectorAll('#float-cart,header button[onclick*="toggleCartDrawer"]').forEach(function (x) { var r = x.getBoundingClientRect(); if (!tgt && r.width > 0 && r.bottom > 0 && r.top < innerHeight) tgt = r; });
+    if (!tgt) return; var s = b.getBoundingClientRect(), d = document.createElement('div'); d.className = 'ev-fly'; document.body.appendChild(d);
+    var x0 = s.left + s.width / 2 - 6, y0 = s.top + s.height / 2 - 6, x1 = tgt.left + tgt.width / 2 - 6, y1 = tgt.top + tgt.height / 2 - 6;
+    var a = d.animate([{ transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(1)', opacity: 1 }, { transform: 'translate(' + (x0 + (x1 - x0) * .5) + 'px,' + (Math.min(y0, y1) - 60) + 'px) scale(.8)', opacity: 1, offset: .5 }, { transform: 'translate(' + x1 + 'px,' + y1 + 'px) scale(.3)', opacity: .2 }], { duration: 700, easing: 'cubic-bezier(.4,0,.2,1)' });
+    a.onfinish = function () { d.remove(); };
+  }
+
+  /* انتقال ناعم بين صور المعرض */
+  if (typeof setDetailImg === 'function') {
+    var _sd = setDetailImg; setDetailImg = function (i) { _sd.apply(this, arguments); var im = document.getElementById('detail-main-img'); if (im && !RM) { im.classList.remove('ev-sw'); void im.offsetWidth; im.classList.add('ev-sw'); } };
+  }
+
+  /* زر إيقاف الحركة */
+  var hero = document.getElementById('ev3-hero');
+  if (hero && !RM) {
+    var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'ev-pause'; pb.setAttribute('aria-pressed', still() ? 'true' : 'false');
+    var lab = function () { pb.textContent = still() ? '▶ شغل الحركة' : '❚❚ وقف الحركة'; pb.setAttribute('aria-label', still() ? 'تشغيل الحركة' : 'إيقاف الحركة'); pb.setAttribute('aria-pressed', still() ? 'true' : 'false'); }; lab();
+    pb.onclick = function () { root.classList.toggle('ev-still'); try { localStorage.setItem('ev_still', still() ? '1' : '0'); } catch (e) {} lab(); };
+    hero.appendChild(pb);
+  }
+} catch (err) { try { console.warn('ev-motion', err); } catch (e) {} } })();
+</script>
+<script>
+/* الوضع نهاري/ليلي: يبدا نهاري (أبيض)، وكيتحفظ ف المتصفح */
+function evSetTheme(t){
+  var cur=document.documentElement.getAttribute('data-theme')||'day';
+  t=(t==='day'||t==='night')?t:(cur==='night'?'day':'night');
+  var n=document.getElementById('ev-night'); if(n) n.media=(t==='day')?'not all':'all';
+  document.documentElement.setAttribute('data-theme',t);
+  try{localStorage.setItem('ev_theme',t)}catch(e){}
+  var b=document.getElementById('theme-toggle'); if(b) b.setAttribute('aria-pressed',t==='night'?'true':'false');
+  var m=document.querySelector('meta[name="theme-color"]'); if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}
+  m.content=(t==='night')?'#08080A':'#181818';
+}
+(function(){var b=document.getElementById('theme-toggle'); if(b) b.setAttribute('aria-pressed',document.documentElement.getAttribute('data-theme')==='night'?'true':'false')})();
+</script>
 </body>
 </html>
