@@ -60,8 +60,10 @@ service cloud.firestore {
         && (d.get('coinsEarn', 0) == 0 || ('uid' in d));
     }
     function orderOk(d) {
-      return d.items is list && d.items.size() >= 1 && d.items.size() <= 8 && ownerOk(d) && itemsOk(d) && sumsOk(d, itemsTotal(d));
+      return d.items is list && d.items.size() >= 1 && d.items.size() <= 8 && textOk(d) && ownerOk(d) && itemsOk(d) && sumsOk(d, itemsTotal(d));
     }
+    // النصوص ديال الزبون: طول معقول (باش حتى واحد ما يعمر الطلبات بالزبل)
+    function textOk(d) { return d.get('address', '').size() <= 300 && d.get('customer', '').size() <= 80; }
     function itemsOk(d) {
       return itemOk(d, 0) && itemOk(d, 1) && itemOk(d, 2) && itemOk(d, 3)
         && itemOk(d, 4) && itemOk(d, 5) && itemOk(d, 6) && itemOk(d, 7);
@@ -130,7 +132,13 @@ service cloud.firestore {
     // track: تتبع الطلبات، التقييمات (rv_)، أكواد/طلبات العملات (w_<uid>)، استعمالات الأكواد (c_<code>)
     match /track/{key}/orders/{docId} {
       allow get, list: if true;
-      allow create: if smallDoc() && request.resource.data.status == 'جديد'
+      allow create: if isAdmin() || smallDoc() && request.resource.data.status == 'جديد'
+        // تصاور المنتجات (g_): غير المدير
+        && !key.matches('g_.*')
+        // حجز المخزون: غير لطلب حقيقي كاين، وبكميات معقولة
+        && (key != 'stock' || (exists(/databases/$(database)/documents/orders/$(docId))
+              && request.resource.data.items is list && request.resource.data.items.size() >= 1 && request.resource.data.items.size() <= 8
+              && request.resource.data.keys().hasOnly(['status', 'items', 'createdAt'])))
         // حساب العملات: غير مول الحساب كيكتب ف w_ ديالو
         && (!key.matches('w_.*') || (signedIn() && key == 'w_' + request.auth.uid
               && (!('coinsSpentApplied' in request.resource.data) || request.resource.data.coinsSpentApplied == false)

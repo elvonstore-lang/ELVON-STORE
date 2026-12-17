@@ -14,7 +14,7 @@ async function verifyAdmin(idToken) {
     const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }), signal: AbortSignal.timeout(8000) });
     const d = await r.json();
     const u = d && d.users && d.users[0];
-    return !!(u && u.email === ADMIN && u.emailVerified !== false);
+    return !!(u && String(u.email || '').toLowerCase() === ADMIN);
   } catch { return false; }
 }
 

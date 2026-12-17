@@ -104,6 +104,34 @@ async function pickAccount(c, wanted) {
 }
 const missing = (c) => [!c.token && 'META_ADS_WRITE_TOKEN', !/^\d+$/.test(c.page) && 'META_PAGE_ID'].filter(Boolean);
 
+// قراءة فقط: أداء الحساب الإعلاني (آخر 7/30 يوم). ما كيبدل والو ف Meta.
+async function insights(body) {
+  const c = cfg();
+  if (!c.token) return { status: 200, data: { ok: false, configured: false, missing: ['META_ADS_WRITE_TOKEN'] } };
+  const days = [7, 30, 90].includes(Number(body.days)) ? Number(body.days) : 30;
+  let acc;
+  try { acc = await pickAccount(c, body.account); } catch (e) { return { status: 200, data: { ok: false, error: String(e.message || e).slice(0, 220) } }; }
+  if (!/^\d+$/.test(String(acc))) return { status: 200, data: { ok: false, error: 'ما كاينش حساب إعلاني' } };
+  const preset = days === 7 ? 'last_7d' : days === 90 ? 'last_90d' : 'last_30d';
+  const f = 'spend,impressions,clicks,ctr,cpc,cpm,reach,actions,account_currency';
+  try {
+    const [tot, daily, camps] = await Promise.all([
+      meta(c.token, `act_${acc}/insights?fields=${f}&date_preset=${preset}`),
+      meta(c.token, `act_${acc}/insights?fields=spend,clicks,impressions&date_preset=${preset}&time_increment=1&limit=100`),
+      meta(c.token, `act_${acc}/insights?level=campaign&fields=campaign_name,spend,clicks,ctr,cpc,actions&date_preset=${preset}&limit=20`),
+    ]);
+    const n = (x) => Number(x) || 0;
+    const act = (a, t) => n(((a || []).find(x => x.action_type === t) || {}).value);
+    const conv = (a) => act(a, 'offsite_conversion.fb_pixel_purchase') || act(a, 'purchase') || act(a, 'omni_purchase');
+    const t = (tot.data || [])[0] || {};
+    const cur = t.account_currency || '';
+    return { status: 200, data: { ok: true, account: acc, days, currency: cur, rate: RATE(cur),
+      total: { spend: n(t.spend), impressions: n(t.impressions), clicks: n(t.clicks), ctr: n(t.ctr), cpc: n(t.cpc), cpm: n(t.cpm), reach: n(t.reach), linkClicks: act(t.actions, 'link_click'), purchases: conv(t.actions) },
+      daily: (daily.data || []).map(d => ({ day: str(d.date_start, 10), spend: n(d.spend), clicks: n(d.clicks), impressions: n(d.impressions) })),
+      campaigns: (camps.data || []).map(x => ({ name: str(x.campaign_name, 80), spend: n(x.spend), clicks: n(x.clicks), ctr: n(x.ctr), cpc: n(x.cpc), purchases: conv(x.actions) })).sort((a, b) => b.spend - a.spend) } };
+  } catch (e) { return { status: 200, data: { ok: false, error: String(e.message || e).slice(0, 240) } }; }
+}
+
 async function create(body) {
   const c = cfg(), miss = missing(c);
   if (miss.length) return { status: 200, data: { ok: false, configured: false, missing: miss } };
@@ -113,7 +141,16 @@ async function create(body) {
   if (!plan.primaryText) return { status: 400, data: { ok: false, error: 'النص ناقص' } };
   const warn = copy.factCheck(plan.headline + '\n' + plan.primaryText, `${str(pr.name, 120)}\n${str(pr.desc, 1500)}`, [String(Number(pr.price) || ''), String(Number(pr.oldPrice) || ''), ...copy.STORE_NUMS].filter(Boolean));
   if (warn.length && body.ack !== true) return { status: 200, data: { ok: false, needAck: true, warnings: warn.slice(0, 10), error: 'النص فيه حوايج ماشي ف الوصف ديال المنتج: ' + warn.slice(0, 10).join('، ') } };
-  const img = String(body.image || '');
+  let img = String(body.image || '');
+  // التصاور ولاو ف Firebase Storage: كنجيبو التصويرة من الرابط ديال المتجر (غير من الـ bucket ديالنا)
+  if (/^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/elvon-store\.firebasestorage\.app\/o\/products%2F[^?#\s]+\?alt=media(&token=[A-Za-z0-9-]+)?$/.test(img)) {
+    try {
+      const r = await fetch(img, { signal: AbortSignal.timeout(15000) });
+      const ct = String(r.headers.get('content-type') || '').split(';')[0];
+      const buf = Buffer.from(await r.arrayBuffer());
+      img = r.ok && /^image\/(jpeg|png|webp)$/.test(ct) && buf.length < 1.8e6 ? `data:${ct};base64,${buf.toString('base64')}` : '';
+    } catch (e) { img = ''; }
+  }
   const m = img.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
   if (!m || m[2].length > 2.5e6) return { status: 400, data: { ok: false, error: 'التصويرة غير صالحة ولا كبيرة بزاف' } };
   const done = {}; // باش إلا وقع خطأ ف نص الطريق نعرفو شنو تصاوب (ديما PAUSED)
@@ -190,6 +227,7 @@ module.exports = async (req, res) => {
   else if (body.action === 'propose') out = await propose(body);
   else if (body.action === 'create') out = await create(body);
   else if (body.action === 'setStatus') out = await setStatus(body);
+  else if (body.action === 'insights') out = await insights(body);
   else out = { status: 400, data: { ok: false, error: 'action' } };
   return res.status(out.status).json(out.data);
 };

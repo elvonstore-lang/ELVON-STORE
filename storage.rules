@@ -1,0 +1,15 @@
+rules_version = '2';
+// ELVON: قواعد Firebase Storage (انسخهم ف Firebase Console ← Storage ← Rules ← Publish)
+service firebase.storage {
+  match /b/{bucket}/o {
+    // تصاور المنتجات: الكل يقدر يشوفهم، وغير المدير يقدر يزيد (تصاور فقط، أقل من 2 ميغا)
+    match /products/{pid}/{file} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.token.email == 'elvonstore1@gmail.com'
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+    match /{all=**} { allow read, write: if false; }
+  }
+}
