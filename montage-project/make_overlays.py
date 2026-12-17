@@ -38,14 +38,15 @@ def pill(text,name,dot=RED,check=False):
     d.text((112,(h-8)//2+2),text,font=f,fill=WHITE,anchor='lm'); save(im,name)
 pill('TESTEUR DE PUISSANCE','p_tester'); pill('TEST SUR PLACE','p_place'); pill('COMPATIBLE iPHONE','p_iphone')
 pill('TEST 1 : FAKE','p_fake',dot=RED); pill('TEST 2 : ORIGINAL','p_orig',dot=GREEN,check=True)
-pill('DISPONIBLE EN MAGASIN','p_stock'); pill('LIVRAISON PARTOUT AU MAROC','p_deliv'); pill('GARANTIE ELVON','p_guar',dot=GREEN,check=True)
+pill('DISPONIBLE EN MAGASIN','p_stock'); pill('LIVRAISON OFFERTE','p_deliv',dot=GREEN,check=True); pill('GARANTIE ELVON','p_guar',dot=GREEN,check=True)
 def chip(big,small,name,col):
     fb=F(210); fs=F(48); tmp=ImageDraw.Draw(Image.new('RGBA',(10,10))); w=int(max(tmp.textlength(big,font=fb),tmp.textlength(small,font=fs)))+170; h=380
     im=Image.new('RGBA',(w,h),(0,0,0,0)); d=ImageDraw.Draw(im)
     sh=Image.new('RGBA',(w,h),(0,0,0,0)); ImageDraw.Draw(sh).rounded_rectangle((6,14,w-6,h-4),64,fill=(0,0,0,140)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
     d.rounded_rectangle((0,0,w-1,h-12),64,fill=(10,10,13,238),outline=col,width=7)
     d.text((w//2,150),big,font=fb,fill=col,anchor='mm'); d.text((w//2,h-86),small,font=fs,fill=WHITE,anchor='mm'); save(im,name)
-chip('20W','PUISSANCE RÉELLE','c_20w',RED); chip('100%','ORIGINAL • 20W','c_100',GREEN)
+chip('20W','PUISSANCE RÉELLE','c_20w',RED); chip('299 DH','CHARGEUR ORIGINAL','c_299',RED); chip('100%','ORIGINAL • 20W','c_100',GREEN)
+im=Image.open('overlays/c_299.png'); im.resize((int(im.width*0.62),int(im.height*0.62)),Image.LANCZOS).save('overlays/c_299.png')
 # ---- logo bug
 lg=Image.open('overlays/logo_mark_alpha.png').resize((120,120),Image.LANCZOS)
 bug=Image.new('RGBA',(520,146),(0,0,0,0)); d=ImageDraw.Draw(bug); d.rounded_rectangle((0,0,430,145),40,fill=(8,8,10,175)); bug.alpha_composite(lg,(14,12)); d=ImageDraw.Draw(bug)
@@ -56,7 +57,7 @@ g=Image.new('RGBA',(1080,1920),(0,0,0,0)); ImageDraw.Draw(g).ellipse((240,560,84
 lg2=Image.open('overlays/logo_mark_alpha.png').resize((420,420),Image.LANCZOS); E.alpha_composite(lg2,(330,560))
 d=ImageDraw.Draw(E); d.text((540,1110),'ELVON',font=F(190),fill=WHITE,anchor='mm'); 
 d.rectangle((300,1215,780,1275),fill=RED); d.text((540,1247),'G R O U P E',font=F(46),fill=WHITE,anchor='mm')
-d.text((540,1400),'Accessoires 100% originaux',font=F(50),fill=(235,235,235,255),anchor='mm'); d.text((540,1470),'Garantie  •  Livraison partout au Maroc',font=F(38),fill=(170,170,175,255),anchor='mm')
+d.text((540,1400),'Accessoires 100% originaux',font=F(50),fill=(235,235,235,255),anchor='mm'); d.text((540,1470),'Garantie  •  Livraison offerte partout au Maroc',font=F(38),fill=(170,170,175,255),anchor='mm')
 save(E,'end_card')
 # ---- red cinematic light (soft glows from corners)
 W,H=1080,1920; yy,xx=np.mgrid[0:H,0:W]
