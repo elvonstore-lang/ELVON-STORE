@@ -1,6 +1,6 @@
 import subprocess
 from timeline import *
-files={'impact':'audio/impact.wav','whoosh':'audio/whoosh.wav','pop':'audio/pop.wav','tick':'audio/tick.wav'}
+files={'impact':'audio/impact.wav','whoosh':'audio/whoosh.wav','pop':'audio/pop.wav','tick':'audio/tick.wav','ding':'audio/ding.wav','swipe':'audio/swipe.wav'}
 ins=['-i','source/original_elvon_video.mp4','-i','audio/music.wav']+sum([['-i',p] for p in files.values()],[])
 idx={k:2+i for i,k in enumerate(files)}
 g=[]

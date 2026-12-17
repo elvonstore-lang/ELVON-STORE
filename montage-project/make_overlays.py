@@ -45,8 +45,7 @@ def chip(big,small,name,col):
     sh=Image.new('RGBA',(w,h),(0,0,0,0)); ImageDraw.Draw(sh).rounded_rectangle((6,14,w-6,h-4),64,fill=(0,0,0,140)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
     d.rounded_rectangle((0,0,w-1,h-12),64,fill=(10,10,13,238),outline=col,width=7)
     d.text((w//2,150),big,font=fb,fill=col,anchor='mm'); d.text((w//2,h-86),small,font=fs,fill=WHITE,anchor='mm'); save(im,name)
-chip('20W','PUISSANCE RÉELLE','c_20w',RED); chip('299 DH','CHARGEUR ORIGINAL','c_299',RED); chip('100%','ORIGINAL • 20W','c_100',GREEN)
-im=Image.open('overlays/c_299.png'); im.resize((int(im.width*0.62),int(im.height*0.62)),Image.LANCZOS).save('overlays/c_299.png')
+chip('20W','PUISSANCE RÉELLE','c_20w',RED);  chip('100%','ORIGINAL • 20W','c_100',GREEN)
 # ---- logo bug
 lg=Image.open('overlays/logo_mark_alpha.png').resize((120,120),Image.LANCZOS)
 bug=Image.new('RGBA',(520,146),(0,0,0,0)); d=ImageDraw.Draw(bug); d.rounded_rectangle((0,0,430,145),40,fill=(8,8,10,175)); bug.alpha_composite(lg,(14,12)); d=ImageDraw.Draw(bug)
@@ -65,3 +64,14 @@ def glow(cx,cy,r): return np.clip(1-np.hypot(xx-cx,yy-cy)/r,0,1)**2
 a=np.clip(glow(0,1920,1300)*0.50+glow(1080,0,1100)*0.34,0,0.55)
 rgb=np.zeros((H,W,4),dtype='uint8'); rgb[...,0]=235; rgb[...,1]=30; rgb[...,2]=38; rgb[...,3]=(a*255).astype('uint8'); Image.fromarray(rgb,'RGBA').save('overlays/red_light.png')
 print('overlays done')
+
+# ---- price card: card + old price (struck) + new price
+import json
+card=Image.new('RGBA',(720,440),(0,0,0,0)); sh=Image.new('RGBA',(720,440),(0,0,0,0)); ImageDraw.Draw(sh).rounded_rectangle((8,18,712,432),60,fill=(0,0,0,150)); card.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+d=ImageDraw.Draw(card); d.rounded_rectangle((0,0,719,420),60,fill=(8,8,11,240),outline=RED,width=7)
+d.text((360,368),'CHARGEUR ORIGINAL',font=F(46),fill=WHITE,anchor='mm'); save(card,'c_card')
+old=text_img('350 DH',84,(185,185,190,255),stroke=0,pad=16); save(old,'c_old')
+new=text_img('299',200,RED,stroke=10,glow=(227,38,43,160),pad=24)
+dh=text_img('DH',86,WHITE,stroke=6,pad=16)
+tot=Image.new('RGBA',(new.width+dh.width-20,new.height),(0,0,0,0)); tot.alpha_composite(new,(0,0)); tot.alpha_composite(dh,(new.width-20,new.height-dh.height-30)); save(tot,'c_299')
+json.dump({'old_w':old.width,'old_h':old.height,'new_w':tot.width},open('overlays/meta.json','w')); print('price card',tot.size,old.size)

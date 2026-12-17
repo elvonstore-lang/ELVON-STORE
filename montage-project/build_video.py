@@ -40,8 +40,11 @@ for (name,T,E_,kind,cx,cy) in OVERLAYS:
     else: xx,yy=f"{cx}-w/2",f"{cy}-h/2"
     fl.append(f"[{cur}][o{k}]overlay=x='{xx}':y='{yy}':enable='between(t,{T:.3f},{E_+0.05:.3f})':eof_action=pass:format=auto[ov{k}]")
     cur=f'ov{k}'; k+=1
+import json; meta=json.load(open('overlays/meta.json'))
 # underline sweep under ORIGINAL (typography accent)
 fl.append(f"[{cur}]drawbox=x=140:y=538:w='min(420,420*(t-2.40)/0.45)':h=8:color=0xE3262B@0.95:t=fill:enable='between(t,2.40,5.0)'[ul]"); cur='ul'
+sw=meta['old_w']-40
+fl.append(f"[{cur}]drawbox=x={370-sw//2}:y=1286:w='min({sw},{sw}*(t-72.12)/0.28)':h=9:color=0xE3262B:t=fill:enable='between(t,72.12,75.65)'[st]"); cur='st'
 # subtle flash transitions
 chain=''
 for t in FLASH:
