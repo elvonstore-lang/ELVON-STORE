@@ -886,6 +886,7 @@ const ADMIN = 'elvonstore1@gmail.com', SITE = 'https://elvonstore-lang.github.io
 const auth = getAuth(app), db = getFirestore(app);
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const jid = (v) => esc(JSON.stringify(String(v == null ? '' : v)));
 const normPhone = (p) => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('212')) d = d.slice(3); return d.replace(/^0+/, '').slice(-9); };
 const okPhone = (n) => /^[5-7]\d{8}$/.test(n);
 const toast = (t) => { const e = $('toast'); e.textContent = t; e.classList.remove('hidden'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.add('hidden'), 3200); };
@@ -1294,7 +1295,7 @@ window.renderHistory = () => {
         <div class="rounded-xl bg-black p-2"><p class="text-lg font-black text-amber-300">${all.length}</p><p class="text-[10px] text-zinc-400">طلبات</p></div>
         <div class="rounded-xl bg-black p-2"><p class="text-lg font-black">${revenue}</p><p class="text-[10px] text-zinc-400">MAD</p></div>
       </div>
-      ${cm.code && !cm.stopped && !expired ? `<button onclick="stopCode('${cm._id}')" class="btn bg-black border border-[#242429] text-zinc-400 text-[11px]">وقف الكود</button>` : ''}
+      ${cm.code && !cm.stopped && !expired ? `<button onclick="stopCode(${jid(cm._id)})" class="btn bg-black border border-[#242429] text-zinc-400 text-[11px]">وقف الكود</button>` : ''}
     </div>`;
   }).join('') || '<p class="text-xs text-zinc-500 text-center py-6">مازال ما درتي حتى حملة. الطلبات اللي كتجي من الحملات كتبان هنا (اللي استعملو الكود + اللي طلبو ف 10 أيام من بعد الرسالة).</p>';
 };
@@ -1606,10 +1607,10 @@ window.renderConfirm = () => {
         <div class="text-left shrink-0"><p class="text-base font-black text-[#DC0A14]">${esc(o.total)} MAD</p><p class="text-[10px] ${late ? 'text-red-300 font-black' : 'text-zinc-500'}">${ago(o.createdAt || Date.now())}</p>${o.attempts ? `<p class="text-[10px] text-amber-300">${o.attempts} محاولة</p>` : ''}${o.remindedAt ? '<p class="text-[10px] text-emerald-400">✓ تصيفط التذكير</p>' : ''}</div></div>
       <div class="flex flex-wrap gap-1.5">
         <a href="tel:${esc(o.phone || '')}" class="btn bg-black border border-[#242429] text-[11px] py-1.5">📞 عيط</a>
-        ${prep ? `<button onclick="shipOrder('${o._id}')" class="btn bg-sky-600 text-[11px] py-1.5">🚚 خرج مع الموزع</button>` : `<button onclick="waOrder('${o._id}', ${ship ? 1 : 0})" class="btn bg-[#25D366] text-black text-[11px] py-1.5">${ship ? '💬 صيفط التذكير' : '💬 تأكيد ف واتساب'}</button>`}
-        ${ship || prep ? '' : `<button onclick="confirmOrder('${o._id}')" class="btn bg-emerald-600 text-[11px] py-1.5">✅ تأكد</button>
-        <button onclick="noAnswer('${o._id}')" class="btn bg-black border border-[#242429] text-[11px] py-1.5">🔁 ما جاوبش</button>
-        <button onclick="cancelOrder('${o._id}')" class="btn bg-black border border-red-500/40 text-red-300 text-[11px] py-1.5">🛑 إلغاء</button>`}
+        ${prep ? `<button onclick="shipOrder(${jid(o._id)})" class="btn bg-sky-600 text-[11px] py-1.5">🚚 خرج مع الموزع</button>` : `<button onclick="waOrder(${jid(o._id)}, ${ship ? 1 : 0})" class="btn bg-[#25D366] text-black text-[11px] py-1.5">${ship ? '💬 صيفط التذكير' : '💬 تأكيد ف واتساب'}</button>`}
+        ${ship || prep ? '' : `<button onclick="confirmOrder(${jid(o._id)})" class="btn bg-emerald-600 text-[11px] py-1.5">✅ تأكد</button>
+        <button onclick="noAnswer(${jid(o._id)})" class="btn bg-black border border-[#242429] text-[11px] py-1.5">🔁 ما جاوبش</button>
+        <button onclick="cancelOrder(${jid(o._id)})" class="btn bg-black border border-red-500/40 text-red-300 text-[11px] py-1.5">🛑 إلغاء</button>`}
       </div></div>`; };
   $('confirm-list').innerHTML = groupByDay(waiting, o => card(o, false)) || '<p class="text-xs text-emerald-400 text-center py-4">✅ ما كاين حتى طلب كيتسنى التأكيد</p>';
   const prep = allOrders.filter(o => o.status === 'قيد التجهيز' && cfd(o) && (tests || !isTest(o))).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
@@ -2267,9 +2268,9 @@ window.renderProducts = () => { if (!bnLoaded && typeof bnLoad === 'function') b
     const badge = st === null ? '' : st === 0 ? '<p class="text-[10px] font-black text-red-300">⛔ نفد</p>' : st <= 3 ? '<p class="text-[10px] font-black text-amber-300">⚠️ قرب ينفد</p>' : '<p class="text-[10px] font-black text-emerald-300">✅ متوفر</p>';
     return `<div class="card p-3 flex gap-3 items-start"><img src="${esc((x.images && x.images[0]) || 'favicon.svg')}" class="w-16 h-16 rounded-xl object-cover bg-black shrink-0" alt="" loading="lazy"><div class="flex-1 min-w-0 space-y-2">
       <div><p class="text-sm font-black truncate">${esc(x.name)}</p><p class="text-[10px] text-zinc-400">${esc(CAT[x.category] || x.category || '')} • بعنا ${SOLD[x.id] || 0}</p></div>
-      <div class="grid grid-cols-2 gap-2"><label class="text-[10px] font-bold text-zinc-400">الثمن (MAD)<input type="number" min="0" value="${Number(x.price) || 0}" class="inp mt-1" onchange="saveProduct('${x.id}', { price: Number(this.value) || 0 })"></label><label class="text-[10px] font-bold text-zinc-400">المخزون<input type="number" min="0" value="${st === null ? '' : st}" placeholder="ما متتبعش" class="inp mt-1" onchange="saveProduct('${x.id}', { stock: this.value === '' ? null : Math.max(0, Number(this.value)) })"></label></div>
-      <label class="flex items-center gap-2 text-[11px] font-black text-emerald-300"><input type="checkbox" ${x.freeShip ? 'checked' : ''} onchange="saveProduct('${x.id}', { freeShip: this.checked })" class="w-4 h-4 accent-emerald-500"> 🚚 التوصيل فابور لهاد المنتج</label>${badge}
-      <div class="flex gap-2 pt-1"><button onclick="editProduct('${x.id}')" class="btn bg-black border border-[#242429] text-[11px] py-1.5 flex-1">✏️ تعديل كامل</button><button onclick="delProduct('${x.id}')" class="btn bg-black border border-red-500/40 text-red-300 text-[11px] py-1.5">🗑️</button></div>
+      <div class="grid grid-cols-2 gap-2"><label class="text-[10px] font-bold text-zinc-400">الثمن (MAD)<input type="number" min="0" value="${Number(x.price) || 0}" class="inp mt-1" onchange="saveProduct(${jid(x.id)}, { price: Number(this.value) || 0 })"></label><label class="text-[10px] font-bold text-zinc-400">المخزون<input type="number" min="0" value="${st === null ? '' : st}" placeholder="ما متتبعش" class="inp mt-1" onchange="saveProduct(${jid(x.id)}, { stock: this.value === '' ? null : Math.max(0, Number(this.value)) })"></label></div>
+      <label class="flex items-center gap-2 text-[11px] font-black text-emerald-300"><input type="checkbox" ${x.freeShip ? 'checked' : ''} onchange="saveProduct(${jid(x.id)}, { freeShip: this.checked })" class="w-4 h-4 accent-emerald-500"> 🚚 التوصيل فابور لهاد المنتج</label>${badge}
+      <div class="flex gap-2 pt-1"><button onclick="editProduct(${jid(x.id)})" class="btn bg-black border border-[#242429] text-[11px] py-1.5 flex-1">✏️ تعديل كامل</button><button onclick="delProduct(${jid(x.id)})" class="btn bg-black border border-red-500/40 text-red-300 text-[11px] py-1.5">🗑️</button></div>
     </div></div>`;
   }).join('') || '<p class="text-xs text-zinc-500 col-span-full">ما لقيت حتى منتج.</p>';
 };
@@ -2721,7 +2722,7 @@ window.renderOrders = () => {
     return head + `<div class="card p-3 space-y-2"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-sm font-black">${esc(o.customer || 'زبون')} <span class="text-[10px] px-1.5 rounded ${OST[o.status] || ''}">${esc(o.status)}</span> <span class="text-[10px] text-zinc-500">${o.channel === 'الموقع' ? '🌐' : '💬'}</span></p>
       <p class="text-[11px] text-zinc-400" dir="ltr">${esc(o.phone || '')}</p><p class="text-[11px] text-zinc-400">${esc(o.city || '')} • ${esc(o.address || '')}</p><p class="text-[11px] text-zinc-300 whitespace-pre-line">${esc(itemsTxt(o))}</p></div>
       <div class="text-left shrink-0"><p class="text-base font-black text-[#DC0A14]">${esc(o.total)} MAD</p><p class="text-[10px] text-zinc-500">${ago(o.createdAt || Date.now())}</p></div></div>
-      <div class="flex flex-wrap gap-1.5 items-center"><select class="inp w-auto text-[12px] py-1.5" onchange="changeOrder('${o._id}', this.value)">${admin.STATUSES.map(st => `<option ${st === o.status ? 'selected' : ''}>${st}</option>`).join('')}</select>
+      <div class="flex flex-wrap gap-1.5 items-center"><select class="inp w-auto text-[12px] py-1.5" onchange="changeOrder(${jid(o._id)}, this.value)">${admin.STATUSES.map(st => `<option ${st === o.status ? 'selected' : ''}>${st}</option>`).join('')}</select>
         <a href="tel:${esc(o.phone || '')}" class="btn bg-black border border-[#242429] text-[11px] py-1.5">📞</a>${okp ? `<a target="_blank" rel="noopener" href="https://wa.me/212${n}" class="btn bg-[#25D366] text-black text-[11px] py-1.5">💬</a>` : ''}</div></div>`; }).join('') || '<p class="text-xs text-zinc-500 col-span-full text-center py-6">ما كاين حتى طلب.</p>';
   $('o-more').classList.toggle('hidden', list.length <= lim);
   const pg = $('o-purge'); if (pg) { const show = oStatus === 'جديد' && list.length > 0; pg.classList.toggle('hidden', !show); pg.textContent = `🗑️ مسح هاد ${list.length} طلب "جديد" (طلبات تجريبية)`; }
@@ -2896,7 +2897,7 @@ window.renderAgentCenter = () => {
   $('ac-queue').innerHTML = awaiting.slice(0, 30).map(t => `<div class="rounded-xl border border-amber-400/25 bg-amber-400/5 p-3 space-y-2">
       <div class="flex flex-wrap justify-between gap-2"><p class="text-sm font-black">${esc(AG_BY[t.agent] ? AG_BY[t.agent].ar : t.agent)} • ${esc(t.title || '')}</p><span class="text-[10px] text-zinc-400">${AG_TYPES[t.type] || esc(t.type)} • ${agoAg(t.createdAt)}</span></div>
       ${t.detail && t.detail.text ? `<p class="text-[12px] leading-relaxed text-zinc-200 whitespace-pre-line bg-black/40 border border-[#1f2432] rounded-lg p-2">${esc(t.detail.text)}</p>` : ''}
-      <div class="flex flex-wrap gap-2"><button onclick="approveTask('${t._id}')" class="btn bg-emerald-600 text-[11px]">✅ وافق</button><button onclick="rejectTask('${t._id}')" class="btn bg-black border border-[#242429] text-[11px]">❌ رفض</button><button onclick="showTask('${t._id}')" class="btn bg-black border border-[#242429] text-[11px]">🔍 التفاصيل</button></div>
+      <div class="flex flex-wrap gap-2"><button onclick="approveTask(${jid(t._id)})" class="btn bg-emerald-600 text-[11px]">✅ وافق</button><button onclick="rejectTask(${jid(t._id)})" class="btn bg-black border border-[#242429] text-[11px]">❌ رفض</button><button onclick="showTask(${jid(t._id)})" class="btn bg-black border border-[#242429] text-[11px]">🔍 التفاصيل</button></div>
     </div>`).join('') || '<p class="text-xs text-zinc-500">ما كاين والو ينتظر موافقتك 👌</p>';
   // مهام اليدوية: الموظفين
   const sel = $('ac-m-agent'); if (sel && !sel.options.length) sel.innerHTML = AG.map(a => `<option value="${a.id}">${esc(a.ar)} — ${esc(a.role)}</option>`).join('');
