@@ -90,11 +90,12 @@ service cloud.firestore {
     match /audit_logs/{id} { allow read: if isAdmin(); allow create: if isAdmin() && request.resource.data.keys().hasOnly(['action','detail','at','by']); allow update, delete: if false; }
     // sessions: تتبع زيارات مجهول (بلا بيانات شخصية). الزائر كيكتب وثيقة ديالو بس، والمدير وحده يقرا
     function sessOk(d) {
-      return d.keys().hasOnly(['day','t0','last','src','dev','pv','views','cart','total','stage','ord'])
+      return d.keys().hasOnly(['day','t0','last','src','dev','pv','views','cart','total','stage','ord','ab'])
         && d.day is string && d.day.size() == 10 && d.t0 is int && d.last is int && d.src is string && d.src.size() <= 60
         && d.dev in ['m','d'] && d.pv is int && d.pv >= 0 && d.pv <= 500 && d.views is list && d.views.size() <= 12
         && d.cart is list && d.cart.size() <= 8 && d.total is number && d.total >= 0 && d.total < 100000
-        && d.stage is int && d.stage >= 0 && d.stage <= 3 && d.ord is string && d.ord.size() <= 30;
+        && d.stage is int && d.stage >= 0 && d.stage <= 3 && d.ord is string && d.ord.size() <= 30
+        && (!('ab' in d) || d.ab in ['A','B']);
     }
     match /sessions/{sid} {
       allow read: if isAdmin();
