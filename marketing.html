@@ -2589,6 +2589,20 @@ function trStats(days) {
   const day = {}; S.forEach(x => { day[x.day] = (day[x.day] || 0) + 1; });
   return { S, real, funnel, src, camp, ab, byProd, day, mobile: cnt(x => x.dev === 'm'), lost: ab.reduce((a, x) => a + (Number(x.total) || 0), 0), siteOrders: real.filter(o => o.channel === 'الموقع').length };
 }
+// ===== نتائج تجربة A/B (نص زر "اطلب دابا"): معدل الطلب بين الزوار اللي شافو منتج. "فرق واضح" فقط إلا كان فرق إحصائي (z>1.96) وعلى الأقل 100 زائر ف كل نسخة =====
+function abResult(S) {
+  const g = { A: { n: 0, c: 0, o: 0 }, B: { n: 0, c: 0, o: 0 } };
+  (S || []).forEach(x => { const v = x.ab; if ((v !== 'A' && v !== 'B') || !(x.views || []).length) return; g[v].n++; if (x.stage >= 1) g[v].c++; if (x.stage >= 3) g[v].o++; });
+  const pa = g.A.n ? g.A.o / g.A.n : 0, pb = g.B.n ? g.B.o / g.B.n : 0;
+  const pool = (g.A.o + g.B.o) / Math.max(1, g.A.n + g.B.n), se = Math.sqrt(pool * (1 - pool) * (1 / Math.max(1, g.A.n) + 1 / Math.max(1, g.B.n)));
+  const z = se ? (pb - pa) / se : 0, enough = g.A.n >= 100 && g.B.n >= 100;
+  const verdict = !g.A.n && !g.B.n ? 'ما كاين معطيات بعد' : !enough ? 'مازال ما كافيش (خاص 100 زائر على الأقل ف كل نسخة)' : Math.abs(z) > 1.96 ? (z > 0 ? 'النسخة B كتجيب طلبات أكثر (فرق واضح)' : 'النسخة A (الحالية) أحسن (فرق واضح)') : 'ما كاين فرق واضح بين النسختين';
+  return { g, pa, pb, z, enough, verdict };
+}
+function abCard(S) {
+  const r = abResult(S), row = (k, label) => `<div class="flex justify-between text-[12px] rounded-lg bg-black px-2.5 py-1.5"><span class="font-black">${k} • ${label}</span><span class="text-zinc-300">${r.g[k].n} زائر • ${r.g[k].c} سلة • ${r.g[k].o} طلب • ${r.g[k].n ? (r.g[k].o / r.g[k].n * 100).toFixed(1) : '0'}%</span></div>`;
+  return `<div class="card p-4 space-y-2"><p class="font-black text-sm">🧪 تجربة A/B: نص الزر "اطلب دابا" (الهاتف)</p><div class="space-y-1">${row('A', 'اطلب دابا (الحالي)')}${row('B', 'اطلب دابا + "الدفع عند الاستلام"')}</div><p class="text-[12px] font-black ${r.enough && Math.abs(r.z) > 1.96 ? 'text-emerald-300' : 'text-amber-300'}">${esc(r.verdict)}</p><p class="text-[10px] text-zinc-500">الزوار اللي شافو منتج فقط. ما كيتبدل والو تلقائيا: القرار ديالك.</p></div>`;
+}
 window.renderTraffic = () => {
   const box = $('tr-body');
   if (trErr) { box.innerHTML = `<div class="card p-4 border-amber-500/40"><p class="font-black text-amber-300">⚠️ ما قدرتش نقرا الزيارات (${esc(trErr)})</p><p class="text-[12px] text-zinc-300 mt-1">خاصك تنشر <b>firestore.rules</b> الجديدة: Firebase Console ← Firestore ← Rules ← الصق المحتوى من الريبو ← Publish.</p></div>`; return; }
@@ -2614,6 +2628,7 @@ window.renderTraffic = () => {
     <div class="card p-4 space-y-2"><p class="font-black text-sm">🔻 مسار الشراء</p>${funnel}${hint.length ? `<div class="mt-2 space-y-1">${hint.map(h => `<p class="text-[11px] text-amber-300">💡 ${h}</p>`).join('')}</div>` : ''}</div>
     <div class="card p-4 space-y-2"><p class="font-black text-sm">📅 الزيارات يوميا</p>${bars}</div>
     <div class="card p-4 space-y-2"><p class="font-black text-sm">🌍 من فين كيجيو الزبناء</p><div class="space-y-1">${srcRows}</div>${campRows ? `<p class="text-[11px] text-zinc-400 pt-1">حملات (utm):</p><div class="space-y-1">${campRows}</div>` : '<p class="text-[10px] text-zinc-500">باش تعرف أي حملة كتجيب الطلبات، زيد ف رابط الإعلان: <span dir="ltr">?utm_source=facebook&utm_campaign=اسم_الحملة</span></p>'}</div>
+    ${abCard(T.S)}
     <div class="card p-4 space-y-2"><p class="font-black text-sm">🛒 السلة المتروكة (قبل 30 دقيقة أو أكثر)</p>${topAb ? `<p class="text-[11px] text-zinc-400">المنتجات الأكثر تركا:</p><div class="space-y-1">${topAb}</div>` : ''}<div class="space-y-1.5 pt-1">${abRows || '<p class="text-xs text-zinc-500">ما كاين حتى سلة متروكة ف هاد المدة.</p>'}</div><p class="text-[10px] text-zinc-500">التتبع مجهول، ما كنعرفوش شكون الزبون باش نتواصلو معاه. الفايدة: نعرفو فين كيوقفو وعلاش.</p></div>`;
 };
 const trafficText = () => { if (!sessions || !sessions.length) return ''; const T = trStats(7); return `👁️ تتبع الزيارات (7 أيام): ${T.S.length} زيارة، تحويل ${T.S.length ? (T.funnel[4][1] / T.S.length * 100).toFixed(1) : 0}%، المسار ${T.funnel.map(f => f[0] + ' ' + f[1]).join(' > ')}، سلل متروكة ${T.ab.length} بقيمة ${Math.round(T.lost)} MAD، المصادر: ${Object.entries(T.src).map(([k, v]) => k + ' ' + v.n).join('، ')}`; };

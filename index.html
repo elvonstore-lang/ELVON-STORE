@@ -5893,6 +5893,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
             document.getElementById('sticky-price').textContent = `${p.price} درهم`;
             document.getElementById('sticky-cart').onclick = () => addToCart(p.id, Math.max(1, currentDetailQty));
             document.getElementById('sticky-order').onclick = () => openWhatsappOrderModal(p.id, Math.max(1, currentDetailQty), false, 'site');
+            (function () { const b = document.getElementById('sticky-order'); if (b && window.elvonAB && window.elvonAB() === 'B') { b.innerHTML = '<span class="block leading-tight">اطلب دابا</span><span class="block text-[10px] font-bold leading-tight opacity-90">الدفع عند الاستلام</span>'; } else if (b) { b.textContent = 'اطلب دابا'; } })();
             stickyObs = new IntersectionObserver(([e]) => {
                 const show = !e.isIntersecting && stockLeft(p) > 0 && !document.getElementById('product-view').classList.contains('hidden');
                 bar.classList.toggle('hidden', !show); document.body.classList.toggle('sticky-on', show);
@@ -6050,7 +6051,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
                 clearTimeout(t); t = null;
                 if (!window.ElvonCloud || !window.ElvonCloud.ready || !st) return;
                 const c = st.stage >= 3 ? st.cart : snap(); if (st.stage < 3) st.cart = c;
-                window.ElvonCloud.setPath(['sessions', sid], { day: st.day, t0: st.t0, last: Date.now(), src: st.src, dev: st.dev, pv: st.pv, views: st.views, cart: st.cart, total: Math.round(total(st.cart)), stage: st.stage, ord: st.ord || '' });
+                window.ElvonCloud.setPath(['sessions', sid], { day: st.day, t0: st.t0, last: Date.now(), src: st.src, dev: st.dev, pv: st.pv, views: st.views, cart: st.cart, total: Math.round(total(st.cart)), stage: st.stage, ord: st.ord || '', ab: (window.elvonAB ? window.elvonAB() : 'A') });
             }
             window.vt = function (kind, arg) {
                 try {
@@ -6073,6 +6074,19 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
             window.addEventListener('pagehide', () => { if (t) flush(); });
             window.addEventListener('load', () => setTimeout(() => window.vt('visit'), 1500));
         })();
+    </script>
+    <script>
+    // تجربة A/B وحدة: نص الزر "اطلب دابا" ف الشريط السفلي ديال صفحة المنتج (الهاتف).
+    // A = النص الحالي. B = نفس النص + سطر صغير "الدفع عند الاستلام" (معلومة حقيقية). التوزيع 50/50 وكيتثبت ف الجهاز.
+    // ما كيتسجل والو لمن فعّل #notrack / DoNotTrack: كيشوف A. التسجيل ف sessions.ab بلا أي معلومة شخصية.
+    window.elvonAB = function () {
+        try {
+            if (localStorage.getItem('elvon_no_track') === '1' || navigator.webdriver || navigator.doNotTrack === '1') return 'A';
+            let v = localStorage.getItem('elvon_ab_cta');
+            if (v !== 'A' && v !== 'B') { v = crypto.getRandomValues(new Uint8Array(1))[0] < 128 ? 'A' : 'B'; localStorage.setItem('elvon_ab_cta', v); }
+            return v;
+        } catch (e) { return 'A'; }
+    };
     </script>
     <script src="elvon-ai-boost.js"></script>
 
