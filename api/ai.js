@@ -140,7 +140,7 @@ const isKeyError = (e) => e && e.status !== 429 && (e.status === 401 || e.status
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 // المواقع المسموح ليها تستعمل ELVON AI (ALLOWED_ORIGIN ف Vercel تقدر تزيد ولا تبدل، مفرقين بفاصلة)
-const DEFAULT_ORIGINS = ['https://elvonstore-lang.github.io', 'https://elvon-store.vercel.app'];
+const DEFAULT_ORIGINS = ['https://elvonstore-lang.github.io', 'https://elvon-store.vercel.app', 'https://elvon-marketing.vercel.app'];
 function allowedOrigins() {
   const extra = String(process.env.ALLOWED_ORIGIN || '').split(',').map(x => x.trim().replace(/\/+$/, '')).filter(Boolean);
   return extra.includes('*') ? ['*'] : DEFAULT_ORIGINS.concat(extra);

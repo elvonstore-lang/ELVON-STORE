@@ -6,7 +6,7 @@
 const dev = require('./dev.js');
 const copy = require('./_copy.js');
 const META_V = 'v23.0';
-const ORIGINS = ['https://elvonstore-lang.github.io', 'https://elvon-store.vercel.app'];
+const ORIGINS = ['https://elvonstore-lang.github.io', 'https://elvon-store.vercel.app', 'https://elvon-marketing.vercel.app'];
 const SITE = () => (process.env.SITE_URL || 'https://elvonstore-lang.github.io/ELVON-STORE/').replace(/\/?$/, '/');
 const RATE = (cur) => cur === 'MAD' ? 1 : cur === 'USD' ? (Number(process.env.META_MAD_PER_USD) || 10) : (cur === 'EUR' ? (Number(process.env.META_MAD_PER_EUR) || 10.8) : 0);
 const MAX_BUDGET = () => Math.min(500, Math.max(10, Number(process.env.META_MAX_DAILY_MAD) || 50));

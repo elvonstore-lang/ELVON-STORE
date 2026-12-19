@@ -3,7 +3,7 @@
 // GROQ_API_KEY (نفس المفتاح ديال ELVON AI)، GITHUB_REPO (اختياري).
 const ADMIN_EMAIL = 'elvonstore1@gmail.com';
 const FB_KEY = 'AIzaSyDcDjOPHkKFTQ2mc-GDWllqo7QfzjzAV64';
-const ORIGINS = ['https://elvonstore-lang.github.io', 'https://elvon-store.vercel.app'];
+const ORIGINS = ['https://elvonstore-lang.github.io', 'https://elvon-store.vercel.app', 'https://elvon-marketing.vercel.app'];
 const REPO = () => process.env.GITHUB_REPO || 'elvonstore-lang/ELVON-STORE';
 const ALLOWED_FILES = ['index.html', 'marketing.html', 'mk-admin.js', 'elvon-ai-boost.js'];
 const MAX_CHANGE = 12000, MAX_EDITS = 12;
