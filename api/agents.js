@@ -7,7 +7,7 @@ const crypto = require('crypto');
 
 const PROJECT = 'elvon-store';
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
-const SITE = 'https://elvonstore-lang.github.io/ELVON-STORE/';
+const SITE = 'https://elvon-store.vercel.app/';
 const AI_ENDPOINT = 'https://elvon-store.vercel.app/api/ai';
 const DAY = 864e5, HOUR = 36e5;
 const PAID = 'تم التسليم', CANCEL = 'ملغي';
