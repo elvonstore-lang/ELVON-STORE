@@ -882,7 +882,7 @@ const { initializeApp } = await import(FB + 'firebase-app.js');
 const { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } = await import(FB + 'firebase-auth.js');
 const { getFirestore, collection, getDocs, getDoc, doc, setDoc, addDoc, deleteDoc, onSnapshot, query, orderBy, limit } = await import(FB + 'firebase-firestore.js');
 const app = initializeApp({ apiKey: 'AIzaSyDcDjOPHkKFTQ2mc-GDWllqo7QfzjzAV64', authDomain: 'elvon-store.firebaseapp.com', projectId: 'elvon-store', storageBucket: 'elvon-store.firebasestorage.app', messagingSenderId: '78681211845', appId: '1:78681211845:web:3be30581fcd2db8d1141ac' });
-const ADMIN = 'elvonstore1@gmail.com', SITE = 'https://elvonstore-lang.github.io/ELVON-STORE/', AI = 'https://elvon-store.vercel.app/api/ai';
+const ADMIN = 'elvonstore1@gmail.com', SITE = 'https://elvon-store.vercel.app/', AI = 'https://elvon-store.vercel.app/api/ai';
 const auth = getAuth(app), db = getFirestore(app);
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
