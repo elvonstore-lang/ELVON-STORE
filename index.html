@@ -1081,7 +1081,7 @@ html body #product-view>div:last-child{padding:16px 12px 8px}
 html[data-theme="night"] #theme-toggle .ic-moon{display:none}
 html[data-theme="day"] #theme-toggle .ic-sun{display:none}
 /* الهيرو: غير كارت المنتج المميز (بلا نص) */
-@media(max-width:1023px){html body .ev3-feat:not(.off){aspect-ratio:4/5}html body .ev3-feat img{animation:none!important}}
+@media(max-width:1023px){html body .ev3-feat:not(.off){aspect-ratio:4/5}html body .ev3-feat img{animation:none!important}html body .ev3-hero .ev3-featwrap{width:min(100%,calc(27svh * .8))!important;margin-inline:auto}html body section#ev3-hero.ev3-hero{padding:10px!important;min-height:0!important;gap:0!important}html body #ev3-hero .ev-pause{top:8px!important;inset-inline-start:8px!important;transform:scale(.85);transform-origin:top left}}
 html body .ev3-hero{grid-template-columns:1fr!important;justify-items:center}
 html body .ev3-hero .ev3-featwrap{width:100%;max-width:620px;margin-inline:auto}
 /* اقتراحات البحث ف الهاتف: لوحة ثابتة تحت الهيدر (كانت أعرض من الشاشة وكتوسع الصفحة ف أندرويد) */
@@ -1144,6 +1144,7 @@ body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
 #float-cart .fc-p{margin-top:-9px;position:relative;max-width:78px;padding:4px 8px;border-radius:999px;background:#E5322D;color:#fff;font:700 10.5px/1.3 'IBM Plex Sans Arabic',sans-serif;white-space:nowrap}
 #float-cart .fc-p.free{background:#13803C}
 #float-cart .hidden{display:none}
+#float-cart.fc-empty{display:none!important}
 @media(min-width:1024px){#float-cart{display:none}}
 #float-gift{position:fixed;left:12px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:45}
 #float-gift.off,body:has(#product-view:not(.hidden)) #float-gift{display:none}
@@ -1340,7 +1341,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
     </div>
 
     <!-- السلة العائمة (الزبون كيجرها فين ما بغا) + الجائزة العائمة -->
-    <button type="button" id="float-cart" onclick="toggleCartDrawer(true)" aria-label="السلة">
+    <button type="button" id="float-cart" class="fc-empty" onclick="toggleCartDrawer(true)" aria-label="السلة">
         <span class="fc-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.6a1.6 1.6 0 0 0 1.6 1.3h8.7a1.6 1.6 0 0 0 1.6-1.2L21.5 8H6.2"/></svg><b>السلة</b></span>
         <span id="bn-cart-badge" class="fc-n hidden">0</span>
         <span id="fc-pill" class="fc-p hidden"></span>
@@ -3230,6 +3231,12 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
                 if (sortBy === 'featured') filtered.sort((a, b) => sc.get(b).score - sc.get(a).score);
             }
 
+            // الصفحة الرئيسية: المنتجات اللي ديجا بانو فـ«عروض البرق/التصفية/وصل جديد» كيتحطو فالتالي باش ما يتعاودوش
+            if (activeCategory === 'all' && activeDealFilter === 'all' && !searchQuery.trim() && sortBy === 'featured') {
+                const shown = new Set([...products.filter(p => p.deal === 'lightning').slice(0, 12), ...products.filter(p => p.deal === 'clearance').slice(0, 12)].map(p => p.id));
+                evNewList().forEach(p => shown.add(p.id));
+                filtered = [...filtered.filter(p => !shown.has(p.id)), ...filtered.filter(p => shown.has(p.id))];
+            }
             if (sortBy === 'price-asc') {
                 filtered.sort((a, b) => a.price - b.price);
             } else if (sortBy === 'price-desc') {
@@ -3287,7 +3294,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
                 const img = productImg(p);
                 const discount = p.oldPrice && p.oldPrice > p.price ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
                 const left = stockLeft(p);
-                const dealTag = p.deal === 'lightning' ? '<span class="ptag l">⚡ عرض البرق</span>' : (p.deal === 'clearance' ? '<span class="ptag">🔥 تصفية</span>' : '');
+                const dealTag = (activeDealFilter === 'lightning' && p.deal === 'lightning') ? '<span class="ptag l">⚡ عرض البرق</span>' : ((activeDealFilter === 'clearance' && p.deal === 'clearance') ? '<span class="ptag">🔥 تصفية</span>' : '');
                 // غير معلومات حقيقية: المخزون الحقيقي والتوصيل الحقيقي
                 const chips = [
                     p.freeShip ? '<span class="chip ship">توصيل فابور</span>' : '',
@@ -3421,11 +3428,16 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
         function evNavOn(btn) { document.querySelectorAll('#ev-nav button').forEach(b => b.classList.toggle('on', b === btn)); }
         document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#ev-nav button'); if (b) evNavOn(b); });
         (function () { let n = 0; const iv = setInterval(() => { try { ev3Hero(); } catch (e) {} if (++n > 25 || (document.getElementById('ev3-feat') || {}).classList && document.getElementById('ev3-feat').classList.contains('on')) clearInterval(iv); }, 600); })();
-        // وصل جديد: غير منتجات حقيقية، الترتيب حسب وقت الإضافة (الرقم ف الـ id)
+        // وصل جديد: غير منتجات حقيقية، الترتيب حسب وقت الإضافة (الرقم ف الـ id)، بلا منتجات العروض
+        function evNewList() {
+            if (!Array.isArray(products)) return [];
+            const ts = p => { const m = /(\d{13})$/.exec(String(p.id || '')); return m ? Number(m[1]) : 0; };
+            const l = products.filter(p => p && stockLeft(p) > 0 && p.deal !== 'lightning' && p.deal !== 'clearance' && ts(p) > 1.5e12 - 1e12 * 0.9).sort((a, b) => ts(b) - ts(a)).slice(0, 10);
+            return l.length < 4 ? [] : l;
+        }
         function evNew() {
             const box = document.getElementById('ev-new'); if (!box || !Array.isArray(products)) return;
-            const ts = p => { const m = /(\d{13})$/.exec(String(p.id || '')); return m ? Number(m[1]) : 0; };
-            const list = products.filter(p => p && stockLeft(p) > 0 && ts(p) > 1.5e12 - 1e12 * 0.9).sort((a, b) => ts(b) - ts(a)).slice(0, 10);
+            const list = evNewList();
             if (products.length || !catalogLoading) box.classList.remove('ev-wait');
             if (list.length < 4) { box.classList.add('hidden'); return; }
             const key = list.map(p => p.id).join(',');
@@ -5120,7 +5132,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
 
             const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
             if (badge) badge.textContent = totalQty;
-            const bnb = document.getElementById('bn-cart-badge'); if (bnb) { bnb.textContent = totalQty; bnb.classList.toggle('hidden', !totalQty); }
+            const bnb = document.getElementById('bn-cart-badge'); if (bnb) { bnb.textContent = totalQty; bnb.classList.toggle('hidden', !totalQty); } const fcb = document.getElementById('float-cart'); if (fcb) fcb.classList.toggle('fc-empty', !totalQty);
             if (threshEl) threshEl.textContent = settings.freeShippingThreshold;
 
             if (!cart.length) {
