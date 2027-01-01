@@ -5,11 +5,11 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"><script>(function(){try{var n=navigator,c=n.connection||{},ua=n.userAgent||'',q=location.search,f=null;try{f=localStorage.getItem('ev_lite')}catch(e){}
 var ios=/iPhone|iPad|iPod|Macintosh/.test(ua),weak=!ios&&((n.deviceMemory&&n.deviceMemory<=3)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)),slow=c.saveData||/(^|-)2g|3g/.test(c.effectiveType||'');
-if(/[?&]lite=1/.test(q)||f==='1'||(f!=='0'&&(weak||slow)))document.documentElement.classList.add('ev-lite')}catch(e){}})()</script><style>html{touch-action:manipulation}input,select,textarea{font-size:16px!important}</style> <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#F8F9FA"> <title>ELVON GROUPE (ELVON GROUP) | متجر إلفون للإكسسوارات - طنجة، المغرب</title>
+if(/[?&]lite=1/.test(q)||f==='1'||(f!=='0'&&(weak||slow)))document.documentElement.classList.add('ev-lite')}catch(e){}})()</script><style>html{touch-action:manipulation}input,select,textarea{font-size:16px!important}</style> <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#F8F9FA"> <title>ELVON GROUPE | إكسسوارات الهواتف وورشة الإصلاح - طنجة، المغرب</title>
     <meta name="description" content="متجر ELVON GROUPE (ELVON GROUP) في طنجة للإكسسوارات والملحقات الذكية: شواحن سريعة، سماعات لاسلكية، كفرات حماية، حوامل، ساعات ذكية وبطاريات متنقلة. الدفع عند الاستلام وتوصيل مجاني فوق 300 درهم.">
     <meta name="keywords" content="ELVON GROUPE, إكسسوارات هواتف طنجة, شواحن سريعة, سماعات لاسلكية, كفرات حماية, الدفع عند الاستلام المغرب, accessoires téléphone Tanger">
     <meta name="robots" content="index, follow">
-    <meta property="og:title" content="ELVON GROUPE | متجر إلفون للإكسسوارات - طنجة">
+    <meta property="og:title" content="ELVON GROUPE | إكسسوارات الهواتف - طنجة">
     <meta property="og:description" content="الدفع عند الاستلام • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ELVON GROUPE">
@@ -28,12 +28,12 @@ if(/[?&]lite=1/.test(q)||f==='1'||(f!=='0'&&(weak||slow)))document.documentEleme
       "@context": "https://schema.org",
       "@type": "Store",
       "name": "ELVON GROUPE",
-      "alternateName": ["ELVON", "elvon_groupe", "Elvon Groupe", "إلفون ستور", "متجر إلفون"],
+      "alternateName": ["ELVON", "elvon_groupe", "Elvon Groupe", "ELVON GROUP", "إلفون جروب"],
       "url": "https://elvon-store.vercel.app/",
       "logo": "https://elvon-store.vercel.app/apple-touch-icon.png",
       "image": "https://elvon-store.vercel.app/og-image.jpg",
       "sameAs": ["https://www.instagram.com/elvon_groupe", "https://www.facebook.com/share/1E8MUe7q3p/", "https://www.tiktok.com/@.elvon_store"],
-      "description": "متجر إلفون للإكسسوارات والملحقات التقنية في طنجة، المغرب",
+      "description": "ELVON GROUPE: إكسسوارات الهواتف والملحقات التقنية وورشة الإصلاح في طنجة، المغرب",
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Tanger",
@@ -1469,7 +1469,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
         <h1 style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">متجر إكسسوارات الهواتف ف طنجة</h1>
 
         <!-- Hero (v3) -->
-        <section id="ev3-hero" class="ev3-hero" aria-label="ELVON STORE">
+        <section id="ev3-hero" class="ev3-hero" aria-label="ELVON GROUPE" hidden style="display:none!important">
             <div class="ev3-featwrap" id="ev3-featwrap">
                 <button type="button" id="ev3-feat" class="ev3-feat" aria-label="المنتج المميز"></button>
                 <button type="button" class="ev3-arr prev" onclick="evFeatGo(-1)" aria-label="السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -3399,7 +3399,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
                 box.classList.toggle('bn', !!p.bn);
                 if (p.bn) {
                     const prod = p.pid ? products.find(x => x.id === p.pid) : null;
-                    box.innerHTML = `<img class="bn-bg" src="${esc(p.img)}" alt="" aria-hidden="true"><img class="bn-img" src="${esc(p.img)}" alt="${esc(p.name || 'ELVON STORE')}" loading="eager" ${first ? 'fetchpriority="high"' : ''} decoding="async">` + (p.name ? `<div class="cap"><b>${esc(p.name)}</b>${prod ? `<em>شوف ←</em>` : ''}</div>` : '');
+                    box.innerHTML = `<img class="bn-bg" src="${esc(p.img)}" alt="" aria-hidden="true"><img class="bn-img" src="${esc(p.img)}" alt="${esc(p.name || 'ELVON GROUPE')}" loading="eager" ${first ? 'fetchpriority="high"' : ''} decoding="async">` + (p.name ? `<div class="cap"><b>${esc(p.name)}</b>${prod ? `<em>شوف ←</em>` : ''}</div>` : '');
                     box.onclick = prod ? () => openProductDetail(prod.id) : null;
                     box.style.cursor = prod ? 'pointer' : 'default';
                 } else {
@@ -4932,7 +4932,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
         // مشاركة المنتج (رابط الصفحة)
         function evShareProduct() {
             const p = products.find(x => x.id === currentDetailId); const url = location.href;
-            if (navigator.share) { navigator.share({ title: p ? p.name : 'ELVON STORE', url }).catch(() => {}); return; }
+            if (navigator.share) { navigator.share({ title: p ? p.name : 'ELVON GROUPE', url }).catch(() => {}); return; }
             try { navigator.clipboard.writeText(url).then(() => showToast('تنسخ الرابط ✓'), () => showToast(url)); } catch (e) { showToast(url); }
         }
         // ف التيليفون: الصور كيتسحبو بالصبع واحدة بواحدة، والعداد كيتبدل
