@@ -140,7 +140,7 @@ const isKeyError = (e) => e && e.status !== 429 && (e.status === 401 || e.status
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 // المواقع المسموح ليها تستعمل ELVON AI (ALLOWED_ORIGIN ف Vercel تقدر تزيد ولا تبدل، مفرقين بفاصلة)
-const DEFAULT_ORIGINS = ['https://elvonstore-lang.github.io', 'https://elvon-store.vercel.app'];
+const DEFAULT_ORIGINS = ['https://elvonstore-lang.github.io', 'https://elvon-store.vercel.app', 'https://elvon-marketing.vercel.app'];
 function allowedOrigins() {
   const extra = String(process.env.ALLOWED_ORIGIN || '').split(',').map(x => x.trim().replace(/\/+$/, '')).filter(Boolean);
   return extra.includes('*') ? ['*'] : DEFAULT_ORIGINS.concat(extra);
@@ -178,7 +178,7 @@ function marketingPrompt(body) {
       '- كل رسالة قصيرة: بين 2 و 4 جمل (أقل من 380 حرف). ابدا بالسمية ديال الزبون.',
       '- ذكر بشكل طبيعي شنو شرا قبل (bought) واربطو بالعرض: اقترح منتج كيكمل اللي عندو إلا كان مناسب (مثلا شاحن ← كابل، سماعات ← كفر).',
       '- استعمل غير المنتجات والأثمنة اللي فالقائمة. ما تخترعش أثمنة ولا تخفيضات ماشي فالعرض.',
-      '- زيد رابط الموقع ف سطر: ' + cleanStr(body.siteUrl || 'https://elvonstore-lang.github.io/ELVON-STORE/', 120),
+      '- زيد رابط الموقع ف سطر: ' + cleanStr(body.siteUrl || 'https://elvon-store.vercel.app/', 120),
       '- سالي ديما بسطر: (إلا ما بغيتيش توصلك العروض، صيفط STOP)',
       '- إيموجي وحدة ولا جوج برك.',
       '- رجع غير JSON صحيح بهاد الشكل بالضبط، بلا حتى كلمة أخرى: {"messages":[{"id":"...","text":"..."}]}',

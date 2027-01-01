@@ -63,7 +63,7 @@ service cloud.firestore {
       return d.items is list && d.items.size() >= 1 && d.items.size() <= 8 && textOk(d) && ownerOk(d) && itemsOk(d) && sumsOk(d, itemsTotal(d));
     }
     // النصوص ديال الزبون: طول معقول (باش حتى واحد ما يعمر الطلبات بالزبل)
-    function textOk(d) { return d.get('address', '').size() <= 300 && d.get('customer', '').size() <= 80; }
+    function textOk(d) { return d.get('address', '') is string && d.get('address', '').size() <= 500 && d.get('customer', '') is string && d.get('customer', '').size() <= 200; }
     function itemsOk(d) {
       return itemOk(d, 0) && itemOk(d, 1) && itemOk(d, 2) && itemOk(d, 3)
         && itemOk(d, 4) && itemOk(d, 5) && itemOk(d, 6) && itemOk(d, 7);
@@ -91,7 +91,7 @@ service cloud.firestore {
     // sessions: تتبع زيارات مجهول (بلا بيانات شخصية). الزائر كيكتب وثيقة ديالو بس، والمدير وحده يقرا
     function sessOk(d) {
       return d.keys().hasOnly(['day','t0','last','src','dev','pv','views','cart','total','stage','ord'])
-        && d.day is string && d.day.size() == 10 && d.t0 is int && d.last is int && d.src is string && d.src.size() <= 60
+        && d.day is string && d.day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && d.t0 is int && d.last is int && d.src is string && d.src.size() <= 60
         && d.dev in ['m','d'] && d.pv is int && d.pv >= 0 && d.pv <= 500 && d.views is list && d.views.size() <= 12
         && d.cart is list && d.cart.size() <= 8 && d.total is number && d.total >= 0 && d.total < 100000
         && d.stage is int && d.stage >= 0 && d.stage <= 3 && d.ord is string && d.ord.size() <= 30;
@@ -112,7 +112,8 @@ service cloud.firestore {
       allow create: if isAdmin() || smallDoc() && (
         // طلب عادي
         (request.resource.data.status == 'جديد' && request.resource.data.total is number && request.resource.data.total >= 0
-          && !('type' in request.resource.data)
+          && !('type' in request.resource.data) && !('attempts' in request.resource.data)
+          && id.matches('[A-Za-z0-9_-]{4,64}')
           && (!('coinsSpentApplied' in request.resource.data) || request.resource.data.coinsSpentApplied == false)
           && (!('coinsEarnedApplied' in request.resource.data) || request.resource.data.coinsEarnedApplied == false)
           && orderOk(request.resource.data))
@@ -124,7 +125,7 @@ service cloud.firestore {
 
     // مواعيد الورشة
     match /appointments/{id} {
-      allow create: if smallDoc() && request.resource.data.status == 'جديد';
+      allow create: if id.matches('[A-Za-z0-9_-]{4,64}') && smallDoc() && request.resource.data.status == 'جديد';
       allow read, update, delete: if isAdmin();
     }
 

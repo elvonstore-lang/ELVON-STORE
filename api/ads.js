@@ -4,7 +4,7 @@
 const ADMIN = 'elvonstore1@gmail.com';
 const FB_KEY = 'AIzaSyDcDjOPHkKFTQ2mc-GDWllqo7QfzjzAV64'; // مفتاح الويب العمومي ديال Firebase (ماشي سر)
 const META_V = 'v23.0';
-const ORIGINS = ['https://elvonstore-lang.github.io', 'https://elvon-store.vercel.app'];
+const ORIGINS = ['https://elvonstore-lang.github.io', 'https://elvon-store.vercel.app', 'https://elvon-marketing.vercel.app'];
 const PRESETS = ['today', 'yesterday', 'last_7d', 'last_14d', 'last_30d', 'this_month'];
 const num = (x) => { const n = Number(x); return Number.isFinite(n) ? n : 0; };
 
