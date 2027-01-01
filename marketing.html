@@ -311,6 +311,21 @@ section[id^="t-"]:not(#t-dashboard)>*{animation:dxin .45s cubic-bezier(.22,1,.36
 .tv-ov button:hover{border-color:rgba(229,50,45,.45);background:rgba(229,50,45,.06)}
 .tv-ov b{display:block;font:800 22px/1.1 Sora,'Readex Pro',sans-serif}
 .tv-ov span{display:block;font-size:11.5px;color:#a1a1aa;margin-top:4px}
+/* الهاتف: العناصر ديال grid كيصغرو مع الشاشة (ما يبقاش الصفحة كتزلق للجنب) */
+.grid>*,.flex>.flex-1{min-width:0}
+#app,main{overflow-x:clip}
+/* الوضع البسيط: غير الأساسيات */
+.tab[data-tab="team"],.tab[data-tab="assist"],.tab[data-tab="ads"],.tab[data-tab="history"],.tab[data-tab="social"],.tab[data-tab="traffic"],.tab[data-tab="dev"],.tab[data-tab="sys"],.tab[data-tab="settings"]{display:none!important}
+#radar-strip,#mk-topk,#dx-ai,#d-cmd,#dx-meta,#dx-content,.mk-simple-hide{display:none!important}
+.mk-grp:empty{display:none}
+#dx-tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#dx-tasks button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border-radius:18px;border:1px solid #242429;background:#131316;text-align:right;min-height:96px}
+#dx-tasks button b{font:800 28px/1 Sora,sans-serif}
+#dx-tasks button span{font-size:12px;font-weight:800;color:#d4d4d8}
+#dx-tasks button small{font-size:10.5px;color:#a1a1aa;font-weight:700}
+#dx-tasks button.hot{border-color:#DC0A14;background:linear-gradient(180deg,rgba(220,10,20,.18),#131316)}
+#dx-tasks button.hot b{color:#ff5a5f}
+#dx-tasks button.ok b{color:#34d399}
 </style>
 
 <style id="mk-office">
@@ -402,23 +417,24 @@ section[id^="t-"]:not(#t-dashboard)>*{animation:dxin .45s cubic-bezier(.22,1,.36
     <button id="radar-strip" onclick="tab('team');document.getElementById('radar-box').scrollIntoView({behavior:'smooth'})" class="hidden w-full card p-3 flex items-center gap-3 text-right border-[#DC0A14]"></button>
 
 <aside id="mk-side" aria-label="الأقسام"><div class="mk-logo"><svg width="30" height="30" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#E5322D" stroke-width="8"/><path d="M64 25 H38 C32 25 28 29 28 35 V65 C28 71 32 75 38 75 H62 C70 75 76 68 77 51" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg><b>ELVON<small>MARKETING</small></b></div><nav class="mk-nav"><p class="mk-grp">القيادة</p><button onclick="tab('dashboard')" data-tab="dashboard" class="tab mk-it"><svg class="mk-ic"><use href="#i-dashboard"/></svg><span class="mk-lb">لوحة المتجر</span></button><button onclick="tab('team')" data-tab="team" class="tab mk-it"><svg class="mk-ic"><use href="#i-team"/></svg><span class="mk-lb">فريق ELVON AI</span><span id="radar-badge" class="mk-bd hidden"></span></button><button onclick="tab('assist')" data-tab="assist" class="tab mk-it"><svg class="mk-ic"><use href="#i-assist"/></svg><span class="mk-lb">المساعد</span></button><p class="mk-grp">المبيعات</p><button onclick="tab('orders')" data-tab="orders" class="tab mk-it"><svg class="mk-ic"><use href="#i-orders"/></svg><span class="mk-lb">الطلبات</span></button><button onclick="tab('confirm')" data-tab="confirm" class="tab mk-it"><svg class="mk-ic"><use href="#i-confirm"/></svg><span class="mk-lb">التأكيد</span><span id="confirm-badge" class="mk-bd hidden"></span></button><button onclick="tab('customers')" data-tab="customers" class="tab mk-it"><svg class="mk-ic"><use href="#i-customers"/></svg><span class="mk-lb">الزبناء</span></button><button onclick="tab('thanks')" data-tab="thanks" class="tab mk-it"><svg class="mk-ic"><use href="#i-thanks"/></svg><span class="mk-lb">الشكر</span><span id="thanks-badge" class="mk-bd hidden"></span></button><button onclick="tab('products')" data-tab="products" class="tab mk-it"><svg class="mk-ic"><use href="#i-products"/></svg><span class="mk-lb">المنتجات</span></button><p class="mk-grp">التسويق</p><button onclick="tab('campaign')" data-tab="campaign" class="tab mk-it"><svg class="mk-ic"><use href="#i-campaign"/></svg><span class="mk-lb">حملة جديدة</span></button><button onclick="tab('ads')" data-tab="ads" class="tab mk-it"><svg class="mk-ic"><use href="#i-ads"/></svg><span class="mk-lb">الإعلانات</span></button><button onclick="tab('history')" data-tab="history" class="tab mk-it"><svg class="mk-ic"><use href="#i-history"/></svg><span class="mk-lb">نتائج الحملات</span></button><button onclick="tab('social')" data-tab="social" class="tab mk-it"><svg class="mk-ic"><use href="#i-social"/></svg><span class="mk-lb">المحتوى</span></button><button onclick="tab('traffic')" data-tab="traffic" class="tab mk-it"><svg class="mk-ic"><use href="#i-traffic"/></svg><span class="mk-lb">الزيارات</span></button><button onclick="tab('coins')" data-tab="coins" class="tab mk-it"><svg class="mk-ic"><use href="#i-coins"/></svg><span class="mk-lb">العجلة والأكواد</span></button><p class="mk-grp">النظام</p><button onclick="tab('admin')" data-tab="admin" class="tab mk-it"><svg class="mk-ic"><use href="#i-admin"/></svg><span class="mk-lb">إدارة المتجر</span></button><button onclick="tab('dev')" data-tab="dev" class="tab mk-it"><svg class="mk-ic"><use href="#i-dev"/></svg><span class="mk-lb">التطوير</span></button><button onclick="tab('sys')" data-tab="sys" class="tab mk-it"><svg class="mk-ic"><use href="#i-sys"/></svg><span class="mk-lb">الربط والسجل</span></button><button onclick="tab('settings')" data-tab="settings" class="tab mk-it"><svg class="mk-ic"><use href="#i-settings"/></svg><span class="mk-lb">معطيات الشركة</span></button></nav></aside>
-<nav id="mk-dock" aria-label="تنقل سريع"><button onclick="tab('dashboard')" data-tab="dashboard" class="tab mk-d"><svg class="mk-ic"><use href="#i-dashboard"/></svg><span>لوحتي</span></button><button onclick="tab('orders')" data-tab="orders" class="tab mk-d"><svg class="mk-ic"><use href="#i-orders"/></svg><span>الطلبات</span></button><button onclick="tab('confirm')" data-tab="confirm" class="tab mk-d"><svg class="mk-ic"><use href="#i-confirm"/></svg><span>التأكيد</span><span class="mk-bd mk-bd2 hidden" data-for="confirm-badge"></span></button><button onclick="tab('team')" data-tab="team" class="tab mk-d"><svg class="mk-ic"><use href="#i-team"/></svg><span>الفريق</span><span class="mk-bd mk-bd2 hidden" data-for="radar-badge"></span></button><button onclick="mkSheet(true)" class="mk-d" id="mk-more"><svg class="mk-ic"><use href="#i-more"/></svg><span>المزيد</span></button></nav>
+<nav id="mk-dock" aria-label="تنقل سريع"><button onclick="tab('dashboard')" data-tab="dashboard" class="tab mk-d"><svg class="mk-ic"><use href="#i-dashboard"/></svg><span>لوحتي</span></button><button onclick="tab('orders')" data-tab="orders" class="tab mk-d"><svg class="mk-ic"><use href="#i-orders"/></svg><span>الطلبات</span></button><button onclick="tab('confirm')" data-tab="confirm" class="tab mk-d"><svg class="mk-ic"><use href="#i-confirm"/></svg><span>التأكيد</span><span class="mk-bd mk-bd2 hidden" data-for="confirm-badge"></span></button><button onclick="tab('products')" data-tab="products" class="tab mk-d"><svg class="mk-ic"><use href="#i-products"/></svg><span>المنتجات</span></button><button onclick="mkSheet(true)" class="mk-d" id="mk-more"><svg class="mk-ic"><use href="#i-more"/></svg><span>المزيد</span></button></nav>
 <div id="mk-sheet" class="hidden" onclick="if(event.target===this)mkSheet(false)"><div class="mk-pan"><div class="mk-pan-h"><b>كل الأقسام</b><button onclick="mkSheet(false)" aria-label="سد"><svg class="mk-ic"><use href="#i-x"/></svg></button></div><p class="mk-grp">القيادة</p><div class="mk-gr"><button onclick="tab('dashboard');mkSheet(false)" data-tab="dashboard" class="tab mk-g"><svg class="mk-ic"><use href="#i-dashboard"/></svg><span>لوحة المتجر</span></button><button onclick="tab('team');mkSheet(false)" data-tab="team" class="tab mk-g"><svg class="mk-ic"><use href="#i-team"/></svg><span>فريق ELVON AI</span><span class="mk-bd mk-bd2 hidden" data-for="radar-badge"></span></button><button onclick="tab('assist');mkSheet(false)" data-tab="assist" class="tab mk-g"><svg class="mk-ic"><use href="#i-assist"/></svg><span>المساعد</span></button></div><p class="mk-grp">المبيعات</p><div class="mk-gr"><button onclick="tab('orders');mkSheet(false)" data-tab="orders" class="tab mk-g"><svg class="mk-ic"><use href="#i-orders"/></svg><span>الطلبات</span></button><button onclick="tab('confirm');mkSheet(false)" data-tab="confirm" class="tab mk-g"><svg class="mk-ic"><use href="#i-confirm"/></svg><span>التأكيد</span><span class="mk-bd mk-bd2 hidden" data-for="confirm-badge"></span></button><button onclick="tab('customers');mkSheet(false)" data-tab="customers" class="tab mk-g"><svg class="mk-ic"><use href="#i-customers"/></svg><span>الزبناء</span></button><button onclick="tab('thanks');mkSheet(false)" data-tab="thanks" class="tab mk-g"><svg class="mk-ic"><use href="#i-thanks"/></svg><span>الشكر</span><span class="mk-bd mk-bd2 hidden" data-for="thanks-badge"></span></button><button onclick="tab('products');mkSheet(false)" data-tab="products" class="tab mk-g"><svg class="mk-ic"><use href="#i-products"/></svg><span>المنتجات</span></button></div><p class="mk-grp">التسويق</p><div class="mk-gr"><button onclick="tab('campaign');mkSheet(false)" data-tab="campaign" class="tab mk-g"><svg class="mk-ic"><use href="#i-campaign"/></svg><span>حملة جديدة</span></button><button onclick="tab('ads');mkSheet(false)" data-tab="ads" class="tab mk-g"><svg class="mk-ic"><use href="#i-ads"/></svg><span>الإعلانات</span></button><button onclick="tab('history');mkSheet(false)" data-tab="history" class="tab mk-g"><svg class="mk-ic"><use href="#i-history"/></svg><span>نتائج الحملات</span></button><button onclick="tab('social');mkSheet(false)" data-tab="social" class="tab mk-g"><svg class="mk-ic"><use href="#i-social"/></svg><span>المحتوى</span></button><button onclick="tab('traffic');mkSheet(false)" data-tab="traffic" class="tab mk-g"><svg class="mk-ic"><use href="#i-traffic"/></svg><span>الزيارات</span></button><button onclick="tab('coins');mkSheet(false)" data-tab="coins" class="tab mk-g"><svg class="mk-ic"><use href="#i-coins"/></svg><span>العجلة والأكواد</span></button></div><p class="mk-grp">النظام</p><div class="mk-gr"><button onclick="tab('admin');mkSheet(false)" data-tab="admin" class="tab mk-g"><svg class="mk-ic"><use href="#i-admin"/></svg><span>إدارة المتجر</span></button><button onclick="tab('dev');mkSheet(false)" data-tab="dev" class="tab mk-g"><svg class="mk-ic"><use href="#i-dev"/></svg><span>التطوير</span></button><button onclick="tab('sys');mkSheet(false)" data-tab="sys" class="tab mk-g"><svg class="mk-ic"><use href="#i-sys"/></svg><span>الربط والسجل</span></button><button onclick="tab('settings');mkSheet(false)" data-tab="settings" class="tab mk-g"><svg class="mk-ic"><use href="#i-settings"/></svg><span>معطيات الشركة</span></button></div></div></div>
 
 <!-- لوحة المتجر -->
     <section id="t-dashboard" class="space-y-4">
       <div class="dx-hero dx-in-card">
         <div class="txt">
-          <h1>مرحبا بك ف <b dir="ltr">ELVON Marketing AI</b></h1>
+          <h1>مرحبا بك ف <b dir="ltr">ELVON Marketing</b></h1>
           <p id="dx-hello">سير متجرك بذكاء، وكل رقم هنا جاي من الطلبات والزيارات الحقيقية.</p>
           <div class="row">
-            <button class="dx-btn red" onclick="document.getElementById('dx-q').focus();document.getElementById('dx-ai').scrollIntoView({behavior:'smooth',block:'center'})"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>سول ELVON AI</button>
+            
             <button class="dx-btn" onclick="tab('confirm')"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>أكد الطلبات <span id="dx-wait"></span></button>
             <button class="dx-btn" onclick="tab('orders')"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 01-8 0"/></svg>الطلبات</button>
           </div>
         </div>
         <div class="dx-mark" aria-hidden="true"><img src="logo-mark.png" alt=""></div>
       </div>
+      <div><p class="font-black text-sm mb-2">✅ مهام اليوم</p><div id="dx-tasks"></div></div>
       <div class="dx-bar">
         <div class="dx-seg" role="group" aria-label="الفترة"><button data-r="7" onclick="dxRange(7)">7 أيام</button><button data-r="30" onclick="dxRange(30)">30 يوم</button><button data-r="90" onclick="dxRange(90)">90 يوم</button><button data-r="0" onclick="dxRange(0)">كلشي</button></div>
         <p id="d-period" class="text-[11px] text-zinc-400"></p>
@@ -427,7 +443,7 @@ section[id^="t-"]:not(#t-dashboard)>*{animation:dxin .45s cubic-bezier(.22,1,.36
       <div id="dx-status" class="dx-strip"></div>
       <div class="grid lg:grid-cols-12 gap-4">
         <div class="card p-4 lg:col-span-5 relative dx-in-card"><div class="dx-h"><b>أداء المبيعات</b><div class="dx-legend"><span><i style="background:#E5322D"></i>المبيعات</span><span><i style="background:#8b8b96"></i>الطلبات</span></div></div><div id="dx-chart" class="dx-chart relative"></div><p id="d-trend" class="text-[11px] font-bold text-zinc-400 mt-2"></p></div>
-        <div class="card p-4 lg:col-span-3 dx-in-card"><div class="dx-h"><b>مصادر الزيارات</b><a onclick="tab('traffic')">التفاصيل</a></div><div id="dx-src"></div></div>
+        <div class="card p-4 lg:col-span-3 dx-in-card mk-simple-hide"><div class="dx-h"><b>مصادر الزيارات</b><a onclick="tab('traffic')">التفاصيل</a></div><div id="dx-src"></div></div>
         <div id="dx-ai" class="card p-4 lg:col-span-4 dx-ai dx-in-card">
           <div class="dx-h"><b><span class="dx-ic r" style="width:30px;height:30px;border-radius:9px;font:800 11px Sora">AI</span>ELVON AI Copilot</b><a onclick="dxClear()">مسح</a></div>
           <div id="dx-log" class="log" aria-live="polite"></div>
@@ -449,7 +465,6 @@ section[id^="t-"]:not(#t-dashboard)>*{animation:dxin .45s cubic-bezier(.22,1,.36
           <button onclick="exportOrders()" class="btn bg-black border border-[#242429]">⬇️ تصدير CSV</button>
         </div>
       </div>
-      <div id="d-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
       <div id="d-cmd" class="space-y-4"></div>
       <div class="card p-4"><div class="flex justify-between items-center mb-2 gap-2"><p class="font-black text-sm">المبيعات حسب الفترة</p></div><div id="d-chart"></div></div>
       <div class="grid lg:grid-cols-2 gap-4">
@@ -458,9 +473,9 @@ section[id^="t-"]:not(#t-dashboard)>*{animation:dxin .45s cubic-bezier(.22,1,.36
       </div>
       <div class="grid lg:grid-cols-2 gap-4">
         <div class="card p-4"><p class="font-black text-sm mb-3">👥 الزبناء</p><div id="d-cust" class="grid grid-cols-2 gap-2"></div></div>
-        <div class="card p-4"><div class="flex justify-between items-center mb-3 gap-2"><p class="font-black text-sm">👁️ الزيارات والتحويلات (7 أيام)</p><button onclick="tab('traffic')" class="text-[11px] font-black text-[#ff8a83]">التفاصيل ←</button></div><div id="d-traffic" class="grid grid-cols-2 gap-2"><p class="col-span-2 text-xs text-zinc-500">كنجيب الزيارات…</p></div></div>
+        <div class="card p-4 mk-simple-hide"><div class="flex justify-between items-center mb-3 gap-2"><p class="font-black text-sm">👁️ الزيارات والتحويلات (7 أيام)</p><button onclick="tab('traffic')" class="text-[11px] font-black text-[#ff8a83]">التفاصيل ←</button></div><div id="d-traffic" class="grid grid-cols-2 gap-2"><p class="col-span-2 text-xs text-zinc-500">كنجيب الزيارات…</p></div></div>
       </div>
-      <div class="card p-4 space-y-3">
+      <div class="card p-4 space-y-3 mk-simple-hide">
         <div class="flex justify-between items-center gap-2"><p class="font-black text-sm">🧠 ELVON AI يحلل المتجر</p><button id="ai-analyze" onclick="aiAnalyze()" class="btn bg-[#DC0A14]">حلل دابا</button></div>
         <div id="ai-analysis" class="space-y-2"><p class="text-xs text-zinc-500">كليكي "حلل دابا" باش ELVON AI يقرا أرقام المتجر ويعطيك توصيات عملية.</p></div>
       </div>
@@ -1895,7 +1910,20 @@ function barsSvg(keys, vals, g) {
   return s + '</svg>';
 }
 const stockRow = (p, label, cls) => `<div class="flex justify-between gap-2 text-xs font-bold"><span class="truncate">${esc(String(p.name).slice(0, 44))}</span><span class="${cls} shrink-0">${label}: ${Number(p.stock)}</span></div>`;
-window.renderDashboard = () => {
+window.dxTasks = () => {
+  const box = $('dx-tasks'); if (!box) return;
+  const real = allOrders.filter(o => !isTest(o));
+  const n = (st) => real.filter(o => o.status === st).length;
+  const wait = n('جديد'), prep = n('قيد التجهيز'), ship = n('تم الشحن');
+  const low = products.filter(p => Number(p.stock) > 0 && Number(p.stock) <= 3).length, out = products.filter(p => Number(p.stock) <= 0).length;
+  const card = (num, t, sub, go, hot) => `<button onclick="${go}" class="${num ? (hot ? 'hot' : '') : 'ok'}"><b dir="ltr">${num}</b><span>${t}</span><small>${num ? sub : 'ما كاين والو ✓'}</small></button>`;
+  box.innerHTML = card(wait, 'كيتسناو التأكيد', 'عيط ولا صيفط واتساب', "tab('confirm')", true)
+    + card(prep, 'خاصهم يخرجو', 'وجدهم وعطيهم للتوصيل', "tab('confirm')", true)
+    + card(ship, 'ف الطريق', 'تبع مع شركة التوصيل', "tab('orders')", false)
+    + card(low + out, 'مخزون قليل', out ? out + ' سالاو' : 'قربو يساليو', "tab('products')", false);
+  box.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))';
+};
+window.renderDashboard = () => { try { dxTasks(); } catch (e) {}
   if (!$('d-kpis')) return;
   const range = Number($('d-range').value), p = periodOf(range), all = realOrders();
   const cur = all.filter(o => inP(o, p.from, p.to));
@@ -2810,7 +2838,7 @@ function notifItems() {
   if (out.length) items.push({ i: '⛔', t: `${out.length} منتج نفد من المخزون`, go: 'products' });
   if (low.length) items.push({ i: '⚠️', t: `${low.length} منتج قرب ينفد`, go: 'products' });
   const hi = (typeof radar !== 'undefined' ? radar : []).filter(f => f.sev === 3 && !(radarSeen[f.key] && now - radarSeen[f.key] < DAY));
-  if (hi.length) items.push({ i: '🤖', t: `${hi.length} تنبيه عاجل من فريق AI`, go: 'team' });
+
   return items;
 }
 window.renderNotifs = () => {
@@ -3042,7 +3070,7 @@ window.acManualTask = async () => {
   catch (e) { toast('ما تسجلاتش (الصلاحيات ولا الاتصال)'); }
 };
 
-window.tab = (t) => { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'social', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'coins', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'coins') loadCoins(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads') { if (!adsData) loadAds(); lnInit(); } if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'social' && !socialData) loadSocial(); if (t === 'sys') { renderInt(); loadAudit(); } };
+window.tab = (t) => { if (['team', 'assist', 'ads', 'history', 'social', 'traffic', 'dev', 'sys', 'settings'].includes(t)) t = 'dashboard'; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'social', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'coins', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'coins') loadCoins(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads') { if (!adsData) loadAds(); lnInit(); } if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'social' && !socialData) loadSocial(); if (t === 'sys') { renderInt(); loadAudit(); } };
 
 // ===== شريط التنقل الجديد: dock/sheet ف الهاتف + شارات متزامنة =====
 (() => {

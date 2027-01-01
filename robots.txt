@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /marketing
+Disallow: /api/
+
+Sitemap: https://elvon-store.vercel.app/sitemap.xml
