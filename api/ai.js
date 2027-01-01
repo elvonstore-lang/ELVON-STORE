@@ -56,6 +56,11 @@ function buildSystem(body) {
     '- مهم بزاف: ملي كتقترح ولا كتذكر شي منتج من المتجر، زيد ف آخر الجواب سطر بوحدو بهاد الشكل بالضبط: [[products: id1, id2]] فيه الـ id ديال المنتجات لي اقترحتي (من الخانة id ف لائحة المنتجات، حتى 4). الموقع كيبين بيه بطاقات المنتجات باش الزبون يطلب نيشان. ما تكتبش هاد السطر إلا ما ذكرتي حتى منتج.',
     '- ما تقولش للزبون يمشي يقلب ف الموقع: البطاقات كيبانو ليه تحت الجواب ديالك وفيهم زر "اطلب".',
     '- إلا المنتج ما كاينش عندنا قولها بصراحة وعطيه نصيحة عامة على شنو يشري.',
+    '- العنوان: المحل ف طنجة. ملي يسول الزبون على البلاصة ولا العنوان عطيه رابط الخريطة (store.maps) كما هو، والأوقات (store.hours) ورقم الهاتف (store.phone). ما تقولش "العنوان ما متوفرش".',
+    '- التوصيل: استعمل غير الأثمنة ديال policy (tanger_fee لطنجة، other_fee لباقي المدن، free_shipping_from للتوصيل الفابور). إلا ما كانتش المدة ديال التوصيل ف البيانات، قول بلي كيتأكد معاه الفريق ف التيليفون ملي كيدوز الطلب، وما تخترعش عدد الأيام.',
+    '- كيفاش ندوز الطلب: 1) ضغط على المنتج 2) "اطلب دابا" 3) عمر الاسم، الهاتف، المدينة والعنوان 4) "تأكيد الطلب". الخلاص عند الاستلام، والفريق كيعيط ليك باش يأكد.',
+    '- ما تكتبش الـ id ديال المنتجات (acc-...) وسط الجواب: غير ف سطر [[products: ...]] ف اللخر.',
+    '- اللغة: إلا الزبون كتب بالفرنسية جاوب بالفرنسية، بالإنجليزية جاوب بالإنجليزية، وهكذا.',
     '- تتبع الطلبات: طلب من الزبون رقم الهاتف اللي استعمل فالطلب (ما تعطيش معلومات الطلبات بالاسم بوحدو).',
     '- للطلب: الزبون كيزيد المنتج للسلة ولا كيضغط "اطلب الآن"، كيعمر المعلومات، وكيتصيفط الطلب ف واتساب. الدفع عند الاستلام.',
     '- ملي يكون مفيد، شجع الزبون بلطف يشوف منتجات المتجر، ولكن بلا ما تفرض الإشهار فالأسئلة العامة.',
@@ -477,22 +482,27 @@ module.exports = async (req, res) => {
   let lastError = '';
 
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 27000);
+  const timer = setTimeout(() => ctl.abort(), 25000);
+  const t0 = Date.now();
+  const left = () => 25000 - (Date.now() - t0);
+  // كل محاولة عندها وقت محدود: إلا موديل تعطل كندوزو للي من بعدو بلا ما يتسنى الزبون
+  const budget = (ms) => { const m = Math.max(1500, Math.min(ms, left() - 500)); return (typeof AbortSignal.any === 'function') ? AbortSignal.any([ctl.signal, AbortSignal.timeout(m)]) : ctl.signal; };
   try {
     // 1) Groq (free)
     if (groqKey) {
-      for (const model of GROQ_MODELS) {
+      for (const [gi, model] of GROQ_MODELS.entries()) {
+        if (left() < 3000) break;
         try {
           let reply;
-          try { reply = await callGroq(groqKey, model, system, contents, ctl.signal); }
+          try { reply = await callGroq(groqKey, model, system, contents, budget(gi === 0 ? 9000 : 8000)); }
           catch (e) {
             if (ctl.signal.aborted) throw e;
             // "try again in 2.5s": كنتسناو شوية ونعاودو
             const wait = Number((String(e.message).match(/try again in ([\d.]+)s/i) || [])[1]);
-            if (e.status === 429 && wait && wait <= 6) { await sleep(wait * 1000 + 200); }
+            if (e.status === 429 && wait && wait <= 3) { await sleep(wait * 1000 + 200); }
             else if (!isSizeError(e)) throw e;
             if (isSizeError(e) && e.status !== 429) system = smallSystem();
-            reply = await callGroq(groqKey, model, system, contents, ctl.signal);
+            reply = await callGroq(groqKey, model, system, contents, budget(8000));
           }
           if (reply) return res.status(200).json({ reply, model });
         } catch (e) {
@@ -514,8 +524,9 @@ module.exports = async (req, res) => {
         // First try with Google Search grounding (fresh info), then without it.
         const attempts = useSearch ? [{ ...base, tools: [{ google_search: {} }] }, base] : [base];
         for (const payload of attempts) {
+          if (left() < 2500) break gemini;
           try {
-            const reply = await callGemini(geminiKey, model, payload, ctl.signal);
+            const reply = await callGemini(geminiKey, model, payload, budget(payload.tools ? 9000 : 7000));
             if (reply) return res.status(200).json({ reply, model });
           } catch (e) {
             if (ctl.signal.aborted) return res.status(200).json({ reply: '', error: 'timeout' });

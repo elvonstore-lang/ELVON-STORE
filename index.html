@@ -4723,13 +4723,17 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
 
         // Groq المجاني كيقبل شوية ديال الكلام ف كل سؤال: كنصيفطو غير المنتجات الأقرب للسؤال (حتى 22) بوصف قصير
         function aiCatalogFor(text) {
-            const q = aiNorm(text + ' ' + aiChatHistory.slice(-4).map(h => h.text).join(' '));
-            const words = [...new Set(q.split(/[^\p{L}\p{N}]+/u).filter(w => w.length >= 3))];
+            // الكلمات ديال السؤال الحالي كتحسب كثر من اللي قبل (غير أسئلة الزبون، ماشي أجوبة AI)
+            const cur = aiNorm(text), prev = aiNorm(aiChatHistory.filter(h => h.role === 'user').slice(-3, -1).map(h => h.text).join(' '));
+            const q = cur + ' ' + prev;
+            const split = s => [...new Set(s.split(/[^\p{L}\p{N}]+/u).filter(w => w.length >= 3))];
+            const curW = split(cur), words = split(prev).filter(w => !curW.includes(w));
             const cats = Object.entries(AI_CATS).filter(([, re]) => re.test(q)).map(([k]) => k);
             return products.filter(p => p && p.name).map((p, i) => {
                 const hay = aiNorm(`${p.name} ${p.brand || ''} ${CATEGORY_LABELS[p.category] || ''} ${p.category || ''}`);
                 let sc = 0;
-                for (const w of words) if (hay.includes(w)) sc += 2;
+                for (const w of curW) if (hay.includes(w)) sc += 4;
+                for (const w of words) if (hay.includes(w)) sc += 1;
                 if (cats.includes(p.category)) sc += 3;
                 if (Number(p.stock) > 0) sc += .5;
                 return [sc - i * .001, p];
@@ -4835,6 +4839,34 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
             openProductDetail(pid);
             setTimeout(() => { const b = document.getElementById('reviews-box'); if (b) { b.open = true; b.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('rev-author')?.focus(); } }, 450);
         }
+        // ===== تصويرة الزبون ف التقييم: كتصغر ف التيليفون (حتى 720px) وكتبان غير ملي يوافق عليها المدير (photoOk) =====
+        let revPhotoData = null;
+        async function revPhotoPick(inp) {
+            const f = inp.files && inp.files[0]; const lbl = document.getElementById('rev-photo-lbl');
+            revPhotoData = null; if (!f) return;
+            if (!/^image\//.test(f.type) || f.size > 15 * 1024 * 1024) { showToast('اختار تصويرة (أقل من 15 ميغا)'); inp.value = ''; return; }
+            try {
+                const url = URL.createObjectURL(f);
+                const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+                let side = 720, q = 0.72, out = '';
+                for (let k = 0; k < 5; k++) {
+                    const r = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+                    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * r); c.height = Math.round(img.naturalHeight * r);
+                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                    out = c.toDataURL('image/jpeg', q);
+                    if (out.length <= 180000) break;
+                    side = Math.round(side * 0.8); q = Math.max(0.5, q - 0.06);
+                }
+                URL.revokeObjectURL(url);
+                if (out.length > 180000) { showToast('التصويرة كبيرة بزاف، جرب وحدة أخرى'); inp.value = ''; return; }
+                revPhotoData = out; if (lbl) lbl.textContent = '✅ التصويرة واجدة';
+            } catch (e) { showToast('ما قدرناش نقراو التصويرة'); inp.value = ''; }
+        }
+        function revPhotoOpen(btn) {
+            const src = btn.querySelector('img')?.src; if (!src) return;
+            const o = document.createElement('div'); o.className = 'fixed inset-0 z-[200] bg-black/90 flex items-center justify-center p-4'; o.onclick = () => o.remove();
+            o.innerHTML = `<img src="${src}" alt="تصويرة الزبون" class="max-w-full max-h-full rounded-2xl">`; document.body.appendChild(o);
+        }
         // ===== تقييمات الزبناء: كيتحفظو ف السحابة (track/rv_<المنتج>/orders) باش يشوفهم الكل والمدير =====
         const revPath = (pid) => ['track', 'rv_' + pid, 'orders'];
         function reviewsListHtml(list) {
@@ -4842,6 +4874,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
                 <div class="bg-elvon-black border border-elvon-border rounded-2xl p-3 text-xs">
                     <div class="flex justify-between font-black text-white"><span>${esc(r.author)}</span><span class="text-amber-400">${'★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)))}</span></div>
                     <p class="text-zinc-300 mt-1">${esc(r.comment)}</p>
+                    ${(Array.isArray(settings.revPhotosOk) && settings.revPhotosOk.includes(r.id)) && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(r.photo || '')) ? `<button type="button" onclick="revPhotoOpen(this)" class="mt-2 block rounded-xl overflow-hidden border border-elvon-border" aria-label="تصويرة الزبون"><img src="${r.photo}" alt="تصويرة من عند الزبون" loading="lazy" class="w-28 h-28 object-cover"></button><p class="text-[10px] text-emerald-400 mt-1">📸 تصويرة حقيقية من عند الزبون</p>` : ''}
                     ${r.date ? `<p class="text-[10px] text-zinc-500 mt-1">${esc(r.date)}</p>` : ''}
                 </div>`).join('') : '<p class="text-xs text-zinc-500">لا توجد تقييمات بعد. كن أول من يقيّم هذا المنتج!</p>';
         }
@@ -4874,7 +4907,8 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
             if (!author || !comment) return;
             const rec = { id: 'rev-' + Date.now() + Math.random().toString(36).slice(2, 6), productId, author, rating, comment, date: new Date().toLocaleDateString('ar-MA'), createdAt: Date.now() };
             if (window.ElvonCloud?.ready) {
-                const ok = await window.ElvonCloud.setPath([...revPath(productId), rec.id], { status: 'جديد', author, rating, comment, date: rec.date, createdAt: rec.createdAt });
+                const extra = revPhotoData ? { photo: revPhotoData, photoOk: false } : {};
+                const ok = await window.ElvonCloud.setPath([...revPath(productId), rec.id], { status: 'جديد', author, rating, comment, date: rec.date, createdAt: rec.createdAt, ...extra });
                 if (!ok) { showToast('ما قدرناش ننشرو التقييم، عاود من بعد'); return; }
                 window.ElvonCloud.setPath([...RV_ALL, rec.id], { status: 'جديد', pid: productId, rating, createdAt: rec.createdAt });
                 if (ratingIdx) { const x = ratingIdx[productId] || (ratingIdx[productId] = { sum: 0, n: 0 }); x.sum += rating; x.n++; paintRatings(); }
@@ -4882,7 +4916,8 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
                 reviews.unshift(rec);
                 saveState('elvon_acc_reviews_v1', reviews);
             }
-            showToast('تم نشر تقييمك بنجاح');
+            showToast(revPhotoData ? 'تم نشر تقييمك ✅ التصويرة غتبان ملي يراجعها الفريق' : 'تم نشر تقييمك بنجاح');
+            revPhotoData = null; { const l = document.getElementById('rev-photo-lbl'); if (l) l.textContent = 'زيد تصويرة ديال المنتج عندك (اختياري)'; const f = document.getElementById('rev-photo'); if (f) f.value = ''; }
             document.getElementById('rev-author').value = ''; document.getElementById('rev-comment').value = ''; document.getElementById('rev-form')?.classList.add('hidden'); document.getElementById('rev-write-btn')?.classList.remove('hidden');
             loadProductReviews(productId);
         }
@@ -6003,6 +6038,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
                                                 <option value="1">★☆☆☆☆ (1/5)</option>
                                     </select>
                                     <input type="text" id="rev-comment" required maxlength="400" placeholder="اكتب رأيك في المنتج..." class="sm:col-span-2 lg:col-span-1 bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white">
+                                    <label class="sm:col-span-4 lg:col-span-1 flex items-center gap-2 bg-elvon-black border border-dashed border-elvon-border rounded-xl px-3 py-2 text-xs text-zinc-300 cursor-pointer"><span>📷</span><span id="rev-photo-lbl">زيد تصويرة ديال المنتج عندك (اختياري)</span><input type="file" id="rev-photo" accept="image/*" class="hidden" onchange="revPhotoPick(this)"></label>
                                     <button type="submit" class="sm:col-span-4 lg:col-span-1 py-2 rounded-xl bg-[#DC0A14] text-white text-xs font-black">إضافة تقييم</button>
                                 </form>
                                 <div id="rev-list" class="space-y-2" style="max-height:260px;overflow-y:auto;overscroll-behavior:contain;padding-inline-end:4px">${reviewsListHtml(prodReviews)}</div>

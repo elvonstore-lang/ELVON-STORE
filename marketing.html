@@ -435,6 +435,7 @@ section[id^="t-"]:not(#t-dashboard)>*{animation:dxin .45s cubic-bezier(.22,1,.36
         <div class="dx-mark" aria-hidden="true"><img src="logo-mark.png" alt=""></div>
       </div>
       <div><p class="font-black text-sm mb-2">✅ مهام اليوم</p><div id="dx-tasks"></div></div>
+      <div id="dx-revphotos" class="hidden"></div>
       <div class="dx-bar">
         <div class="dx-seg" role="group" aria-label="الفترة"><button data-r="7" onclick="dxRange(7)">7 أيام</button><button data-r="30" onclick="dxRange(30)">30 يوم</button><button data-r="90" onclick="dxRange(90)">90 يوم</button><button data-r="0" onclick="dxRange(0)">كلشي</button></div>
         <p id="d-period" class="text-[11px] text-zinc-400"></p>
@@ -1556,11 +1557,31 @@ function marginText(list) {
   return `الربح: ${known ? `ف آخر 30 يوم المداخيل ديال المنتجات اللي معروف الثمن ديالهم ${rev} MAD والتكلفة ${cost} MAD (الربح قبل التوصيل والإشهار ${rev - cost} MAD).` : ''} أحسن هامش: ${per.slice(0, 3).map(x => `${x.n} ${x.m}% (${x.price}/${x.cost})`).join('، ')}. أضعف هامش: ${per.slice(-3).map(x => `${x.n} ${x.m}%`).join('، ')}.`;
 }
 
+// ===== تصاور الزبناء ف التقييمات: كيتسناو الموافقة ديالك قبل ما يبانو ف الموقع =====
+let revPhotos = [];
+window.renderRevPhotos = () => {
+  const box = $('dx-revphotos'); if (!box) return;
+  if (!revPhotos.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  box.innerHTML = `<p class="font-black text-sm mb-2">📸 تصاور الزبناء كيتسناو الموافقة (${revPhotos.length})</p><div class="space-y-2">` + revPhotos.slice(0, 6).map((r, i) => `<div class="card p-3 flex gap-3 items-center"><img src="${r.photo}" alt="" class="w-20 h-20 rounded-xl object-cover shrink-0"><div class="min-w-0 flex-1"><p class="text-[12px] font-black truncate">${esc(r.author || '')} • ${'★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)))}</p><p class="text-[11px] text-zinc-400 truncate">${esc(String(r.product || '').slice(0, 50))}</p><p class="text-[11px] text-zinc-300 line-clamp-2">${esc(String(r.comment || '').slice(0, 120))}</p><div class="flex gap-2 mt-2"><button onclick="revPhotoSet(${i},true)" class="btn btn-p text-[11px] px-3 py-1.5">✅ نشر التصويرة</button><button onclick="revPhotoSet(${i},false)" class="btn text-[11px] px-3 py-1.5">🗑️ رفض</button></div></div></div>`).join('') + '</div>';
+};
+window.revPhotoSet = async (i, ok) => {
+  const r = revPhotos[i]; if (!r) return;
+  try {
+    // الموافقة كتتسجل ف settings/main (غير المدير يقدر يكتب فيها)، باش حتى واحد ما يقدر يوافق على تصويرتو بوحدو
+    if (ok) { const list = [...new Set([...(Array.isArray(shop.revPhotosOk) ? shop.revPhotosOk : []), r.rid])].slice(-400); await setDoc(doc(db, 'settings', 'main'), { revPhotosOk: list }, { merge: true }); shop.revPhotosOk = list; }
+    await setDoc(doc(db, 'track', 'rv_' + r.pid, 'orders', r.rid), ok ? { photoOk: true } : { photoOk: 'no', photo: '' }, { merge: true });
+    revPhotos.splice(i, 1); renderRevPhotos(); toast(ok ? '✅ التصويرة بانت ف الموقع' : '🗑️ التصويرة تحيدات');
+  } catch (e) { toast('⚠️ ما تسجلش، عاود'); }
+};
+
 // ===== التقييمات (track/rv_<id>/orders) =====
 async function loadReviews() {
   try {
     const all = [];
-    await Promise.all(products.map(async p => { const snap = await getDocs(collection(db, 'track', 'rv_' + p.id, 'orders')); snap.forEach(d => { const r = d.data(); if (!r.hidden) all.push({ ...r, product: p.name }); }); }));
+    await Promise.all(products.map(async p => { const snap = await getDocs(collection(db, 'track', 'rv_' + p.id, 'orders')); snap.forEach(d => { const r = d.data(); if (!r.hidden) all.push({ ...r, product: p.name, pid: p.id, rid: d.id }); }); }));
+    revPhotos = all.filter(r => r.photo && r.photoOk !== 'no' && !(Array.isArray(shop.revPhotosOk) && shop.revPhotosOk.includes(r.rid)) && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(r.photo))).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    try { renderRevPhotos(); } catch (e) {}
     if (!all.length) { reviewsSum = null; return; }
     const avg = (all.reduce((s, r) => s + Math.max(1, Math.min(5, Number(r.rating) || 5)), 0) / all.length).toFixed(1);
     const low = all.filter(r => Number(r.rating) <= 3).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 4).map(r => `${r.rating}★ ${String(r.product).slice(0, 25)}: "${String(r.comment || '').slice(0, 80)}"`);
