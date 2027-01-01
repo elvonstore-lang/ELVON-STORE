@@ -315,7 +315,7 @@ section[id^="t-"]:not(#t-dashboard)>*{animation:dxin .45s cubic-bezier(.22,1,.36
 .grid>*,.flex>.flex-1{min-width:0}
 #app,main{overflow-x:clip}
 /* الوضع البسيط: غير الأساسيات */
-.tab[data-tab="team"],.tab[data-tab="assist"],.tab[data-tab="history"],.tab[data-tab="social"],.tab[data-tab="traffic"],.tab[data-tab="dev"],.tab[data-tab="sys"],.tab[data-tab="settings"]{display:none!important}
+.tab[data-tab="assist"],.tab[data-tab="history"],.tab[data-tab="social"],.tab[data-tab="traffic"],.tab[data-tab="dev"],.tab[data-tab="sys"],.tab[data-tab="settings"]{display:none!important}
 #radar-strip,#mk-topk,#dx-ai,#d-cmd,#dx-meta,#dx-content,.mk-simple-hide{display:none!important}
 .mk-grp:empty{display:none}
 #dx-tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -2840,6 +2840,7 @@ function notifItems() {
   if (out.length) items.push({ i: '⛔', t: `${out.length} منتج نفد من المخزون`, go: 'products' });
   if (low.length) items.push({ i: '⚠️', t: `${low.length} منتج قرب ينفد`, go: 'products' });
   const hi = (typeof radar !== 'undefined' ? radar : []).filter(f => f.sev === 3 && !(radarSeen[f.key] && now - radarSeen[f.key] < DAY));
+  if (hi.length) items.push({ i: '🤖', t: `${hi.length} تنبيه عاجل من فريق AI`, go: 'team' });
 
   return items;
 }
@@ -3072,7 +3073,7 @@ window.acManualTask = async () => {
   catch (e) { toast('ما تسجلاتش (الصلاحيات ولا الاتصال)'); }
 };
 
-window.tab = (t) => { if (['team', 'assist', 'history', 'social', 'traffic', 'dev', 'sys', 'settings'].includes(t)) t = 'dashboard'; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'social', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'coins', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'coins') loadCoins(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads') { if (!adsData) loadAds(); lnInit(); } if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'social' && !socialData) loadSocial(); if (t === 'sys') { renderInt(); loadAudit(); } };
+window.tab = (t) => { if (['assist', 'history', 'social', 'traffic', 'dev', 'sys', 'settings'].includes(t)) t = 'dashboard'; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'social', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'coins', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'coins') loadCoins(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads') { if (!adsData) loadAds(); lnInit(); } if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'social' && !socialData) loadSocial(); if (t === 'sys') { renderInt(); loadAudit(); } };
 
 // ===== شريط التنقل الجديد: dock/sheet ف الهاتف + شارات متزامنة =====
 (() => {
