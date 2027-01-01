@@ -315,7 +315,7 @@ section[id^="t-"]:not(#t-dashboard)>*{animation:dxin .45s cubic-bezier(.22,1,.36
 .grid>*,.flex>.flex-1{min-width:0}
 #app,main{overflow-x:clip}
 /* الوضع البسيط: غير الأساسيات */
-.tab[data-tab="assist"],.tab[data-tab="history"],.tab[data-tab="social"],.tab[data-tab="traffic"],.tab[data-tab="dev"],.tab[data-tab="sys"],.tab[data-tab="settings"]{display:none!important}
+.tab[data-tab="assist"],.tab[data-tab="history"],.tab[data-tab="traffic"],.tab[data-tab="dev"],.tab[data-tab="sys"],.tab[data-tab="settings"]{display:none!important}
 #radar-strip,#mk-topk,#dx-ai,#d-cmd,#dx-meta,#dx-content,.mk-simple-hide{display:none!important}
 .mk-grp:empty{display:none}
 #dx-tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -877,7 +877,7 @@ section[id^="t-"]:not(#t-dashboard)>*{animation:dxin .45s cubic-bezier(.22,1,.36
       <input id="pm-price" type="number" min="0" step="0.5" inputmode="decimal" class="inp" placeholder="الثمن MAD">
       <input id="pm-old" type="number" min="0" step="0.5" inputmode="decimal" class="inp" placeholder="الثمن القديم (اختياري)">
       <input id="pm-stock" type="number" min="0" inputmode="numeric" class="inp" placeholder="المخزون">
-      <select id="pm-deal" class="inp" onchange="pmDealUI()"><option value="none">عادي</option><option value="lightning">عرض برق ⚡</option><option value="clearance">تصفية 🔥</option></select><p class="text-[10px] text-zinc-400 mt-1">ماكس 3 منتجات ف كل عرض. إلا زدتي الرابع، الأقدم كيرجع عادي بوحدو.</p><label id="pm-flash-wrap" class="hidden block mt-2 text-[11px] font-bold text-zinc-300">⏰ فوقاش كيسالي عرض البرق (لكاع المنتجات ديالو)<input id="pm-flash-end" type="datetime-local" class="inp mt-1" dir="ltr"></label>
+      <select id="pm-deal" class="inp"><option value="none">عادي</option><option value="lightning">عرض برق ⚡ (اليوم)</option></select><p class="text-[10px] text-zinc-400 mt-1">⚡ عروض البرق ديال اليوم: ماكس 3 منتجات. كيطيحو بوحدهم ف 12 د الليل، وإلا زدتي الرابع الأقدم كيرجع عادي.</p>
       <input id="pm-coins" type="hidden">
       <input id="pm-earn" type="hidden">
     </div>
@@ -915,7 +915,7 @@ try {
   stUpload = async (dataUrl, path) => { const r = ST.ref(storage, path); await ST.uploadString(r, dataUrl, 'data_url', { contentType: 'image/jpeg', cacheControl: 'public,max-age=31536000,immutable' }); return await ST.getDownloadURL(r); };
 } catch (e) { ST = null; }
 let ordersReady = false;
-const admin = (await import('./mk-admin.js?v=7')).createAdmin({ upload: stUpload, getOrders: () => ordersReady ? allOrders : null,
+const admin = (await import('./mk-admin.js?v=8')).createAdmin({ upload: stUpload, getOrders: () => ordersReady ? allOrders : null,
   db, F: { doc, getDoc, setDoc, getDocs, deleteDoc, collection }, getProducts: () => products, notify: toast, compress,
   onChange: () => { try { renderProducts(); renderDashboard(); renderNotifs(); renderOrders(); renderConfirm(); } catch (e) {} }
 });
@@ -2659,19 +2659,29 @@ window.loadSocial = async () => {
   const d = await socCall({ action: 'overview' });
   const card = (n, st, cls, tx) => `<div class="card p-3 space-y-1"><div class="flex justify-between items-center"><p class="font-black text-sm">${n}</p><span class="text-[10px] px-2 py-0.5 rounded-full ${cls}">${st}</span></div><p class="text-[11px] text-zinc-400 leading-relaxed">${tx}</p></div>`;
   const tt = card('TikTok', 'غير مربوط', 'bg-zinc-700/40 text-zinc-300', 'خاصو تطبيق TikTok for Developers معتمد + OAuth من الحساب. ما غاديش نعرض أرقام قبل ما يتخدم. دابا الأفكار كتولد ليه من أرقام المتجر.');
-  if (!d.configured) { socialData = null; $('so-acc').innerHTML = card('Instagram', 'غير مربوط', 'bg-amber-500/20 text-amber-300', `كينقص ف Vercel: <span dir="ltr">${esc((d.missing || []).join(', '))}</span>. التوكن (System User) خاصو صلاحيات: pages_show_list, pages_read_engagement, instagram_basic, instagram_manage_insights، والحساب ديال Instagram Business مربوط بالصفحة.`) + card('Facebook', 'غير مربوط', 'bg-amber-500/20 text-amber-300', 'نفس التوكن.') + tt; $('so-posts').innerHTML = ''; return; }
-  if (!d.ok) { socialData = null; $('so-acc').innerHTML = card('Meta', 'خطأ', 'bg-red-500/20 text-red-300', esc(d.error || '')) + tt; return; }
+  const yt = d.yt || { configured: false, missing: ['YOUTUBE_API_KEY', 'YOUTUBE_CHANNEL_ID'] };
+  window.ytData = yt.ok ? yt : null;
+  const ytCard = yt.ok ? card('YouTube: ' + esc(yt.title), 'مربوط ✅', 'bg-emerald-500/20 text-emerald-300', `${mad(yt.subs)} مشترك • ${mad(yt.views)} مشاهدة • ${yt.videoCount} فيديو`)
+    : card('YouTube', yt.configured ? 'خطأ' : 'غير مربوط', yt.configured ? 'bg-red-500/20 text-red-300' : 'bg-zinc-700/40 text-zinc-300', yt.configured ? esc(yt.error || '') : `كينقص ف Vercel: <span dir="ltr">${esc((yt.missing || []).join(', '))}</span>. مفتاح YouTube Data API مجاني من Google Cloud (قراءة فقط).`);
+  const ytTop = yt.ok ? yt.videos.slice().sort((a, b) => b.views - a.views).slice(0, 6) : [];
+  const ytHtml = ytTop.length ? `<p class="font-black text-sm px-1 pt-2">▶️ أكثر فيديوهات YouTube مشاهدة</p>` + ytTop.map(v => `<a target="_blank" rel="noopener" href="${esc(v.url)}" class="card p-3 block"><p class="text-[12px] font-bold">${esc(v.title)}</p><p class="text-[11px] text-zinc-400 mt-1" dir="rtl">👁️ ${mad(v.views)} • ❤️ ${mad(v.likes)} • 💬 ${mad(v.comments)} • ${esc(String(v.at || '').slice(0, 10))}</p></a>`).join('') : '';
+  const soPosts = () => { if (ytHtml) $('so-posts').insertAdjacentHTML('beforeend', ytHtml); };
+  if (!d.configured) { socialData = null; $('so-posts').innerHTML = ''; soPosts(); $('so-acc').innerHTML = ytCard + card('Instagram', 'غير مربوط', 'bg-amber-500/20 text-amber-300', `كينقص ف Vercel: <span dir="ltr">${esc((d.missing || []).join(', '))}</span>. التوكن (System User) خاصو صلاحيات: pages_show_list, pages_read_engagement, instagram_basic, instagram_manage_insights، والحساب ديال Instagram Business مربوط بالصفحة.`) + card('Facebook', 'غير مربوط', 'bg-amber-500/20 text-amber-300', 'نفس التوكن.') + tt; $('so-posts').innerHTML = ''; return; }
+  if (!d.ok) { socialData = null; $('so-posts').innerHTML = ''; soPosts(); $('so-acc').innerHTML = ytCard + card('Meta', 'خطأ', 'bg-red-500/20 text-red-300', esc(d.error || '')) + tt; return; }
   socialData = d;
-  $('so-acc').innerHTML = (d.ig ? card('Instagram @' + esc(d.ig.username), 'مربوط ✅', 'bg-emerald-500/20 text-emerald-300', `${mad(d.ig.followers)} متابع • ${d.ig.mediaCount} منشور`) : card('Instagram', 'غير مقروء', 'bg-amber-500/20 text-amber-300', esc((d.notes || []).join(' • ')))) + (d.fb ? card('Facebook ' + esc(d.fb.name), 'مربوط ✅', 'bg-emerald-500/20 text-emerald-300', `${mad(d.fb.followers)} متابع`) : card('Facebook', 'غير مقروء', 'bg-amber-500/20 text-amber-300', '')) + tt;
+  $('so-acc').innerHTML = ytCard + (d.ig ? card('Instagram @' + esc(d.ig.username), 'مربوط ✅', 'bg-emerald-500/20 text-emerald-300', `${mad(d.ig.followers)} متابع • ${d.ig.mediaCount} منشور`) : card('Instagram', 'غير مقروء', 'bg-amber-500/20 text-amber-300', esc((d.notes || []).join(' • ')))) + (d.fb ? card('Facebook ' + esc(d.fb.name), 'مربوط ✅', 'bg-emerald-500/20 text-emerald-300', `${mad(d.fb.followers)} متابع`) : card('Facebook', 'غير مقروء', 'bg-amber-500/20 text-amber-300', '')) + tt;
   const top = ((d.ig && d.ig.posts) || []).slice().sort((a, b) => (b.er || 0) - (a.er || 0)).slice(0, 6);
   $('so-posts').innerHTML = top.length ? `<p class="font-black text-sm px-1">🏆 أحسن منشورات Instagram (التفاعل ÷ المتابعين)</p>` + top.map(p => `<a target="_blank" rel="noopener" href="${esc(p.url)}" class="card p-3 block"><div class="flex justify-between text-[11px]"><span class="font-black">${esc(p.type)} • ${new Date(p.at).toLocaleDateString('fr-MA')}</span><span class="text-emerald-300 font-black">${p.er ?? '—'}%</span></div><p class="text-[12px] text-zinc-300 truncate">${esc(p.text)}</p><p class="text-[10px] text-zinc-500">❤️ ${p.likes} 💬 ${p.comments}${p.reach ? ' 👁️ ' + mad(p.reach) : ''}${p.saved ? ' 🔖 ' + p.saved : ''}${p.shares ? ' ↗️ ' + p.shares : ''}</p></a>`).join('') : '';
+  soPosts();
 };
-const postsText = () => socialData && socialData.ig ? socialData.ig.posts.slice().sort((a, b) => (b.er || 0) - (a.er || 0)).slice(0, 8).map(p => `${p.type}: "${p.text.slice(0, 80)}" إعجابات ${p.likes} تعليقات ${p.comments} وصول ${p.reach ?? '?'} حفظ ${p.saved ?? '?'} تفاعل ${p.er}%`).join('\n') : '';
+const ytText = () => window.ytData ? '\nYouTube: ' + window.ytData.videos.slice().sort((a, b) => b.views - a.views).slice(0, 8).map(v => `"${v.title.slice(0, 70)}" مشاهدات ${v.views} إعجابات ${v.likes}`).join(' | ') : '';
+const postsText = () => (postsText0() || '') + ytText();
+const postsText0 = () => socialData && socialData.ig ? socialData.ig.posts.slice().sort((a, b) => (b.er || 0) - (a.er || 0)).slice(0, 8).map(p => `${p.type}: "${p.text.slice(0, 80)}" إعجابات ${p.likes} تعليقات ${p.comments} وصول ${p.reach ?? '?'} حفظ ${p.saved ?? '?'} تفاعل ${p.er}%`).join('\n') : '';
 window.genIdeas = async () => {
   const b = $('so-btn'); b.disabled = true; b.textContent = '✨ كيفكر... (حتى 40 ثانية)';
   const sold = {}; allOrders.filter(o => o.status === 'تم التسليم').forEach(o => (o.items || []).forEach(i => { sold[i.name] = (sold[i.name] || 0) + (Number(i.qty) || 1); }));
   const prods = products.filter(p => p.stock === undefined || Number(p.stock) > 0).sort((a, b) => (sold[b.name] || 0) - (sold[a.name] || 0)).slice(0, 10).map(p => `${p.name} — ${p.price} MAD — مبيعات ${sold[p.name] || 0}${p.oldPrice ? ' (ثمن قديم ' + p.oldPrice + ')' : ''}${p.desc ? ' — الوصف: ' + String(p.desc).replace(/\s+/g, ' ').slice(0, 140) : ' — (بلا وصف: ما تذكرش مميزات)'}`).join('\n');
-  const d = await socCall({ action: 'ideas', context: storeContext() + '\n' + trafficText() + '\n' + adsText(), posts: postsText(), products: prods, brief: $('so-brief').value });
+  const d = await socCall({ action: 'ideas', context: storeContext() + '\n' + trafficText() + '\n' + adsText(), posts: (postsText0() || '') + ytText(), products: prods, brief: $('so-brief').value });
   b.disabled = false; b.textContent = '✨ ولد الأفكار والستوريات';
   if (!d.ok) { $('so-out').innerHTML = `<p class="text-xs text-red-300">${esc(d.error || 'وقع مشكل')}</p>`; return; }
   lastGen = d; audit('أفكار محتوى', (d.ideas[0] || {}).title || '');
@@ -2788,16 +2798,15 @@ window.editProduct = async (id) => {
   $('pm-title').textContent = x ? 'تعديل: ' + x.name : 'منتج جديد';
   const v = x || { stock: 15, deal: 'none' };
   $('pm-id').value = x ? x.id : ''; $('pm-name').value = v.name || ''; $('pm-brand').value = v.brand || ''; $('pm-cat').value = v.category || 'chargers';
-  $('pm-price').value = v.price || ''; $('pm-old').value = v.oldPrice || ''; $('pm-stock').value = v.stock ?? 15; $('pm-deal').value = v.deal || 'none'; { const fe = Number(shop.flashEnd) || 0; const d = fe ? new Date(fe - new Date(fe).getTimezoneOffset() * 60000) : null; $('pm-flash-end').value = d ? d.toISOString().slice(0, 16) : ''; } pmDealUI();
+  $('pm-price').value = v.price || ''; $('pm-old').value = v.oldPrice || ''; $('pm-stock').value = v.stock ?? 15; $('pm-deal').value = v.deal === 'lightning' ? 'lightning' : 'none';
   $('pm-coins').value = v.coins || ''; $('pm-earn').value = v.coinsEarn || ''; $('pm-desc').value = v.desc || ''; $('pm-free').checked = !!v.freeShip;
   pmImgs = x ? [...(x.images || [])] : []; drawImgs();
   $('pm').classList.remove('hidden'); $('pm').classList.add('flex');
   if (x && x.hasGallery) { const g = await admin.loadGallery(x); if (g.length && !$('pm').classList.contains('hidden') && $('pm-id').value === x.id) { pmImgs = [...g]; drawImgs(); } }
 };
 window.closeProduct = () => { $('pm').classList.add('hidden'); $('pm').classList.remove('flex'); };
-window.pmDealUI = () => { $('pm-flash-wrap').classList.toggle('hidden', $('pm-deal').value !== 'lightning'); };
+window.pmDealUI = () => {};
 window.submitProduct = async () => {
-  if ($('pm-deal').value === 'lightning') { const v = $('pm-flash-end').value; const ts = v ? new Date(v).getTime() : 0; if (!ts || ts <= Date.now()) return toast('⏰ حط تاريخ النهاية ديال عرض البرق (ف المستقبل)'); if (ts !== Number(shop.flashEnd)) { try { await setDoc(doc(db, 'settings', 'main'), { flashEnd: ts }, { merge: true }); shop.flashEnd = ts; } catch (e) { return toast('⚠️ ما تسجلش التاريخ'); } } }
   const b = $('pm-save'); b.disabled = true; b.textContent = '... كنسجل';
   const r = await admin.saveProduct({ id: $('pm-id').value || undefined, name: $('pm-name').value, brand: $('pm-brand').value, category: $('pm-cat').value, deal: $('pm-deal').value,
     price: $('pm-price').value, oldPrice: $('pm-old').value, stock: $('pm-stock').value, desc: $('pm-desc').value, coins: 0, coinsEarn: 0, freeShip: $('pm-free').checked, images: pmImgs });
@@ -3073,7 +3082,7 @@ window.acManualTask = async () => {
   catch (e) { toast('ما تسجلاتش (الصلاحيات ولا الاتصال)'); }
 };
 
-window.tab = (t) => { if (['assist', 'history', 'social', 'traffic', 'dev', 'sys', 'settings'].includes(t)) t = 'dashboard'; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'social', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'coins', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'coins') loadCoins(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads') { if (!adsData) loadAds(); lnInit(); } if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'social' && !socialData) loadSocial(); if (t === 'sys') { renderInt(); loadAudit(); } };
+window.tab = (t) => { if (['assist', 'history', 'traffic', 'dev', 'sys', 'settings'].includes(t)) t = 'dashboard'; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'social', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'coins', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'coins') loadCoins(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads') { if (!adsData) loadAds(); lnInit(); } if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'social' && !socialData) loadSocial(); if (t === 'sys') { renderInt(); loadAudit(); } };
 
 // ===== شريط التنقل الجديد: dock/sheet ف الهاتف + شارات متزامنة =====
 (() => {

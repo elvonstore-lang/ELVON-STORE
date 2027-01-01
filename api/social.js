@@ -1,6 +1,6 @@
 // ELVON Social: قراءة حسابات Instagram + Facebook (قراءة فقط) وتوليد أفكار فيديوهات وستوريات من الأرقام الحقيقية.
 // المتغيرات (ف Vercel فقط): META_SOCIAL_TOKEN (ولا META_ADS_TOKEN) فيه الصلاحيات: pages_show_list, pages_read_engagement, instagram_basic, instagram_manage_insights. META_PAGE_ID اختياري.
-// TikTok: ما مربوطش (خاصو تطبيق TikTok معتمد + OAuth). هاد الملف ما كينشر والو، ما كيصرف والو.
+// YouTube: مربوط بالقراءة (YOUTUBE_API_KEY + YOUTUBE_CHANNEL_ID). TikTok: ما مربوطش (خاصو تطبيق TikTok معتمد + OAuth). هاد الملف ما كينشر والو، ما كيصرف والو.
 const { llm, verifyAdmin, parseJson } = require('./dev.js');
 const copy = require('./_copy.js');
 const ORIGINS = ['https://elvonstore-lang.github.io', 'https://elvon-store.vercel.app', 'https://elvon-marketing.vercel.app'];
@@ -53,6 +53,23 @@ async function overview() {
   return out;
 }
 
+// YouTube: أرقام حقيقية من YouTube Data API v3 (قراءة فقط). المتغيرات ف Vercel: YOUTUBE_API_KEY + YOUTUBE_CHANNEL_ID (ولا YOUTUBE_HANDLE بحال @elvon)
+async function youtube() {
+  const key = process.env.YOUTUBE_API_KEY || '', cid = process.env.YOUTUBE_CHANNEL_ID || '', handle = String(process.env.YOUTUBE_HANDLE || '').replace(/^@?/, '@');
+  if (!key || (!cid && handle === '@')) return { configured: false, missing: [!key && 'YOUTUBE_API_KEY', !cid && handle === '@' && 'YOUTUBE_CHANNEL_ID'].filter(Boolean) };
+  const yg = async (path) => { const r = await fetch('https://www.googleapis.com/youtube/v3/' + path + '&key=' + encodeURIComponent(key), { signal: AbortSignal.timeout(15000) }); const d = await r.json().catch(() => ({})); if (!r.ok || d.error) throw new Error(String((d.error && d.error.message) || 'HTTP ' + r.status)); return d; };
+  try {
+    const ch = await yg('channels?part=snippet,statistics,contentDetails&' + (cid ? 'id=' + encodeURIComponent(cid) : 'forHandle=' + encodeURIComponent(handle)));
+    const c = (ch.items || [])[0]; if (!c) return { configured: true, ok: false, error: 'ما لقيتش القناة' };
+    const up = c.contentDetails && c.contentDetails.relatedPlaylists && c.contentDetails.relatedPlaylists.uploads;
+    const pl = up ? await yg('playlistItems?part=contentDetails&maxResults=15&playlistId=' + up) : { items: [] };
+    const ids = (pl.items || []).map(i => i.contentDetails && i.contentDetails.videoId).filter(Boolean);
+    const vs = ids.length ? await yg('videos?part=snippet,statistics&id=' + ids.join(',')) : { items: [] };
+    const videos = (vs.items || []).map(v => ({ id: v.id, title: String(v.snippet.title || '').slice(0, 120), at: v.snippet.publishedAt, url: 'https://www.youtube.com/watch?v=' + v.id, views: num(v.statistics.viewCount), likes: num(v.statistics.likeCount), comments: num(v.statistics.commentCount) }));
+    return { configured: true, ok: true, title: String(c.snippet.title || '').slice(0, 80), subs: num(c.statistics.subscriberCount), views: num(c.statistics.viewCount), videoCount: num(c.statistics.videoCount), videos };
+  } catch (e) { return { configured: true, ok: false, error: String(e.message || e).split(key).join('***').slice(0, 200) }; }
+}
+
 const IDEAS_SYS = 'نتا مدير إبداع ديال متجر ELVON (إكسسوارات الهواتف، طنجة، المغرب). كتجاوب غير بـ JSON صحيح: {"summary":"شنو خدام وشنو لا بالدارجة بناء على الأرقام","ideas":[{"product":"","format":"reel|tiktok|story|carousel","title":"","hook":"أول 3 ثواني","scenes":["مشهد 1","مشهد 2"],"caption":"","hashtags":["#.."],"cta":"","why":"علاش هاد الفكرة بناء على الأرقام"}],"stories":[{"product":"","goal":"","frames":[{"headline":"نص قصير جدا","sub":"","sticker":"استطلاع|سؤال|عد تنازلي|رابط|","cta":"","visual":"وصف الصورة"}]}]}. القواعد: دارجة مغربية بحروف عربية (وكلمات فرنسية ف المصطلحات)، 4 أفكار و2 ستوريات (4 frames) بحد أقصى؛ بني على الأرقام المعطاة فقط وما تخترعش أرقام؛ ما تعدش بنتائج؛ الثمن بالدرهم؛ الدفع عند الاستلام والتوصيل مزايا حقيقية.\n\nقواعد الكتابة (الكابشن والهوك والنصوص):\n' + copy.RULES.split('\n').slice(1).join('\n') + '\n- المميزات: استعمل غير اللي مكتوب ف سمية المنتج ولا الوصف ديالو ف لائحة المنتجات.';
 
 module.exports = async (req, res) => {
@@ -65,8 +82,9 @@ module.exports = async (req, res) => {
   let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } } b = b || {};
   try {
     if (b.action === 'overview') {
-      if (!tok()) return res.status(200).json({ configured: false, missing: ['META_SOCIAL_TOKEN (ولا META_ADS_TOKEN)'] });
-      return res.status(200).json({ configured: true, ...(await overview()) });
+      const yt = await youtube();
+      if (!tok()) return res.status(200).json({ configured: false, missing: ['META_SOCIAL_TOKEN (ولا META_ADS_TOKEN)'], yt });
+      return res.status(200).json({ configured: true, ...(await overview()), yt });
     }
     if (b.action === 'ideas') {
       const ctx = String(b.context || '').slice(0, 5000), posts = String(b.posts || '').slice(0, 3000), prods = String(b.products || '').slice(0, 2600), brief = String(b.brief || '').slice(0, 300);

@@ -1451,7 +1451,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
         <button type="button" class="on" onclick="bnHome();evNavOn(this)">الرئيسية</button>
         <button type="button" onclick="bnCats();evNavOn(this)">الأقسام</button>
         <button type="button" onclick="filterByDeal('lightning');evNavOn(this)">عروض البرق ⚡</button>
-        <button type="button" onclick="filterByDeal('clearance');evNavOn(this)">التخفيضات 🔥</button>
+        <button type="button" style="display:none!important" aria-hidden="true" tabindex="-1" onclick="filterByDeal('clearance');evNavOn(this)">التخفيضات 🔥</button>
         <button type="button" id="ev-nav-wish" onclick="openWishlistModal()">المفضلة</button>
         <button type="button" onclick="openTrackOrderModal()">تتبع الطلب</button>
         <button type="button" onclick="openElvonAiModal()">ELVON AI ✨</button>
@@ -1484,7 +1484,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
         <section id="ev-new" class="hidden ev-wait" aria-label="وصل جديد"></section>
 
         <section id="deals-banner-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            <div class="deal-box">
+            <div class="deal-box" id="lightning-box">
                 <div class="flex items-center justify-between mb-3">
                     <div class="flex items-center gap-2">
                         <span class="flex items-center gap-1 text-[#DC0A14] font-black text-sm sm:text-base">
@@ -1501,7 +1501,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
                 <div id="lightning-deals-row" class="deal-row" tabindex="0" role="region" aria-label="عروض البرق"></div>
             </div>
 
-            <div class="deal-box">
+            <div class="deal-box" id="clearance-box" hidden style="display:none">
                 <div class="flex items-center justify-between mb-3">
                     <div class="flex items-center gap-2">
                         <span class="flex items-center gap-1 text-white font-black text-sm sm:text-base">
@@ -2952,11 +2952,11 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
 
         // عداد تنازلي حقيقي لمدة 24 ساعة لعروض البرق
         function startCountdownTimer() {
-            // عداد حقيقي: كيحسب حتى للتاريخ اللي حطيتي ف ELVON Marketing (settings/main.flashEnd). بلا تاريخ ولا سالا: كيتخبى
+            // عداد حقيقي: كيحسب حتى 12 د الليل (توقيت المغرب)، وقت ما كيطيحو عروض اليوم
             const el = document.getElementById('lightning-timer');
             const tick = () => {
                 if (!el) return;
-                const end = Number((typeof settings === 'object' && settings && settings.flashEnd) || 0);
+                const end = casaMidnight() + 86400000;
                 let diff = Math.floor((end - Date.now()) / 1000);
                 if (!end || diff <= 0) { el.classList.add('hidden'); return; }
                 el.classList.remove('hidden');
@@ -2989,7 +2989,19 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
         }
 
         // ماكس 3 ف كل عرض: الأحدث دخولا للعرض
-        function dealTop(t) { const w = p => Number(p.dealAt) || Number(p.updatedAt) || 0; return products.filter(p => p.deal === t).sort((a, b) => w(b) - w(a)).slice(0, 3); }
+        // عروض البرق يومية: كتبدا من 12 د الليل (توقيت المغرب) وكتسالى 12 د الليل الجاية. اللي تزاد قبل الليلة ديال اليوم كيطيح بوحدو
+        function casaMidnight(now) {
+            now = now || Date.now();
+            try {
+                const pr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Casablanca', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(now));
+                const g = k => Number((pr.find(x => x.type === k) || {}).value) || 0;
+                return now - (((g('hour') % 24) * 3600 + g('minute') * 60 + g('second')) * 1000) - (now % 1000);
+            } catch (e) { const d = new Date(now); d.setHours(0, 0, 0, 0); return d.getTime(); }
+        }
+        function dealTop(t) {
+            const w = p => Number(p.dealAt) || 0, since = t === 'lightning' ? casaMidnight() : -1;
+            return products.filter(p => p.deal === t && (t !== 'lightning' || w(p) >= since)).sort((a, b) => w(b) - w(a)).slice(0, 3);
+        }
         function renderDealsRows() {
             const lRow = document.getElementById('lightning-deals-row');
             const cRow = document.getElementById('clearance-deals-row');
@@ -3008,6 +3020,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
                     </div>`;
             };
 
+            const lb = document.getElementById('lightning-box'); if (lb) lb.style.display = lItems.length ? '' : 'none';
             lRow.innerHTML = lItems.length ? lItems.map(p => renderMiniCard(p)).join('') : '<p class="w-full text-xs text-zinc-500 py-4 text-center">لا توجد عروض برق حالياً</p>';
             cRow.innerHTML = cItems.length ? cItems.map(p => renderMiniCard(p)).join('') : '<p class="w-full text-xs text-zinc-500 py-4 text-center">لا توجد تخفيضات تصفية حالياً</p>';
         }
