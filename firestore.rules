@@ -153,7 +153,10 @@ service cloud.firestore {
         // التقييم: نجوم من 1 حتى 5 وكلام قصير
         && (!key.matches('rv_.*') || (request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
               && request.resource.data.comment is string && request.resource.data.comment.size() <= 400
-              && request.resource.data.author is string && request.resource.data.author.size() <= 30));
+              && request.resource.data.author is string && request.resource.data.author.size() <= 30
+              // تصويرة الزبون: صغيرة، وما يقدرش يوافق عليها بوحدو
+              && (!('photo' in request.resource.data) || (request.resource.data.photo is string && request.resource.data.photo.size() <= 200000))
+              && (!('photoOk' in request.resource.data) || request.resource.data.photoOk == false)));
       allow update, delete: if isAdmin();
     }
 
