@@ -303,6 +303,8 @@ export function createAdmin({ db, F, getProducts, onChange = () => {}, notify = 
       coins: Math.max(0, Math.floor(Number(f.coins) || 0)), coinsEarn: Math.max(0, Math.floor(Number(f.coinsEarn) || 0)),
       images, hasGallery: false, updatedAt: Date.now()
     };
+    // وقت الدخول للعرض: كيبقى كيف هو إلا المنتج باقي ف نفس العرض
+    savedObj.dealAt = (savedObj.deal === 'lightning' || savedObj.deal === 'clearance') ? ((old && old.deal === savedObj.deal && old.dealAt) ? old.dealAt : Date.now()) : 0;
     if (!savedObj.name || !(savedObj.price >= 0) || !savedObj.category) return { ok: false, error: 'السمية، الثمن والقسم ضروريين' };
     if (typeof f.freeShip === 'boolean') savedObj.freeShip = f.freeShip;
     if (images.some(x => String(x).startsWith('data:image/'))) {
@@ -315,9 +317,19 @@ export function createAdmin({ db, F, getProducts, onChange = () => {}, notify = 
     const ok = await C.saveItem('products', id, savedObj);
     if (!ok) return { ok: false, error: 'ما تسجلش ف السحابة' };
     if (old) Object.assign(old, savedObj); else list.unshift(savedObj);
+    const demoted = (savedObj.deal === 'lightning' || savedObj.deal === 'clearance') ? await capDeals(savedObj.deal, id) : [];
     scheduleStockMap();
     onChange('product');
-    return { ok: true, product: savedObj };
+    return { ok: true, product: savedObj, demoted };
+  }
+  // ماكس 3 منتجات ف كل عرض (برق / تصفية): الأقدم كيرجع عادي أوتوماتيك
+  const DEAL_MAX = 3;
+  async function capDeals(type, keepId) {
+    const when = (p) => Number(p.dealAt) || Number(p.updatedAt) || 0;
+    const inDeal = products().filter(p => p.deal === type).sort((a, b) => (a.id === keepId ? -1 : b.id === keepId ? 1 : when(b) - when(a)));
+    const out = [];
+    for (const p of inDeal.slice(DEAL_MAX)) { if (await patchProduct(p.id, { deal: 'none', dealAt: 0 })) out.push(p.name); }
+    return out;
   }
   // تعديل سريع (ثمن، مخزون، التوصيل المجاني...) بلا ما نخسرو الصور
   async function patchProduct(id, patch) {
