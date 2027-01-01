@@ -3,6 +3,15 @@
 // الدوال كتاخد Firestore من برا (F) باش تخدم ف المتصفح (CDN) وف الاختبارات (Emulator).
 
 const COIN_CODE_SALT = 'elvon-coin-v1';
+// 12 د الليل ديال اليوم بتوقيت المغرب
+function casaMidnight(now) {
+  now = now || Date.now();
+  try {
+    const pr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Casablanca', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(now));
+    const g = k => Number((pr.find(x => x.type === k) || {}).value) || 0;
+    return now - (((g('hour') % 24) * 3600 + g('minute') * 60 + g('second')) * 1000) - (now % 1000);
+  } catch (e) { const d = new Date(now); d.setHours(0, 0, 0, 0); return d.getTime(); }
+}
 const WHEEL_START = Date.UTC(2026, 10, 24);
 const WHEEL_GAP = 24 * 3600 * 1000;
 const WHEEL_VALUES = [5, 0, 10, 1, 50, 2, 20, 3];
@@ -304,7 +313,8 @@ export function createAdmin({ db, F, getProducts, onChange = () => {}, notify = 
       images, hasGallery: false, updatedAt: Date.now()
     };
     // وقت الدخول للعرض: كيبقى كيف هو إلا المنتج باقي ف نفس العرض
-    savedObj.dealAt = (savedObj.deal === 'lightning' || savedObj.deal === 'clearance') ? ((old && old.deal === savedObj.deal && old.dealAt) ? old.dealAt : Date.now()) : 0;
+    // عرض البرق يومي: كل مرة كيتسجل ف البرق كيتحسب من اليوم (إلا كان ديجا ف برق ديال اليوم كيبقى نفس الوقت)
+    savedObj.dealAt = (savedObj.deal === 'lightning' || savedObj.deal === 'clearance') ? ((old && old.deal === savedObj.deal && Number(old.dealAt) >= casaMidnight()) ? old.dealAt : Date.now()) : 0;
     if (!savedObj.name || !(savedObj.price >= 0) || !savedObj.category) return { ok: false, error: 'السمية، الثمن والقسم ضروريين' };
     if (typeof f.freeShip === 'boolean') savedObj.freeShip = f.freeShip;
     if (images.some(x => String(x).startsWith('data:image/'))) {
@@ -325,11 +335,14 @@ export function createAdmin({ db, F, getProducts, onChange = () => {}, notify = 
   // ماكس 3 منتجات ف كل عرض (برق / تصفية): الأقدم كيرجع عادي أوتوماتيك
   const DEAL_MAX = 3;
   async function capDeals(type, keepId) {
-    const when = (p) => Number(p.dealAt) || Number(p.updatedAt) || 0;
+    const when = (p) => Number(p.dealAt) || 0;
+    const out0 = [];
+    // البرق ديال الأيام اللي فاتو كيرجع عادي
+    if (type === 'lightning') { const since = casaMidnight(); for (const p of products().filter(x => x.deal === 'lightning' && x.id !== keepId && when(x) < since)) { if (await patchProduct(p.id, { deal: 'none', dealAt: 0 })) out0.push(p.name); } }
     const inDeal = products().filter(p => p.deal === type).sort((a, b) => (a.id === keepId ? -1 : b.id === keepId ? 1 : when(b) - when(a)));
     const out = [];
     for (const p of inDeal.slice(DEAL_MAX)) { if (await patchProduct(p.id, { deal: 'none', dealAt: 0 })) out.push(p.name); }
-    return out;
+    return out0.length > 6 ? [...out, out0.length + ' منتج قديم ديال البرق'] : [...out, ...out0];
   }
   // تعديل سريع (ثمن، مخزون، التوصيل المجاني...) بلا ما نخسرو الصور
   async function patchProduct(id, patch) {
