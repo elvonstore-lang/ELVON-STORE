@@ -5,11 +5,11 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"><script>(function(){try{var n=navigator,c=n.connection||{},ua=n.userAgent||'',q=location.search,f=null;try{f=localStorage.getItem('ev_lite')}catch(e){}
 var ios=/iPhone|iPad|iPod|Macintosh/.test(ua),weak=!ios&&((n.deviceMemory&&n.deviceMemory<=3)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)),slow=c.saveData||/(^|-)2g|3g/.test(c.effectiveType||'');
-if(/[?&]lite=1/.test(q)||f==='1'||(f!=='0'&&(weak||slow)))document.documentElement.classList.add('ev-lite')}catch(e){}})()</script><style>html{touch-action:manipulation}input,select,textarea{font-size:16px!important}</style> <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#F8F9FA"> <title>ELVON GROUPE (ELVON GROUP) | متجر إلفون للإكسسوارات - طنجة، المغرب</title>
+if(/[?&]lite=1/.test(q)||f==='1'||(f!=='0'&&(weak||slow)))document.documentElement.classList.add('ev-lite')}catch(e){}})()</script><style>html{touch-action:manipulation}input,select,textarea{font-size:16px!important}</style> <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#F8F9FA"> <title>ELVON GROUPE | إكسسوارات الهواتف وورشة الإصلاح - طنجة، المغرب</title>
     <meta name="description" content="متجر ELVON GROUPE (ELVON GROUP) في طنجة للإكسسوارات والملحقات الذكية: شواحن سريعة، سماعات لاسلكية، كفرات حماية، حوامل، ساعات ذكية وبطاريات متنقلة. الدفع عند الاستلام وتوصيل مجاني فوق 300 درهم.">
     <meta name="keywords" content="ELVON GROUPE, إكسسوارات هواتف طنجة, شواحن سريعة, سماعات لاسلكية, كفرات حماية, الدفع عند الاستلام المغرب, accessoires téléphone Tanger">
     <meta name="robots" content="index, follow">
-    <meta property="og:title" content="ELVON GROUPE | متجر إلفون للإكسسوارات - طنجة">
+    <meta property="og:title" content="ELVON GROUPE | إكسسوارات الهواتف - طنجة">
     <meta property="og:description" content="الدفع عند الاستلام • توصيل مجاني فوق 300 درهم • تأكيد سريع عبر واتساب">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ELVON GROUPE">
@@ -28,12 +28,12 @@ if(/[?&]lite=1/.test(q)||f==='1'||(f!=='0'&&(weak||slow)))document.documentEleme
       "@context": "https://schema.org",
       "@type": "Store",
       "name": "ELVON GROUPE",
-      "alternateName": ["ELVON", "elvon_groupe", "Elvon Groupe", "إلفون ستور", "متجر إلفون"],
+      "alternateName": ["ELVON", "elvon_groupe", "Elvon Groupe", "ELVON GROUP", "إلفون جروب"],
       "url": "https://elvon-store.vercel.app/",
       "logo": "https://elvon-store.vercel.app/apple-touch-icon.png",
       "image": "https://elvon-store.vercel.app/og-image.jpg",
       "sameAs": ["https://www.instagram.com/elvon_groupe", "https://www.facebook.com/share/1E8MUe7q3p/", "https://www.tiktok.com/@.elvon_store"],
-      "description": "متجر إلفون للإكسسوارات والملحقات التقنية في طنجة، المغرب",
+      "description": "ELVON GROUPE: إكسسوارات الهواتف والملحقات التقنية وورشة الإصلاح في طنجة، المغرب",
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Tanger",
@@ -1469,7 +1469,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
         <h1 style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">متجر إكسسوارات الهواتف ف طنجة</h1>
 
         <!-- Hero (v3) -->
-        <section id="ev3-hero" class="ev3-hero" aria-label="ELVON STORE">
+        <section id="ev3-hero" class="ev3-hero" aria-label="ELVON GROUPE" hidden style="display:none!important">
             <div class="ev3-featwrap" id="ev3-featwrap">
                 <button type="button" id="ev3-feat" class="ev3-feat" aria-label="المنتج المميز"></button>
                 <button type="button" class="ev3-arr prev" onclick="evFeatGo(-1)" aria-label="السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -3399,7 +3399,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
                 box.classList.toggle('bn', !!p.bn);
                 if (p.bn) {
                     const prod = p.pid ? products.find(x => x.id === p.pid) : null;
-                    box.innerHTML = `<img class="bn-bg" src="${esc(p.img)}" alt="" aria-hidden="true"><img class="bn-img" src="${esc(p.img)}" alt="${esc(p.name || 'ELVON STORE')}" loading="eager" ${first ? 'fetchpriority="high"' : ''} decoding="async">` + (p.name ? `<div class="cap"><b>${esc(p.name)}</b>${prod ? `<em>شوف ←</em>` : ''}</div>` : '');
+                    box.innerHTML = `<img class="bn-bg" src="${esc(p.img)}" alt="" aria-hidden="true"><img class="bn-img" src="${esc(p.img)}" alt="${esc(p.name || 'ELVON GROUPE')}" loading="eager" ${first ? 'fetchpriority="high"' : ''} decoding="async">` + (p.name ? `<div class="cap"><b>${esc(p.name)}</b>${prod ? `<em>شوف ←</em>` : ''}</div>` : '');
                     box.onclick = prod ? () => openProductDetail(prod.id) : null;
                     box.style.cursor = prod ? 'pointer' : 'default';
                 } else {
@@ -4723,13 +4723,17 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
 
         // Groq المجاني كيقبل شوية ديال الكلام ف كل سؤال: كنصيفطو غير المنتجات الأقرب للسؤال (حتى 22) بوصف قصير
         function aiCatalogFor(text) {
-            const q = aiNorm(text + ' ' + aiChatHistory.slice(-4).map(h => h.text).join(' '));
-            const words = [...new Set(q.split(/[^\p{L}\p{N}]+/u).filter(w => w.length >= 3))];
+            // الكلمات ديال السؤال الحالي كتحسب كثر من اللي قبل (غير أسئلة الزبون، ماشي أجوبة AI)
+            const cur = aiNorm(text), prev = aiNorm(aiChatHistory.filter(h => h.role === 'user').slice(-3, -1).map(h => h.text).join(' '));
+            const q = cur + ' ' + prev;
+            const split = s => [...new Set(s.split(/[^\p{L}\p{N}]+/u).filter(w => w.length >= 3))];
+            const curW = split(cur), words = split(prev).filter(w => !curW.includes(w));
             const cats = Object.entries(AI_CATS).filter(([, re]) => re.test(q)).map(([k]) => k);
             return products.filter(p => p && p.name).map((p, i) => {
                 const hay = aiNorm(`${p.name} ${p.brand || ''} ${CATEGORY_LABELS[p.category] || ''} ${p.category || ''}`);
                 let sc = 0;
-                for (const w of words) if (hay.includes(w)) sc += 2;
+                for (const w of curW) if (hay.includes(w)) sc += 4;
+                for (const w of words) if (hay.includes(w)) sc += 1;
                 if (cats.includes(p.category)) sc += 3;
                 if (Number(p.stock) > 0) sc += .5;
                 return [sc - i * .001, p];
@@ -4835,6 +4839,34 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
             openProductDetail(pid);
             setTimeout(() => { const b = document.getElementById('reviews-box'); if (b) { b.open = true; b.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('rev-author')?.focus(); } }, 450);
         }
+        // ===== تصويرة الزبون ف التقييم: كتصغر ف التيليفون (حتى 720px) وكتبان غير ملي يوافق عليها المدير (photoOk) =====
+        let revPhotoData = null;
+        async function revPhotoPick(inp) {
+            const f = inp.files && inp.files[0]; const lbl = document.getElementById('rev-photo-lbl');
+            revPhotoData = null; if (!f) return;
+            if (!/^image\//.test(f.type) || f.size > 15 * 1024 * 1024) { showToast('اختار تصويرة (أقل من 15 ميغا)'); inp.value = ''; return; }
+            try {
+                const url = URL.createObjectURL(f);
+                const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+                let side = 720, q = 0.72, out = '';
+                for (let k = 0; k < 5; k++) {
+                    const r = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+                    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * r); c.height = Math.round(img.naturalHeight * r);
+                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                    out = c.toDataURL('image/jpeg', q);
+                    if (out.length <= 180000) break;
+                    side = Math.round(side * 0.8); q = Math.max(0.5, q - 0.06);
+                }
+                URL.revokeObjectURL(url);
+                if (out.length > 180000) { showToast('التصويرة كبيرة بزاف، جرب وحدة أخرى'); inp.value = ''; return; }
+                revPhotoData = out; if (lbl) lbl.textContent = '✅ التصويرة واجدة';
+            } catch (e) { showToast('ما قدرناش نقراو التصويرة'); inp.value = ''; }
+        }
+        function revPhotoOpen(btn) {
+            const src = btn.querySelector('img')?.src; if (!src) return;
+            const o = document.createElement('div'); o.className = 'fixed inset-0 z-[200] bg-black/90 flex items-center justify-center p-4'; o.onclick = () => o.remove();
+            o.innerHTML = `<img src="${src}" alt="تصويرة الزبون" class="max-w-full max-h-full rounded-2xl">`; document.body.appendChild(o);
+        }
         // ===== تقييمات الزبناء: كيتحفظو ف السحابة (track/rv_<المنتج>/orders) باش يشوفهم الكل والمدير =====
         const revPath = (pid) => ['track', 'rv_' + pid, 'orders'];
         function reviewsListHtml(list) {
@@ -4842,6 +4874,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
                 <div class="bg-elvon-black border border-elvon-border rounded-2xl p-3 text-xs">
                     <div class="flex justify-between font-black text-white"><span>${esc(r.author)}</span><span class="text-amber-400">${'★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)))}</span></div>
                     <p class="text-zinc-300 mt-1">${esc(r.comment)}</p>
+                    ${(Array.isArray(settings.revPhotosOk) && settings.revPhotosOk.includes(r.id)) && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(r.photo || '')) ? `<button type="button" onclick="revPhotoOpen(this)" class="mt-2 block rounded-xl overflow-hidden border border-elvon-border" aria-label="تصويرة الزبون"><img src="${r.photo}" alt="تصويرة من عند الزبون" loading="lazy" class="w-28 h-28 object-cover"></button><p class="text-[10px] text-emerald-400 mt-1">📸 تصويرة حقيقية من عند الزبون</p>` : ''}
                     ${r.date ? `<p class="text-[10px] text-zinc-500 mt-1">${esc(r.date)}</p>` : ''}
                 </div>`).join('') : '<p class="text-xs text-zinc-500">لا توجد تقييمات بعد. كن أول من يقيّم هذا المنتج!</p>';
         }
@@ -4874,7 +4907,8 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
             if (!author || !comment) return;
             const rec = { id: 'rev-' + Date.now() + Math.random().toString(36).slice(2, 6), productId, author, rating, comment, date: new Date().toLocaleDateString('ar-MA'), createdAt: Date.now() };
             if (window.ElvonCloud?.ready) {
-                const ok = await window.ElvonCloud.setPath([...revPath(productId), rec.id], { status: 'جديد', author, rating, comment, date: rec.date, createdAt: rec.createdAt });
+                const extra = revPhotoData ? { photo: revPhotoData, photoOk: false } : {};
+                const ok = await window.ElvonCloud.setPath([...revPath(productId), rec.id], { status: 'جديد', author, rating, comment, date: rec.date, createdAt: rec.createdAt, ...extra });
                 if (!ok) { showToast('ما قدرناش ننشرو التقييم، عاود من بعد'); return; }
                 window.ElvonCloud.setPath([...RV_ALL, rec.id], { status: 'جديد', pid: productId, rating, createdAt: rec.createdAt });
                 if (ratingIdx) { const x = ratingIdx[productId] || (ratingIdx[productId] = { sum: 0, n: 0 }); x.sum += rating; x.n++; paintRatings(); }
@@ -4882,7 +4916,8 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
                 reviews.unshift(rec);
                 saveState('elvon_acc_reviews_v1', reviews);
             }
-            showToast('تم نشر تقييمك بنجاح');
+            showToast(revPhotoData ? 'تم نشر تقييمك ✅ التصويرة غتبان ملي يراجعها الفريق' : 'تم نشر تقييمك بنجاح');
+            revPhotoData = null; { const l = document.getElementById('rev-photo-lbl'); if (l) l.textContent = 'زيد تصويرة ديال المنتج عندك (اختياري)'; const f = document.getElementById('rev-photo'); if (f) f.value = ''; }
             document.getElementById('rev-author').value = ''; document.getElementById('rev-comment').value = ''; document.getElementById('rev-form')?.classList.add('hidden'); document.getElementById('rev-write-btn')?.classList.remove('hidden');
             loadProductReviews(productId);
         }
@@ -4897,7 +4932,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
         // مشاركة المنتج (رابط الصفحة)
         function evShareProduct() {
             const p = products.find(x => x.id === currentDetailId); const url = location.href;
-            if (navigator.share) { navigator.share({ title: p ? p.name : 'ELVON STORE', url }).catch(() => {}); return; }
+            if (navigator.share) { navigator.share({ title: p ? p.name : 'ELVON GROUPE', url }).catch(() => {}); return; }
             try { navigator.clipboard.writeText(url).then(() => showToast('تنسخ الرابط ✓'), () => showToast(url)); } catch (e) { showToast(url); }
         }
         // ف التيليفون: الصور كيتسحبو بالصبع واحدة بواحدة، والعداد كيتبدل
@@ -6003,6 +6038,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
                                                 <option value="1">★☆☆☆☆ (1/5)</option>
                                     </select>
                                     <input type="text" id="rev-comment" required maxlength="400" placeholder="اكتب رأيك في المنتج..." class="sm:col-span-2 lg:col-span-1 bg-elvon-black border border-elvon-border rounded-xl px-3 py-2 text-xs text-white">
+                                    <label class="sm:col-span-4 lg:col-span-1 flex items-center gap-2 bg-elvon-black border border-dashed border-elvon-border rounded-xl px-3 py-2 text-xs text-zinc-300 cursor-pointer"><span>📷</span><span id="rev-photo-lbl">زيد تصويرة ديال المنتج عندك (اختياري)</span><input type="file" id="rev-photo" accept="image/*" class="hidden" onchange="revPhotoPick(this)"></label>
                                     <button type="submit" class="sm:col-span-4 lg:col-span-1 py-2 rounded-xl bg-[#DC0A14] text-white text-xs font-black">إضافة تقييم</button>
                                 </form>
                                 <div id="rev-list" class="space-y-2" style="max-height:260px;overflow-y:auto;overscroll-behavior:contain;padding-inline-end:4px">${reviewsListHtml(prodReviews)}</div>
