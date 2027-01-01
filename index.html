@@ -1491,7 +1491,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
                             <i data-lucide="zap" class="w-4 h-4 fill-current"></i>
                             <span data-i18n="lightningTitle">عروض البرق الحصرية ⚡</span>
                         </span>
-                        <span id="lightning-timer" class="bg-[#DC0A14]/15 border border-[#DC0A14]/40 text-[#DC0A14] text-[11px] font-black px-2 py-0.5 rounded-md font-mono">23:59:59</span>
+                        <span id="lightning-timer" class="hidden bg-[#DC0A14]/15 border border-[#DC0A14]/40 text-[#DC0A14] text-[11px] font-black px-2 py-0.5 rounded-md font-mono">23:59:59</span>
                     </div>
                     <button onclick="filterByDeal('lightning')" class="text-xs font-bold text-zinc-400 hover:text-white flex items-center gap-0.5 transition-colors">
                         <span data-i18n="viewAll">عرض الكل</span>
@@ -2952,34 +2952,19 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
 
         // عداد تنازلي حقيقي لمدة 24 ساعة لعروض البرق
         function startCountdownTimer() {
-            const DURATION_MS = 24 * 3600 * 1000;
-            let endTime = Date.now() + DURATION_MS;
-            if (storageAvailable) {
-                try {
-                    const savedEnd = Number(window.localStorage.getItem('elvon_lightning_end_24h') || 0);
-                    if (savedEnd > Date.now() && savedEnd <= Date.now() + DURATION_MS + 5000) {
-                        endTime = savedEnd;
-                    } else {
-                        endTime = Date.now() + DURATION_MS;
-                        window.localStorage.setItem('elvon_lightning_end_24h', String(endTime));
-                    }
-                } catch (e) {}
-            }
-
+            // عداد حقيقي: كيحسب حتى للتاريخ اللي حطيتي ف ELVON Marketing (settings/main.flashEnd). بلا تاريخ ولا سالا: كيتخبى
             const el = document.getElementById('lightning-timer');
             const tick = () => {
-                let diffSec = Math.floor((endTime - Date.now()) / 1000);
-                if (diffSec <= 0) {
-                    endTime = Date.now() + DURATION_MS;
-                    if (storageAvailable) {
-                        try { window.localStorage.setItem('elvon_lightning_end_24h', String(endTime)); } catch (e) {}
-                    }
-                    diffSec = 24 * 3600;
-                }
-                const h = String(Math.floor(diffSec / 3600)).padStart(2, '0');
-                const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
-                const s = String(diffSec % 60).padStart(2, '0');
-                if (el) el.textContent = `${h}:${m}:${s}`;
+                if (!el) return;
+                const end = Number((typeof settings === 'object' && settings && settings.flashEnd) || 0);
+                let diff = Math.floor((end - Date.now()) / 1000);
+                if (!end || diff <= 0) { el.classList.add('hidden'); return; }
+                el.classList.remove('hidden');
+                const d = Math.floor(diff / 86400); diff %= 86400;
+                const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+                const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+                const sc = String(diff % 60).padStart(2, '0');
+                el.innerHTML = (d ? '<span dir="rtl" style="font-family:Cairo,system-ui,sans-serif">' + d + (d === 1 ? ' يوم' : ' أيام') + '</span> · ' : '') + `<span dir="ltr">${h}:${m}:${sc}</span>`;
             };
             tick();
             setInterval(tick, 1000);
@@ -3003,12 +2988,14 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
             });
         }
 
+        // ماكس 3 ف كل عرض: الأحدث دخولا للعرض
+        function dealTop(t) { const w = p => Number(p.dealAt) || Number(p.updatedAt) || 0; return products.filter(p => p.deal === t).sort((a, b) => w(b) - w(a)).slice(0, 3); }
         function renderDealsRows() {
             const lRow = document.getElementById('lightning-deals-row');
             const cRow = document.getElementById('clearance-deals-row');
 
-            const lItems = products.filter(p => p.deal === 'lightning').slice(0, 12);
-            const cItems = products.filter(p => p.deal === 'clearance').slice(0, 12);
+            const lItems = dealTop('lightning');
+            const cItems = dealTop('clearance');
 
             if (!products.length && catalogLoading) { lRow.innerHTML = cRow.innerHTML = skelMini(3); return; }
             const renderMiniCard = (p) => {
@@ -3203,6 +3190,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
             const priceFilter = document.getElementById('price-filter-select').value;
             const brandFilter = document.getElementById('brand-filter-select')?.value || 'all';
 
+            const dealIds = activeDealFilter === 'all' ? null : new Set(dealTop(activeDealFilter).map(p => p.id));
             let filtered = products.filter((p, idx) => {
                 const matchCat = activeCategory === 'all'
                     || (activeCategory === 'bestsellers' && (p.deal === 'lightning' || p.stock <= 15))
@@ -3211,7 +3199,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
                     || (activeCategory === 'car' && (p.category === 'holders' || /سيار|طوموبيل|voiture|car\b|auto\b|ولاعه|allume/i.test(p.name)))
                     || (VCAT[activeCategory] && VCAT[activeCategory](p))
                     || p.category === activeCategory;
-                const matchDeal = activeDealFilter === 'all' || p.deal === activeDealFilter;
+                const matchDeal = !dealIds || dealIds.has(p.id);
                 const isApple = /apple|iphone|ipad|airpods|magsafe|lightning|ايفون|آيفون|أيفون/i.test(`${p.brand || ''} ${p.name || ''}`);
                 const matchBrand = brandFilter === 'all' || (brandFilter === 'apple' ? isApple : !isApple);
                 const matchPrice = priceFilter === 'all'
@@ -3233,8 +3221,7 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
 
             // الصفحة الرئيسية: المنتجات اللي ديجا بانو فـ«عروض البرق/التصفية/وصل جديد» كيتحطو فالتالي باش ما يتعاودوش
             if (activeCategory === 'all' && activeDealFilter === 'all' && !searchQuery.trim() && sortBy === 'featured') {
-                const shown = new Set([...products.filter(p => p.deal === 'lightning').slice(0, 12), ...products.filter(p => p.deal === 'clearance').slice(0, 12)].map(p => p.id));
-                evNewList().forEach(p => shown.add(p.id));
+                const shown = new Set([...dealTop('lightning'), ...dealTop('clearance')].map(p => p.id));
                 filtered = [...filtered.filter(p => !shown.has(p.id)), ...filtered.filter(p => shown.has(p.id))];
             }
             if (sortBy === 'price-asc') {
@@ -3436,7 +3423,8 @@ html.ev-lite[data-theme="day"] .glass-header,html.ev-lite[data-theme="day"] #ev-
             return l.length < 4 ? [] : l;
         }
         function evNew() {
-            const box = document.getElementById('ev-new'); if (!box || !Array.isArray(products)) return;
+            const box = document.getElementById('ev-new'); if (!box) return; box.classList.remove('ev-wait'); box.classList.add('hidden'); return; // «وصل جديد» تحيد (كان كيشتت)
+            if (!Array.isArray(products)) return;
             const list = evNewList();
             if (products.length || !catalogLoading) box.classList.remove('ev-wait');
             if (list.length < 4) { box.classList.add('hidden'); return; }

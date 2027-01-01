@@ -315,7 +315,7 @@ section[id^="t-"]:not(#t-dashboard)>*{animation:dxin .45s cubic-bezier(.22,1,.36
 .grid>*,.flex>.flex-1{min-width:0}
 #app,main{overflow-x:clip}
 /* الوضع البسيط: غير الأساسيات */
-.tab[data-tab="team"],.tab[data-tab="assist"],.tab[data-tab="ads"],.tab[data-tab="history"],.tab[data-tab="social"],.tab[data-tab="traffic"],.tab[data-tab="dev"],.tab[data-tab="sys"],.tab[data-tab="settings"]{display:none!important}
+.tab[data-tab="team"],.tab[data-tab="assist"],.tab[data-tab="history"],.tab[data-tab="social"],.tab[data-tab="traffic"],.tab[data-tab="dev"],.tab[data-tab="sys"],.tab[data-tab="settings"]{display:none!important}
 #radar-strip,#mk-topk,#dx-ai,#d-cmd,#dx-meta,#dx-content,.mk-simple-hide{display:none!important}
 .mk-grp:empty{display:none}
 #dx-tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -877,7 +877,7 @@ section[id^="t-"]:not(#t-dashboard)>*{animation:dxin .45s cubic-bezier(.22,1,.36
       <input id="pm-price" type="number" min="0" step="0.5" inputmode="decimal" class="inp" placeholder="الثمن MAD">
       <input id="pm-old" type="number" min="0" step="0.5" inputmode="decimal" class="inp" placeholder="الثمن القديم (اختياري)">
       <input id="pm-stock" type="number" min="0" inputmode="numeric" class="inp" placeholder="المخزون">
-      <select id="pm-deal" class="inp"><option value="none">عادي</option><option value="lightning">عرض برق ⚡</option><option value="clearance">تصفية 🔥</option></select>
+      <select id="pm-deal" class="inp" onchange="pmDealUI()"><option value="none">عادي</option><option value="lightning">عرض برق ⚡</option><option value="clearance">تصفية 🔥</option></select><p class="text-[10px] text-zinc-400 mt-1">ماكس 3 منتجات ف كل عرض. إلا زدتي الرابع، الأقدم كيرجع عادي بوحدو.</p><label id="pm-flash-wrap" class="hidden block mt-2 text-[11px] font-bold text-zinc-300">⏰ فوقاش كيسالي عرض البرق (لكاع المنتجات ديالو)<input id="pm-flash-end" type="datetime-local" class="inp mt-1" dir="ltr"></label>
       <input id="pm-coins" type="hidden">
       <input id="pm-earn" type="hidden">
     </div>
@@ -915,7 +915,7 @@ try {
   stUpload = async (dataUrl, path) => { const r = ST.ref(storage, path); await ST.uploadString(r, dataUrl, 'data_url', { contentType: 'image/jpeg', cacheControl: 'public,max-age=31536000,immutable' }); return await ST.getDownloadURL(r); };
 } catch (e) { ST = null; }
 let ordersReady = false;
-const admin = (await import('./mk-admin.js?v=6')).createAdmin({ upload: stUpload, getOrders: () => ordersReady ? allOrders : null,
+const admin = (await import('./mk-admin.js?v=7')).createAdmin({ upload: stUpload, getOrders: () => ordersReady ? allOrders : null,
   db, F: { doc, getDoc, setDoc, getDocs, deleteDoc, collection }, getProducts: () => products, notify: toast, compress,
   onChange: () => { try { renderProducts(); renderDashboard(); renderNotifs(); renderOrders(); renderConfirm(); } catch (e) {} }
 });
@@ -2788,20 +2788,22 @@ window.editProduct = async (id) => {
   $('pm-title').textContent = x ? 'تعديل: ' + x.name : 'منتج جديد';
   const v = x || { stock: 15, deal: 'none' };
   $('pm-id').value = x ? x.id : ''; $('pm-name').value = v.name || ''; $('pm-brand').value = v.brand || ''; $('pm-cat').value = v.category || 'chargers';
-  $('pm-price').value = v.price || ''; $('pm-old').value = v.oldPrice || ''; $('pm-stock').value = v.stock ?? 15; $('pm-deal').value = v.deal || 'none';
+  $('pm-price').value = v.price || ''; $('pm-old').value = v.oldPrice || ''; $('pm-stock').value = v.stock ?? 15; $('pm-deal').value = v.deal || 'none'; { const fe = Number(shop.flashEnd) || 0; const d = fe ? new Date(fe - new Date(fe).getTimezoneOffset() * 60000) : null; $('pm-flash-end').value = d ? d.toISOString().slice(0, 16) : ''; } pmDealUI();
   $('pm-coins').value = v.coins || ''; $('pm-earn').value = v.coinsEarn || ''; $('pm-desc').value = v.desc || ''; $('pm-free').checked = !!v.freeShip;
   pmImgs = x ? [...(x.images || [])] : []; drawImgs();
   $('pm').classList.remove('hidden'); $('pm').classList.add('flex');
   if (x && x.hasGallery) { const g = await admin.loadGallery(x); if (g.length && !$('pm').classList.contains('hidden') && $('pm-id').value === x.id) { pmImgs = [...g]; drawImgs(); } }
 };
 window.closeProduct = () => { $('pm').classList.add('hidden'); $('pm').classList.remove('flex'); };
+window.pmDealUI = () => { $('pm-flash-wrap').classList.toggle('hidden', $('pm-deal').value !== 'lightning'); };
 window.submitProduct = async () => {
+  if ($('pm-deal').value === 'lightning') { const v = $('pm-flash-end').value; const ts = v ? new Date(v).getTime() : 0; if (!ts || ts <= Date.now()) return toast('⏰ حط تاريخ النهاية ديال عرض البرق (ف المستقبل)'); if (ts !== Number(shop.flashEnd)) { try { await setDoc(doc(db, 'settings', 'main'), { flashEnd: ts }, { merge: true }); shop.flashEnd = ts; } catch (e) { return toast('⚠️ ما تسجلش التاريخ'); } } }
   const b = $('pm-save'); b.disabled = true; b.textContent = '... كنسجل';
   const r = await admin.saveProduct({ id: $('pm-id').value || undefined, name: $('pm-name').value, brand: $('pm-brand').value, category: $('pm-cat').value, deal: $('pm-deal').value,
     price: $('pm-price').value, oldPrice: $('pm-old').value, stock: $('pm-stock').value, desc: $('pm-desc').value, coins: 0, coinsEarn: 0, freeShip: $('pm-free').checked, images: pmImgs });
   b.disabled = false; b.textContent = '💾 سجل المنتج';
   if (!r.ok) return toast('⚠️ ' + r.error);
-  admin.C.bump(); closeProduct(); toast('✅ تسجل المنتج'); audit('منتج', $('pm-name').value);
+  admin.C.bump(); closeProduct(); toast(r.demoted && r.demoted.length ? '✅ تسجل. رجع عادي: ' + r.demoted.join('، ') : '✅ تسجل المنتج'); audit('منتج', $('pm-name').value);
 };
 window.delProduct = async (id) => {
   const x = products.find(p => p.id === id); if (!x || !confirm(`تحذف "${x.name}" نهائيا؟`)) return;
@@ -3070,7 +3072,7 @@ window.acManualTask = async () => {
   catch (e) { toast('ما تسجلاتش (الصلاحيات ولا الاتصال)'); }
 };
 
-window.tab = (t) => { if (['team', 'assist', 'ads', 'history', 'social', 'traffic', 'dev', 'sys', 'settings'].includes(t)) t = 'dashboard'; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'social', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'coins', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'coins') loadCoins(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads') { if (!adsData) loadAds(); lnInit(); } if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'social' && !socialData) loadSocial(); if (t === 'sys') { renderInt(); loadAudit(); } };
+window.tab = (t) => { if (['team', 'assist', 'history', 'social', 'traffic', 'dev', 'sys', 'settings'].includes(t)) t = 'dashboard'; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['dashboard', 'social', 'traffic', 'dev', 'ads', 'assist', 'sys', 'orders', 'products', 'coins', 'campaign', 'confirm', 'team', 'thanks', 'history', 'customers', 'settings', 'admin'].forEach(x => $('t-' + x).classList.toggle('hidden', t !== x)); window.scrollTo(0, 0); if (t === 'admin') loadStoreTab(); if (t === 'coins') loadCoins(); if (t === 'orders') renderOrders(); if (t === 'assist') initAssist(); if (t === 'ads') { if (!adsData) loadAds(); lnInit(); } if (t === 'dev') { devStatus(); devList(); } if (t === 'traffic' && !sessions) loadTraffic(); if (t === 'social' && !socialData) loadSocial(); if (t === 'sys') { renderInt(); loadAudit(); } };
 
 // ===== شريط التنقل الجديد: dock/sheet ف الهاتف + شارات متزامنة =====
 (() => {
