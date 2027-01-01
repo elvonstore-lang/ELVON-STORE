@@ -311,6 +311,9 @@ section[id^="t-"]:not(#t-dashboard)>*{animation:dxin .45s cubic-bezier(.22,1,.36
 .tv-ov button:hover{border-color:rgba(229,50,45,.45);background:rgba(229,50,45,.06)}
 .tv-ov b{display:block;font:800 22px/1.1 Sora,'Readex Pro',sans-serif}
 .tv-ov span{display:block;font-size:11.5px;color:#a1a1aa;margin-top:4px}
+/* الهاتف: العناصر ديال grid كيصغرو مع الشاشة (ما يبقاش الصفحة كتزلق للجنب) */
+.grid>*,.flex>.flex-1{min-width:0}
+#app,main{overflow-x:clip}
 </style>
 
 <style id="mk-office">
