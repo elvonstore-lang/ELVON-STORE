@@ -99,3 +99,5 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: 'action' });
   } catch (e) { return res.status(200).json({ ok: false, configured: true, error: String(e.message || e).split(tok() || '\u0000').join('***').slice(0, 220), code: e.code || null }); }
 };
+module.exports.overview = overview;
+module.exports.youtube = youtube;

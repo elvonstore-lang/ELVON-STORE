@@ -1,5 +1,5 @@
 // ELVON AI Company — فريق الوكلاء المستقلين (Vercel Serverless Function)
-// كيتشغل كل 30 دقيقة من GitHub Actions (ملف .github/workflows/agents.yml) بطلب مؤمّن بسر.
+// كيتشغل كل ساعة، 24/24، من GitHub Actions (ملف .github/workflows/agents.yml) بطلب مؤمّن بسر.
 // كل وكيل كيقرا بيانات المتجر الحقيقية من Firestore، كيكتشف مشاكل وفرص، وكيحفظ المهام والسجلات ف قاعدة البيانات.
 // القواعد: عمليات آمنة تلقائيا • عمليات بموافقة المدير • عمليات محظورة (ما كتتنفذ أبدا).
 // المتغيرات المطلوبة ف Vercel: AGENTS_CRON_SECRET, FIREBASE_SERVICE_ACCOUNT_JSON (اختياري: GROQ_API_KEY للتقارير المكتوبة بالذكاء الاصطناعي، META_ADS_TOKEN + META_AD_ACCOUNT_ID لقراءة أرقام الإعلانات)
@@ -14,16 +14,11 @@ const PAID = 'تم التسليم', CANCEL = 'ملغي';
 
 // ===== الوكلاء =====
 const AGENTS = [
-  { id: 'ceo', ar: 'نور', role: 'المدير التنفيذي', en: 'AI CEO', color: '#DC0A14', duty: 'يدير الفريق، يوزع المهام، ويكتب التقرير اليومي' },
-  { id: 'marketing', ar: 'سلمى', role: 'مدير التسويق', en: 'AI Marketing Manager', color: '#f59e0b', duty: 'يحلل المنتجات ويقترح الحملات' },
-  { id: 'sales', ar: 'ياسين', role: 'خبير المبيعات', en: 'AI Sales Expert', color: '#34d399', duty: 'يحلل الطلبات والمبيعات والمنتجات الناجحة' },
-  { id: 'product', ar: 'هدى', role: 'مسؤول المنتجات', en: 'AI Product Manager', color: '#a78bfa', duty: 'يراقب المنتجات والأسعار والمخزون' },
-  { id: 'data', ar: 'آدم', role: 'محلل البيانات', en: 'AI Data Analyst', color: '#38bdf8', duty: 'يحلل البيانات ويقدم إحصائيات وتوقعات' },
-  { id: 'support', ar: 'ليلى', role: 'خدمة الزبائن', en: 'AI Customer Support', color: '#f472b6', duty: 'يتابع الطلبات الجديدة والاستفسارات' },
-  { id: 'ads', ar: 'رضا', role: 'خبير الإعلانات', en: 'AI Ads Specialist', color: '#fb923c', duty: 'يجهز نصوص الإعلانات ويحلل النتائج' },
-  { id: 'security', ar: 'أمين', role: 'حماية الموقع', en: 'AI Security Agent', color: '#ef4444', duty: 'يراقب الطلبات المشبوهة وسلامة الموقع' },
-  { id: 'developer', ar: 'ماهر', role: 'التطوير', en: 'AI Developer', color: '#60a5fa', duty: 'يفحص أداء الموقع والخدمات التقنية' },
-  { id: 'ux', ar: 'زينب', role: 'تجربة الزبون', en: 'AI UX Expert', color: '#2dd4bf', duty: 'يكتشف ما يمنع الزبون من إكمال الطلب' },
+  { id: 'marketing', ar: 'سلمى', role: 'التسويق', color: '#f59e0b', duty: 'كتختار المنتجات اللي يستاهلو إشهار وكتراقب نتائج الإعلانات' },
+  { id: 'sales', ar: 'ياسين', role: 'المبيعات', color: '#34d399', duty: 'كيتبع الطلبات، المخزون والمداخيل، وكيكتب تقرير المتجر' },
+  { id: 'security', ar: 'أمين', role: 'حماية الموقع', color: '#ef4444', duty: 'كيراقب الطلبات المشبوهة وأكواد التخفيض' },
+  { id: 'developer', ar: 'ماهر', role: 'المبرمج', color: '#60a5fa', duty: 'كيراقب الموقع، كيصلح الأخطاء وكيطور الجديد' },
+  { id: 'content', ar: 'هاشم', role: 'المحتوى والسوشيال ميديا', color: '#f472b6', duty: 'كيوجد منشورات إنستغرام وفيسبوك ورسائل واتساب' },
 ];
 
 // ===== مستويات الصلاحيات =====
@@ -98,6 +93,11 @@ function makeFs(sa) {
       } while (tok && out.length < max);
       return out;
     },
+    // قراءة جزء من المجموعة (باش ما نستهلكوش القراءات ديال Firestore ف كل دورة)
+    async where(col, field, op, value) {
+      const j = await call('POST', ':runQuery', { structuredQuery: { from: [{ collectionId: col }], where: { fieldFilter: { field: { fieldPath: field }, op, value: enc(value) } }, limit: 1000 } });
+      return (Array.isArray(j) ? j : []).filter(x => x.document).map(x => decDoc(x.document));
+    },
     async set(col, id, data) {
       const mask = Object.keys(data).map(k => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&');
       return call('PATCH', `/${col}/${encodeURIComponent(id)}`, { fields: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, enc(v)])) }, `?${mask}`);
@@ -109,13 +109,11 @@ function makeFs(sa) {
 }
 
 // ===== الذكاء الاصطناعي (اختياري) =====
+// نفس الدالة ديال المبرمج: النموذج الكبير هو الأول، وإلا ما جاوبش كيدوز للاحتياط
+const AI_SYS = 'أنت خبير تجارة إلكترونية ف المغرب. جاوب بالدارجة المغربية البسيطة بالحروف العربية وبإيجاز، واعتمد فقط على الأرقام اللي كتعطيك، ومتخترعش أرقام ولا مواصفات.';
 async function askAI(prompt, key) {
   if (!key) return null;
-  try {
-    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: process.env.GROQ_MODEL || 'openai/gpt-oss-20b', messages: [{ role: 'system', content: 'أنت محلل متجر إلكتروني مغربي. جاوب بالدارجة المغربية بإيجاز، واعتمد فقط على الأرقام اللي كتعطيك، ومتخترعش أرقام.' }, { role: 'user', content: prompt }], temperature: 0.3, max_tokens: 500 }) });
-    const j = await r.json();
-    return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || '').trim() || null;
-  } catch (e) { return null; }
+  try { return String(await require('./dev.js').llm(AI_SYS, prompt, { temperature: 0.4 })).replace(/<think>[\s\S]*?<\/think>/g, '').trim() || null; } catch (e) { return null; }
 }
 
 // ===== منطق الوكلاء (دالة نقية: كتقرا بيانات وكترجع نتائج) =====
@@ -135,14 +133,14 @@ function analyze(ctx) {
   const soldDay = soldBy(d14);
   const salesNow = sumDelivered(d7), salesPrev = sumDelivered(p7);
 
-  // 🧠 المدير التنفيذي: تقرير ملخص
-  add('ceo', { type: 'report', key: 'daily-report', title: 'تقرير المتجر', detail: { salesNow, salesPrev, orders7: d7.length, delivered7: d7.filter(o => o.status === PAID).length, cancelled7: d7.filter(o => o.status === CANCEL).length, pendingNow: orders.filter(o => o.status === 'جديد').length, lowStock: products.filter(p => hasStock(p) && Number(p.stock) <= 3).length, outStock: products.filter(p => hasStock(p) && Number(p.stock) === 0).length } });
+  // 💰 المبيعات: تقرير المتجر (صباح/مساء)
+  add('sales', { type: 'report', key: 'daily-report', title: 'تقرير المتجر', detail: { salesNow, salesPrev, orders7: d7.length, delivered7: d7.filter(o => o.status === PAID).length, cancelled7: d7.filter(o => o.status === CANCEL).length, pendingNow: orders.filter(o => o.status === 'جديد').length, lowStock: products.filter(p => hasStock(p) && Number(p.stock) <= 3).length, outStock: products.filter(p => hasStock(p) && Number(p.stock) === 0).length } });
 
-  // 📣 التسويق: أكثر منتج مبيعا ومخزونه كافي → حملة (بموافقة)
+  // 📣 التسويق: أكثر منتج مبيعا ومخزونه كافي → اقتراح (الحملة كتصاوب من صفحة الإعلانات)
   const topId = Object.entries(soldDay).sort((a, b) => b[1] - a[1])[0];
   if (topId) {
     const p = products.find(x => x.id === topId[0]);
-    if (p && (!hasStock(p) || Number(p.stock) > 3)) add('marketing', { type: 'campaign', key: 'campaign-' + p.id, title: `حملة على: ${String(p.name).slice(0, 50)}`, detail: { productId: p.id, sold14: topId[1], stock: hasStock(p) ? Number(p.stock) : null, reason: `بيع ${topId[1]} قطعة ف 14 يوم` } });
+    if (p && (!hasStock(p) || Number(p.stock) > 3)) add('marketing', { type: 'analysis', key: 'promote-' + p.id, title: `منتج يستاهل إشهار: ${String(p.name).slice(0, 50)}`, detail: { productId: p.id, sold14: topId[1], stock: hasStock(p) ? Number(p.stock) : null, reason: `بيع ${topId[1]} قطعة ف 14 يوم` } });
   }
 
   // 💰 المبيعات: نسبة الإلغاء + طلبات ما تأكدات
@@ -153,21 +151,17 @@ function analyze(ctx) {
   if (topId) add('sales', { type: 'analysis', key: 'best-seller-' + topId[0], title: 'المنتج الأنجح (14 يوم)', detail: { name: (products.find(x => x.id === topId[0]) || {}).name, qty: topId[1] } });
 
   // 📦 المنتجات: نفاد المخزون، قرب النفاد، أسعار ناقصة
-  products.filter(p => hasStock(p) && Number(p.stock) === 0 && soldDay[p.id]).forEach(p => add('product', { type: 'alert', key: 'out-' + p.id, title: `نفد: ${String(p.name).slice(0, 50)} (بيع ${soldDay[p.id]} قطعة مؤخرا)`, detail: { productId: p.id } }));
-  products.filter(p => hasStock(p) && Number(p.stock) > 0 && Number(p.stock) <= 3).forEach(p => add('product', { type: 'alert', key: 'low-' + p.id, title: `قرب ينفد: ${String(p.name).slice(0, 50)} (${Number(p.stock)} باقيين)`, detail: { productId: p.id, stock: Number(p.stock) } }));
-  products.filter(p => !(Number(p.price) > 0)).forEach(p => add('product', { type: 'alert', key: 'price-' + p.id, title: `ثمن ناقص أو غالط: ${String(p.name).slice(0, 50)}`, detail: { productId: p.id } }));
+  products.filter(p => hasStock(p) && Number(p.stock) === 0 && soldDay[p.id]).forEach(p => add('sales', { type: 'alert', key: 'out-' + p.id, title: `نفد: ${String(p.name).slice(0, 50)} (بيع ${soldDay[p.id]} قطعة مؤخرا)`, detail: { productId: p.id } }));
+  products.filter(p => hasStock(p) && Number(p.stock) > 0 && Number(p.stock) <= 3).forEach(p => add('sales', { type: 'alert', key: 'low-' + p.id, title: `قرب ينفد: ${String(p.name).slice(0, 50)} (${Number(p.stock)} باقيين)`, detail: { productId: p.id, stock: Number(p.stock) } }));
+  products.filter(p => !(Number(p.price) > 0)).forEach(p => add('sales', { type: 'alert', key: 'price-' + p.id, title: `ثمن ناقص أو غالط: ${String(p.name).slice(0, 50)}`, detail: { productId: p.id } }));
 
   // 📊 محلل البيانات: مقارنة الأسبوع
   if (salesPrev > 0) {
     const ch = Math.round((salesNow - salesPrev) / salesPrev * 100);
-    add('data', { type: Math.abs(ch) >= 20 ? 'alert' : 'analysis', key: 'week-' + Math.floor(now / (7 * DAY)), title: `المبيعات ${ch >= 0 ? '+' : ''}${ch}% مقارنة بالأسبوع اللي فات`, detail: { salesNow, salesPrev, change: ch } });
+    add('sales', { type: Math.abs(ch) >= 20 ? 'alert' : 'analysis', key: 'week-' + Math.floor(now / (7 * DAY)), title: `المبيعات ${ch >= 0 ? '+' : ''}${ch}% مقارنة بالأسبوع اللي فات`, detail: { salesNow, salesPrev, change: ch } });
   }
 
-  // 🤝 خدمة الزبناء: طلبات جديدة ما تجاوبوش
-  if (stuck.length) add('support', { type: 'alert', key: 'support-stuck-' + stuck.length, title: `خاص تتصل بـ ${stuck.length} زبون ف الطلبات الجديدة`, detail: { count: stuck.length } });
 
-  // 📢 الإعلانات: مسودة نص لأفضل منتج (مسودة فقط، ماشي نشر)
-  if (topId) { const p = products.find(x => x.id === topId[0]); if (p) add('ads', { type: 'draft', key: 'ad-draft-' + p.id, title: `مسودة إعلان: ${String(p.name).slice(0, 50)}`, detail: { productId: p.id, text: `🔥 ${p.name} دابا بثمن ${p.price} MAD. التوصيل لجميع المدن، والدفع عند الاستلام 🚚 الرابط ف البيو` } }); }
 
   // 🛡️ الأمن: طلبات مشبوهة
   const byPhone = {};
@@ -175,14 +169,17 @@ function analyze(ctx) {
   Object.entries(byPhone).forEach(([ph, list]) => { const recent = list.filter(o => now - (o.createdAt || 0) < HOUR); if (recent.length >= 4) add('security', { type: 'alert', key: 'burst-' + ph.slice(-4) + '-' + Math.floor(now / HOUR), title: `نشاط غريب: ${recent.length} طلبات من نفس الرقم ف ساعة`, detail: { count: recent.length } }); });
   orders.filter(o => o.status !== CANCEL && Array.isArray(o.items) && o.items.length && Math.abs((Number(o.total) || 0) - (o.items.reduce((s, it) => s + (Number(it.price) || 0) * (Number(it.qty) || 1), 0) - (Number(o.discount) || 0) - (Number(o.coinsUsed) || 0) + (Number(o.shipping) || 0))) > 1 && !o.paidWithCoins).slice(0, 20)
     .forEach(o => add('security', { type: 'alert', key: 'total-mismatch-' + o._id, title: `مجموع طلب ما كيتطابقش (${o._id})`, detail: { orderId: o._id, total: o.total } }));
+  const priceOf = Object.fromEntries(products.map(p => [p.id, Number(p.price) || 0]));
+  orders.filter(o => o.status === 'جديد' && !o.paidWithCoins && (o.items || []).some(it => priceOf[it.id] > 0 && (Number(it.price) || 0) > 0 && Number(it.price) < priceOf[it.id] * 0.5)).slice(0, 20)
+    .forEach(o => add('security', { type: 'alert', key: 'price-tamper-' + o._id, title: `طلب فيه ثمن أقل من نص الثمن الحقيقي (${o._id})`, detail: { orderId: o._id, advice: 'تأكد من الثمن مع الزبون قبل ما تصيفط السلعة' } }));
   if (orders.some(o => o.status === 'جديد' && (o.total || 0) === 0 && !o.paidWithCoins)) add('security', { type: 'alert', key: 'zero-total', title: 'طلب بمجموع 0 بلا الدفع بالعملات', detail: {} });
 
   // 🛠️ التطوير: صحة الموقع (تتحسب ف الدالة الرئيسية)
   if (ctx.health) ctx.health.forEach(h => { if (!h.ok) add('developer', { type: 'alert', key: 'site-down-' + h.name + '-' + Math.floor(now / HOUR), title: `${h.name} ماشي مزيان (${h.ms} ms)`, detail: h }); else if (h.ms > 4000) add('developer', { type: 'alert', key: 'slow-' + h.name + '-' + Math.floor(now / (6 * HOUR)), title: `${h.name} بطيء (${h.ms} ms)`, detail: h }); });
 
-  // 🧭 تجربة الزبون: طلبات ما تكملاتش بعد 24 ساعة (مؤشر لاحتكاك)
+  // 💰 طلبات بقات بلا جواب كثر من 24 ساعة
   const abandoned = orders.filter(o => o.status === 'جديد' && now - (o.createdAt || 0) > DAY);
-  if (abandoned.length >= 3) add('ux', { type: 'analysis', key: 'ux-abandon-' + Math.floor(now / DAY), title: `${abandoned.length} طلب بقا جديد أكثر من 24 ساعة`, detail: { count: abandoned.length, hint: 'راجع خطوات الكوموند والحقول ديال الطلب' } });
+  if (abandoned.length >= 3) add('sales', { type: 'analysis', key: 'ux-abandon-' + Math.floor(now / DAY), title: `${abandoned.length} طلب بقا جديد أكثر من 24 ساعة`, detail: { count: abandoned.length, hint: 'عيط ليهم ولا صيفط ليهم واتساب' } });
   return findings;
 }
 
@@ -229,11 +226,16 @@ function analyzeAds(meta, ctx) {
   return out;
 }
 
+// المهام اللي محتاجين: ديال آخر 14 يوم + اللي مازال كتسنى ولا معتمدة
+async function recentTasks(fs, now) {
+  const l = await Promise.all([fs.where('agent_tasks', 'createdAt', 'GREATER_THAN', now - 14 * DAY), fs.where('agent_tasks', 'status', 'EQUAL', 'approved'), fs.where('agent_tasks', 'status', 'EQUAL', 'awaiting_approval')]);
+  return [...new Map(l.flat().map(t => [t._id, t])).values()];
+}
 // ===== الدورة الكاملة (قابلة للاختبار: deps كتعطي الاتصال بالداتا) =====
 async function runOnce(deps) {
-  const { now, fs, sa, aiKey, fetchHealth, fetchMeta } = deps;
+  const { now, fs, aiKey, fetchHealth, fetchMeta, fetchSocial, fetchGuard } = deps;
   const started = Date.now();
-  const [products, orders, cfgRows, statusRows, tasks, promos] = await Promise.all([fs.list('products'), fs.list('orders'), fs.list('agent_config'), fs.list('agent_status'), fs.list('agent_tasks'), fs.list('promos').catch(() => [])]);
+  const [products, orders, cfgRows, statusRows, tasks, promos] = await Promise.all([fs.list('products'), fs.list('orders'), fs.list('agent_config'), fs.list('agent_status'), recentTasks(fs, now), fs.list('promos').catch(() => [])]);
   const cfg = cfgRows.find(x => x._id === 'main') || {};
   const status = Object.fromEntries(statusRows.map(s => [s._id, s]));
   const report = { at: now, agents: {}, executed: [], created: 0 };
@@ -264,11 +266,11 @@ async function runOnce(deps) {
       }
       await fs.set('agent_tasks', t._id, { status: 'done', result, finishedAt: Date.now() });
       report.executed.push({ id: t._id, ok: true });
-      await log('ceo', 'execute', 'ok', `نفذنا: ${t.title}`);
+      await log(t.agent || 'sales', 'execute', 'ok', `نفذنا: ${t.title}`);
     } catch (e) {
       await fs.set('agent_tasks', t._id, { status: 'failed', error: String(e.message || e).slice(0, 200), finishedAt: Date.now() });
       report.executed.push({ id: t._id, ok: false });
-      await log('ceo', 'execute', 'error', `فشل: ${t.title} — ${e.message || e}`);
+      await log(t.agent || 'sales', 'execute', 'error', `فشل: ${t.title} — ${e.message || e}`);
     }
   }
 
@@ -288,11 +290,11 @@ async function runOnce(deps) {
   for (const p of products) {
     const id = p.id || p._id;
     if (typeof p.price === 'string' && /^\s*\d+(\.\d+)?\s*$/.test(p.price))
-      fixes.push({ agent: 'product', key: 'fix-price-type-' + id, title: `صلحنا ثمن مسجل كنص: ${pname(p)}`, detail: { productId: id, before: { price: p.price } }, run: () => fs.set('products', id, { price: Number(p.price) }) });
+      fixes.push({ agent: 'developer', key: 'fix-price-type-' + id, title: `صلحنا ثمن مسجل كنص: ${pname(p)}`, detail: { productId: id, before: { price: p.price } }, run: () => fs.set('products', id, { price: Number(p.price) }) });
     if (typeof p.stock === 'string' && /^\s*\d+\s*$/.test(p.stock))
-      fixes.push({ agent: 'product', key: 'fix-stock-type-' + id, title: `صلحنا مخزون مسجل كنص: ${pname(p)}`, detail: { productId: id, before: { stock: p.stock } }, run: () => fs.set('products', id, { stock: Number(p.stock) }) });
+      fixes.push({ agent: 'developer', key: 'fix-stock-type-' + id, title: `صلحنا مخزون مسجل كنص: ${pname(p)}`, detail: { productId: id, before: { stock: p.stock } }, run: () => fs.set('products', id, { stock: Number(p.stock) }) });
     else if (hasStock(p) && Number(p.stock) < 0)
-      fixes.push({ agent: 'product', key: 'fix-stock-neg-' + id, title: `صلحنا مخزون سالب: ${pname(p)}`, detail: { productId: id, before: { stock: p.stock } }, run: () => fs.set('products', id, { stock: 0 }) });
+      fixes.push({ agent: 'developer', key: 'fix-stock-neg-' + id, title: `صلحنا مخزون سالب: ${pname(p)}`, detail: { productId: id, before: { stock: p.stock } }, run: () => fs.set('products', id, { stock: 0 }) });
   }
   report.fixed = 0;
   for (const f of fixes.slice(0, 20)) {
@@ -306,21 +308,42 @@ async function runOnce(deps) {
 
   // 3) الوكلاء يشتغلو
   const found = analyze({ now, products, orders, health });
-  // 📣 رضا: أرقام Meta Ads الحقيقية (قراءة فقط، كتتجاوز إلا ما كاين توكن)
+  // 📣 سلمى: أرقام Meta Ads الحقيقية (قراءة فقط، كتتجاوز إلا ما كاين توكن)
   let meta = null;
-  if (fetchMeta && !isPaused('ads')) { try { meta = await fetchMeta(); } catch (e) { meta = { configured: true, ok: false, error: String(e.message || e).slice(0, 200) }; } }
+  if (fetchMeta && !isPaused('marketing')) { try { meta = await fetchMeta(); } catch (e) { meta = { configured: true, ok: false, error: String(e.message || e).slice(0, 200) }; } }
   const adsItems = analyzeAds(meta, { now, orders });
-  if (adsItems.length) found.ads = [...(found.ads || []), ...adsItems];
+  if (adsItems.length) found.marketing = [...(found.marketing || []), ...adsItems];
   report.meta = !meta || !meta.configured ? 'not_configured' : meta.ok ? 'ok' : 'error';
-  // ✍️ هدى: وصف منتج مكتوب بالذكاء الاصطناعي (كيتسنى موافقتك، ومن بعد كيتطبق بوحدو)
-  if (aiKey && !isPaused('product')) {
+  // ✍️ هاشم: وصف منتج مكتوب بالذكاء الاصطناعي (كيتسنى موافقتك، ومن بعد كيتطبق بوحدو)
+  if (aiKey && !isPaused('content')) {
     const weak = products.filter(p => p.name && String(p.desc || '').trim().length < 25 && !alreadyKey('desc-' + (p.id || p._id))).slice(0, 2);
     for (const p of weak) {
       const id = p.id || p._id;
       const txt = await askAI(`اكتب وصف قصير لمنتج ف متجر إكسسوارات الهاتف ف المغرب. 4 حتى 6 سطور، كل سطر كيبدا بـ "* " وإيموجي مناسب، بالعربية البسيطة. اعتمد غير على اسم المنتج والقسم، وما تخترعش مواصفات تقنية (أرقام، قوة، سعة، ضمان) إلا كانو مكتوبين ف الاسم. رجع الوصف فقط.\nاسم المنتج: ${p.name}\nالقسم: ${p.category || ''}`, aiKey);
-      if (txt && txt.length >= 20) (found.product = found.product || []).push({ type: 'set_desc', key: 'desc-' + id, productId: id, title: `وصف جديد مقترح: ${pname(p)}`, detail: { productId: id, before: p.desc || '', text: txt.slice(0, 1200) } });
+      if (txt && txt.length >= 20) (found.content = found.content || []).push({ type: 'set_desc', key: 'desc-' + id, productId: id, title: `وصف جديد مقترح: ${pname(p)}`, detail: { productId: id, before: p.desc || '', text: txt.slice(0, 1200) } });
     }
   }
+  // 📱 هاشم: منشور ديال اليوم (مسودة واجدة للنسخ) + أرقام الحسابات الحقيقية (قراءة فقط)
+  const today = new Date(now + HOUR).toISOString().slice(0, 10);
+  if (!isPaused('content')) {
+    if (!alreadyKey('post-' + today)) { const post = await makePost(products, orders, now, aiKey); if (post) (found.content = found.content || []).push({ type: 'draft', key: 'post-' + today, title: `منشور اليوم: ${pname(post.product)}`, detail: { productId: post.product.id || post.product._id, text: post.text, whatsapp: post.whatsapp } }); }
+    if (fetchSocial && !alreadyKey('social-' + today)) {
+      let so = null; try { so = await fetchSocial(); } catch (e) { so = null; }
+      const item = socialReport(so, today, meta); if (item) (found.content = found.content || []).push(item);
+    }
+  }
+  // 💡 سلمى: أفكار تسويقية كل نهار من الأرقام الحقيقية
+  if (aiKey && !isPaused('marketing') && !alreadyKey('ideas-' + today)) {
+    const t = await askAI(`عطيني 3 أفكار تسويقية قوية وساهلة التطبيق لهاد المتجر اليوم. كل فكرة: شنو نديرو، على أشمن منتج، وعلاش (بالأرقام). بلا تخفيض كيخسر وبلا أرقام مخترعة.\n${askContext({ now, products, orders, promos }, 'marketing')}\n${deepContext({ now, orders, products })}`, aiKey);
+    if (t && t.length >= 30) (found.marketing = found.marketing || []).push({ type: 'analysis', key: 'ideas-' + today, title: '3 أفكار تسويقية ديال اليوم', detail: { text: t.slice(0, 2000) } });
+  }
+  // 🛡️ أمين: فحص حماية حقيقي من برا (بحال أي واحد غريب كيجرب يدخل)
+  let guard = null;
+  if (fetchGuard && !isPaused('security')) {
+    try { guard = await fetchGuard(); } catch (e) { guard = null; }
+    for (const g of (guard || []).filter(x => x.ok === false)) (found.security = found.security || []).push({ type: 'alert', key: 'guard-' + g.id + '-' + today, title: g.bad, detail: { advice: g.fix } });
+  }
+  const CHECKED = checkedText({ now, products, orders, promos, health, guard });
   const CEO_KEY_SLOT = (new Date(now + HOUR).getUTCHours() < 12 ? 'am' : 'pm') + '-' + new Date(now + HOUR).toISOString().slice(0, 10);
   for (const a of AGENTS) {
     const t0 = Date.now();
@@ -329,21 +352,13 @@ async function runOnce(deps) {
     if (paused) { await fs.set('agent_status', a.id, { state: 'paused', updatedAt: now }); report.agents[a.id] = 'paused'; await log(a.id, 'run', 'skipped', 'موقوف من المدير'); continue; }
     try {
       let items = found[a.id] || [];
-      if (a.id === 'ceo') {
+      if (a.id === 'sales') {
         // تقرير صباحي/مسائي مرة وحدة لكل فترة
-        items = items.map(i => ({ ...i, key: 'ceo-' + CEO_KEY_SLOT }));
-        const r = items[0];
+        items = items.map(i => i.type === 'report' ? { ...i, key: 'ceo-' + CEO_KEY_SLOT } : i);
+        const r = items.find(i => i.type === 'report');
         if (r && !alreadyKey(r.key)) {
           const txt = await askAI(`أرقام المتجر آخر 7 أيام: ${JSON.stringify(r.detail)}. اكتب تقرير قصير (5 نقط): الوضع العام، أهم مشكل، أهم فرصة، وتوصية واحدة.`, aiKey);
           r.detail = { ...r.detail, summary: txt || 'تقرير بالأرقام (بلا ذكاء اصطناعي حاليا)' };
-        }
-      }
-      if (a.id === 'ads' && aiKey) {
-        for (const it of items) {
-          if (alreadyKey(it.key) || !it.detail || !it.detail.productId) continue;
-          const p = products.find(x => (x.id || x._id) === it.detail.productId); if (!p) continue;
-          const ad = await askAI(`اكتب نص إعلان إنستغرام قصير (4 سطور) بالدارجة المغربية لمنتج: ${p.name} بثمن ${p.price} درهم. زيد: التوصيل لجميع المدن، الدفع عند الاستلام، الرابط فالبيو. استعمل إيموجي. ما تخترعش مواصفات ولا تخفيضات.`, aiKey);
-          if (ad) it.detail = { ...it.detail, text: ad.slice(0, 800) };
         }
       }
       let created = 0;
@@ -355,9 +370,9 @@ async function runOnce(deps) {
         await fs.add('agent_tasks', { agent: a.id, type: kind, key: it.key, title: it.title, detail: it.detail, tier, status, createdAt: Date.now(), source: 'agent', ...(it.productId ? { productId: it.productId } : {}) });
         created++; report.created++;
       }
-      await fs.set('agent_status', a.id, { state: 'active', lastRun: now, lastOk: now, lastDurationMs: Date.now() - t0, lastFindings: items.length, lastCreated: created, lastError: '', updatedAt: now });
+      await fs.set('agent_status', a.id, { state: 'active', lastRun: now, lastOk: now, lastDurationMs: Date.now() - t0, lastFindings: items.length, lastCreated: created, lastNote: CHECKED[a.id], lastError: '', updatedAt: now });
       report.agents[a.id] = `ok:${items.length}/${created}`;
-      await log(a.id, 'run', 'ok', `فحص ${items.length} نقطة، أنشأ ${created} مهمة`, Date.now() - t0);
+      await log(a.id, 'run', 'ok', `${CHECKED[a.id]}${created ? ` • ${created} جديد` : ' • ما كاين جديد'}`, Date.now() - t0);
     } catch (e) {
       await fs.set('agent_status', a.id, { state: 'error', lastRun: now, lastError: String(e.message || e).slice(0, 200), updatedAt: now });
       report.agents[a.id] = 'error';
@@ -366,6 +381,117 @@ async function runOnce(deps) {
   }
   report.ms = Date.now() - started; report.openBefore = open.size;
   return report;
+}
+
+// ===== هاشم: منشور واجد من منتج حقيقي ف المخزون (كل نهار منتج آخر) =====
+async function makePost(products, orders, now, aiKey) {
+  const inStock = products.filter(p => p.name && Number(p.price) > 0 && !(hasStock(p) && Number(p.stock) <= 0));
+  if (!inStock.length) return null;
+  const sold = soldBy(realOf(orders).filter(o => now - (o.createdAt || 0) < 30 * DAY));
+  // الأكثر مبيعا هما الأولين، وكندورو عليهم نهار بنهار
+  const pool = inStock.slice().sort((a, b) => (sold[b.id] || 0) - (sold[a.id] || 0) || String(a.id).localeCompare(String(b.id))).slice(0, 12);
+  const product = pool[Math.floor(now / DAY) % pool.length];
+  const base = `${product.name}\n💰 الثمن: ${product.price} درهم\n🚚 التوصيل لجميع المدن • الدفع عند الاستلام`;
+  const txt = await askAI(`اكتب منشور قصير لإنستغرام وفيسبوك (4 حتى 6 سطور) بالدارجة المغربية على هاد المنتج. زيد: التوصيل لجميع المدن، الدفع عند الاستلام، الرابط فالبيو، و4 هاشتاغات. استعمل غير هاد المعلومات وما تخترع لا مواصفات لا تخفيضات لا ضمان. رجع النص فقط.\nالمنتج: ${product.name}\nالثمن: ${product.price} درهم\nالوصف: ${String(product.desc || '').slice(0, 400)}`, aiKey);
+  return { product, text: (txt && txt.length >= 20 ? txt : base + '\n🔗 الرابط فالبيو').slice(0, 1200), whatsapp: `السلام 👋 عندنا ف ELVON GROUPE:\n${base}\n🔗 ${SITE}` };
+}
+function socialReport(so, today, meta) {
+  const yt = so && so.yt && so.yt.ok ? so.yt : null;
+  const spend = meta && meta.ok && (meta.campaigns || []).length ? { total: +meta.campaigns.reduce((a, c) => a + c.spend, 0).toFixed(2), cur: meta.campaigns[0].currency || '' } : null;
+  if (!so || (!so.ig && !so.fb && !yt)) return null;
+  const parts = [so.ig && `إنستغرام ${so.ig.followers} متابع`, so.fb && `فيسبوك ${so.fb.followers}`, yt && `يوتيوب ${yt.subs}`].filter(Boolean);
+  const best = ((so.ig && so.ig.posts) || []).slice().sort((a, b) => (b.er || 0) - (a.er || 0))[0];
+  return { type: 'report', key: 'social-' + today, title: parts.join(' • '), detail: { ig: so.ig ? so.ig.followers : null, fb: so.fb ? so.fb.followers : null, yt: yt ? yt.subs : null, ytViews: yt ? yt.views : null, spend7: spend ? spend.total : null, cur: spend ? spend.cur : '', text: best ? `أحسن منشور ف الأخير: "${best.text.slice(0, 90)}" (${best.likes} إعجاب، ${best.comments} تعليق)` : '', url: best ? best.url : '' } };
+}
+async function fetchSocial() {
+  const S = require('./social.js'), meta = process.env.META_SOCIAL_TOKEN || process.env.META_ADS_TOKEN;
+  const [o, yt] = await Promise.all([meta ? S.overview().catch(() => null) : null, S.youtube().catch(() => null)]);
+  return { ...(o || {}), yt };
+}
+// شنو تراجع بصح ف هاد الدورة (كيبان ف بطاقة كل موظف)
+function checkedText({ now, products, orders, promos, health, guard }) {
+  const gOk = (guard || []).filter(g => g.ok).length, gAll = (guard || []).filter(g => g.ok !== null).length;
+  const real = realOf(orders), w = real.filter(o => now - (o.createdAt || 0) < 7 * DAY).length, site = (health || []).find(h => h.name === 'الموقع');
+  return {
+    marketing: `راجعات مبيعات ${products.length} منتج`,
+    sales: `راجع ${real.length} طلب (${w} ف 7 أيام) والمخزون`,
+    security: `${gAll ? `دوز ${gOk} من ${gAll} فحوصات الحماية • ` : ''}راجع ${real.length} طلب و${promos.filter(p => String(p._id).startsWith('DC_')).length} كود تخفيض`,
+    developer: site ? (site.ok ? `الموقع خدام (${(site.ms / 1000).toFixed(1)} ثانية)` : 'الموقع ما جاوبش') : 'راجع الموقع',
+    content: `راجع ${products.length} منتج باش يوجد المحتوى`,
+  };
+}
+
+// ===== سؤال/مهمة من المدير: الموظف كيجاوب من الأرقام الحقيقية (بلا أسماء وأرقام هواتف الزبناء) =====
+const ASK_ROLE = {
+  marketing: 'نتي سلمى، خبيرة تسويق قوية ف السوق المغربي. كتختاري المنتج على حساب المبيعات والمخزون والثمن، كتقترحي عروض ما كتخسرش (هدية، باك، توصيل فابور من مبلغ معين) قبل التخفيض، وكل فكرة فيها: شنو نديرو، لمن، الجملة ديال الإشهار، وكيفاش نعرفو واش نجحات.',
+  sales: 'نتا ياسين، خبير مبيعات قوي. كتقارن الفترات، كتلقى فين كيضيع البيع (زيارة، سلة، طلب، تأكيد، توصيل)، وكتعطي الخطوات مرتبين: اللي كيجيب الفلوس دغيا هو الأول.',
+  security: 'نتا أمين، خبير حماية المتاجر. كتقيم الخطر (عالي، متوسط، ضعيف)، كتشرح العلامة اللي بانت ليك، وكتعطي الخطوة اللي خاص تتدار دابا. ما كتخوفش المدير بلا دليل.',
+  content: 'نتا هاشم، خبير محتوى وسوشيال ميديا. كتكتب نصوص واجدة للنسخ وسيناريوهات قصار: أول 3 ثواني قوية، المشاهد، الكتابة على الشاشة، والنص ديال المنشور. ملي كيعطيك المدير ميساج ديال زبون، كتب غير الجواب المؤدب اللي يتصيفط ليه.',
+};
+// المعطيات الزايدة للجواب الذكي: مقارنة، مدن، سلة، مسار الزوار
+function deepContext({ now, orders, products, sessions }) {
+  const real = realOf(orders).filter(o => o.createdAt), pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+  const a = real.filter(o => inWin(o, now - 7 * DAY, now)), b = real.filter(o => inWin(o, now - 14 * DAY, now - 7 * DAY)), m = real.filter(o => now - o.createdAt < 30 * DAY);
+  const count = (l, f) => Object.entries(l.reduce((t, x) => { const k = f(x); if (k) t[k] = (t[k] || 0) + 1; return t; }, {})).sort((x, y) => y[1] - x[1]);
+  const sold = soldBy(m), paid = m.filter(o => o.status === PAID);
+  const out = [
+    `هاد 7 أيام ضد 7 اللي قبل: طلبات ${a.length} ضد ${b.length}، مداخيل ${mad(sumDelivered(a))} ضد ${mad(sumDelivered(b))}، إلغاء ${pct(a.filter(o => o.status === CANCEL).length, a.length)} ضد ${pct(b.filter(o => o.status === CANCEL).length, b.length)}`,
+    `معدل السلة ف 30 يوم: ${paid.length ? mad(sumDelivered(paid) / paid.length) : 'ما كايناش'}`,
+    `المدن (30 يوم): ${count(m, o => String(o.city || '').trim().slice(0, 25)).slice(0, 5).map(([k, n]) => `${k} ${n}`).join('، ') || 'ما كايناش'}`,
+    `الساعات اللي كيطلبو فيها: ${count(m, o => new Date(o.createdAt + HOUR).getUTCHours() + 'h').slice(0, 4).map(([k, n]) => `${k} (${n})`).join('، ') || 'ما كايناش'}`,
+    `مخزون بزاف وما تباعش ف 30 يوم: ${products.filter(p => Number(p.stock) >= 10 && !sold[p.id]).slice(0, 6).map(p => String(p.name).slice(0, 35)).join('، ') || 'حتى واحد'}`,
+  ];
+  if (sessions && sessions.length) {
+    const n = (f) => sessions.filter(f).length;
+    out.push(`الزوار ف 7 أيام${sessions.length >= 1000 ? ' (عينة)' : ''}: ${sessions.length} زيارة، ${n(x => x.stage >= 1)} حطو ف السلة، ${n(x => x.stage >= 2)} بداو الطلب، ${n(x => x.stage >= 3)} كملو. منين جاو: ${count(sessions, x => String(x.src || 'direct').split(':')[0].slice(0, 20)).slice(0, 5).map(([k, v]) => `${k} ${v}`).join('، ')}`);
+  }
+  return out.join('\n');
+}
+function askContext({ now, products, orders, promos }, agent) {
+  const real = realOf(orders), sum = (d) => { const l = real.filter(o => now - (o.createdAt || 0) < d * DAY); return `${d} يوم: ${l.length} طلب، ${l.filter(o => o.status === PAID).length} توصلو، ${l.filter(o => o.status === CANCEL).length} ملغاة، مداخيل ${mad(sumDelivered(l))}`; };
+  const sold = soldBy(real.filter(o => now - (o.createdAt || 0) < 30 * DAY));
+  const list = products.slice().sort((a, b) => (sold[b.id] || 0) - (sold[a.id] || 0)).slice(0, 40).map(p => `- ${String(p.name).slice(0, 60)} | ${p.price} درهم | مخزون ${hasStock(p) ? p.stock : 'غير مسجل'} | تباع ${sold[p.id] || 0} ف 30 يوم`).join('\n');
+  let extra = '';
+  if (agent === 'security') {
+    const f = analyze({ now, products, orders }).security || [];
+    extra = `\nتنبيهات الحماية دابا: ${f.map(x => x.title).join(' • ') || 'حتى واحد'}\nأكواد التخفيض الخدامة: ${promos.filter(p => String(p._id).startsWith('DC_') && p.active === true).map(p => `${String(p._id).slice(3)} -${p.percent || '?'}%`).join('، ') || 'حتى واحد'}`;
+  }
+  return `${sum(1)}\n${sum(7)}\n${sum(30)}\nطلبات جديدة كتسنى: ${real.filter(o => o.status === 'جديد').length}\nالمنتجات (${products.length}):\n${list}${extra}`;
+}
+async function ask(deps, agent, text, more) {
+  const q = String(text || '').trim().slice(0, 500);
+  if (!ASK_ROLE[agent]) return { ok: false, error: 'الموظف ما كاينش' };
+  if (q.length < 4) return { ok: false, error: 'كتب شنو بغيتي' };
+  const { now, fs, llm } = deps;
+  const [products, orders, promos, tasks] = await Promise.all([fs.list('products'), fs.list('orders'), fs.list('promos').catch(() => []), recentTasks(fs, now).catch(() => [])]);
+  const sessions = await fs.where('sessions', 't0', 'GREATER_THAN', now - 7 * DAY).catch(() => []);
+  const talk = tasks.filter(t => t.agent === agent && t.type === 'answer').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 3).reverse().map(t => `المدير: ${t.title}\nالجواب: ${String((t.detail && t.detail.text) || '').slice(0, 500)}`).join('\n');
+  const lastOf = (k) => tasks.filter(t => String(t.key || '').startsWith(k)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0];
+  const so = lastOf('social-'), ads = lastOf('ads-meta-20');
+  const nums = `\nالحسابات: ${so ? so.title + (so.detail && so.detail.text ? ' • ' + so.detail.text : '') : 'الأرقام ما متوفراش'} • تيكتوك: ما مربوطش\nالإعلانات: ${ads ? ads.title : 'الأرقام ما متوفراش'}`;
+  const sys = `${ASK_ROLE[agent]} المتجر: ELVON GROUPE، إكسسوارات الهاتف، طنجة، التوصيل لجميع مدن المغرب والدفع عند الاستلام. جاوب بالدارجة المغربية البسيطة وبالحروف العربية، بدا بالجواب المباشر، ومن بعد حتى 3 خطوات عملية بالأرقام ديالهم. حتى 12 سطر، نص عادي بلا جداول وبلا نجوم. إلا الأرقام قلال بزاف باش نحكمو، قولها. استعمل غير الأرقام والمعلومات اللي كاينين ف المعطيات. إلا شي معلومة ما كايناش قول ما كايناش. ما تقولش بلي درتي ولا نشرتي ولا بدلتي شي حاجة: نتا كتجاوب وكتوجد النصوص، والتنفيذ كيديرو المدير.`;
+  const out = String(await llm(sys, `المعطيات ديال المتجر دابا:\n${askContext({ now, products, orders, promos }, agent)}\n${deepContext({ now, orders, products, sessions })}${nums}${talk ? '\n\nشنو دار بيناتكم من قبل:\n' + talk : ''}${more ? '\n\nمعلومات زايدة من اللوحة:\n' + String(more).slice(0, 2000) : ''}\n\nطلب المدير: ${q}`)).replace(/<think>[\s\S]*?<\/think>/g, '').trim().slice(0, 3000);
+  if (!out) return { ok: false, error: 'الذكاء الاصطناعي ما جاوبش، عاود من بعد شوية' };
+  await fs.add('agent_tasks', { agent, type: 'answer', key: 'ask-' + now, title: q, detail: { text: out }, tier: 'auto', status: 'done', createdAt: now, source: 'manual' });
+  return { ok: true, text: out };
+}
+
+// ===== فحوصات الحماية: كنجربو من برا بلا دخول، خاص كلشي يترفض =====
+const SECRET_RE = /(gsk_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|EAA[A-Za-z0-9]{60,}|-----BEGIN [A-Z ]*PRIVATE KEY)/;
+async function fetchGuard() {
+  const get = (u) => fetch(u, { signal: AbortSignal.timeout(8000) });
+  // ok: true مزيان، false مشكل، null ما قدرناش نفحصو (ما كنعطيوش تنبيه كاذب)
+  const t = async (id, bad, fix, fn) => { try { return { id, bad, fix, ok: await fn() }; } catch (e) { return { id, bad, fix, ok: null }; } };
+  const closed = (col) => async () => { const r = await get(`${BASE}/${col}?pageSize=1`); return r.status === 200 ? false : (r.status === 401 || r.status === 403) ? true : null; };
+  const page = await get(SITE).then(async r => ({ h: r.headers, body: await r.text(), ok: r.ok })).catch(() => null);
+  return Promise.all([
+    t('orders', 'خطير: الطلبات ديال الزبناء كيتقراو بلا دخول', 'صلح قواعد Firestore ديال orders دابا', closed('orders')),
+    t('config', 'خطير: إعدادات الفريق كيتقراو بلا دخول', 'صلح قواعد Firestore ديال agent_config', closed('agent_config')),
+    t('sessions', 'معطيات الزوار كيتقراو بلا دخول', 'صلح قواعد Firestore ديال sessions', closed('sessions')),
+    t('env', 'خطير: ملف الأسرار .env باين ف الموقع', 'حيد الملف وبدل كاع المفاتيح', async () => { const r = await get(SITE + '.env'); return !(r.status === 200 && /^[A-Z_]+=/m.test(await r.text())); }),
+    t('leak', 'خطير: كاين مفتاح سري ف الكود ديال الموقع', 'بدل المفتاح دابا وحيدو من الكود', async () => page && page.ok ? !SECRET_RE.test(page.body) : null),
+    t('headers', 'ناقصين شي حمايات ف المتصفح (security headers)', 'زيد HSTS وnosniff وX-Frame-Options ف vercel.json', async () => page && page.ok ? ['strict-transport-security', 'x-content-type-options', 'x-frame-options'].every(k => page.h.get(k)) : null),
+  ]);
 }
 
 async function fetchHealth() {
@@ -377,15 +503,30 @@ async function fetchHealth() {
   }));
 }
 
+const ORIGINS = ['https://elvon-marketing.vercel.app', 'https://elvon-store.vercel.app', 'https://elvon-groupe.vercel.app', 'https://elvonstore-lang.github.io'];
+const MIN_GAP = 2 * 60e3; // ما كنعاودوش الدورة إلا يلاه دازت
 module.exports = async (req, res) => {
+  const origin = String(req.headers.origin || '').replace(/\/+$/, '');
+  res.setHeader('Access-Control-Allow-Origin', ORIGINS.includes(origin) ? origin : ORIGINS[0]); res.setHeader('Vary', 'Origin');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('Cache-Control', 'no-store');
-  const secret = process.env.AGENTS_CRON_SECRET || '';
-  if (req.method !== 'POST' || !secret || (req.headers.authorization || '') !== `Bearer ${secret}`) return res.status(401).json({ ok: false, error: 'unauthorized' });
+  if (req.method === 'OPTIONS') return res.status(204).end();
+  const secret = process.env.AGENTS_CRON_SECRET || '', bearer = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  const cron = !!secret && bearer === secret;
+  // جوج طرق: الجدولة (بالسر) ولا المدير من لوحة التحكم (بالدخول ديالو)
+  if (req.method !== 'POST' || !bearer || !(cron || await require('./dev.js').verifyAdmin(bearer))) return res.status(401).json({ ok: false, error: 'unauthorized' });
+  let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } } b = b || {};
   let sa;
   try { sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON || ''); } catch (e) { sa = null; }
   if (!sa || !sa.private_key) return res.status(503).json({ ok: false, error: 'FIREBASE_SERVICE_ACCOUNT_JSON غير مضبوط ف Vercel' });
   try {
-    const report = await runOnce({ now: Date.now(), fs: makeFs(sa), sa, aiKey: process.env.GROQ_API_KEY || '', fetchHealth, fetchMeta: () => fetchMetaInsights(process.env) });
+    const now = Date.now(), fs = makeFs(sa);
+    if (!cron && b.action === 'ask') return res.status(200).json(await ask({ now, fs, llm: require('./dev.js').llm }, String(b.agent || ''), b.text, b.more));
+    if (!cron) {
+      const last = Math.max(0, ...(await fs.list('agent_status')).map(x => Number(x.lastRun) || 0));
+      if (now - last < MIN_GAP) return res.status(200).json({ ok: true, skipped: true });
+    }
+    const report = await runOnce({ now, fs, aiKey: process.env.GROQ_API_KEY || '', fetchHealth, fetchMeta: () => fetchMetaInsights(process.env), fetchGuard, fetchSocial });
     return res.status(200).json({ ok: true, ...report });
   } catch (e) {
     return res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 300) });
@@ -396,3 +537,5 @@ module.exports.analyze = analyze;
 module.exports.analyzeAds = analyzeAds;
 module.exports.fetchMetaInsights = fetchMetaInsights;
 module.exports.AGENTS = AGENTS;
+module.exports.ask = ask;
+module.exports.fetchGuard = fetchGuard;

@@ -1,10 +1,11 @@
-# ELVON AI Company: تشغيل الفريق كل 30 دقيقة (حتى والمتصفح مسدود)
+# ELVON AI: الفريق كيراجع المتجر كل ساعة، 24/24 (حتى والمتصفح مسدود)
+# GitHub كيأخر المواعيد بالسوايع، داكشي علاش كل تشغيلة كتبقى خدامة ~5 سوايع ونص وكتراجع كل ساعة، واللي من بعدها كتشد بلاصتها.
 # المطلوب ف GitHub: Settings → Secrets and variables → Actions → New repository secret
 #   الاسم: AGENTS_CRON_SECRET  (نفس القيمة اللي ف Vercel)
 name: ELVON AI agents
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '7,37 * * * *'
   workflow_dispatch: {}
 concurrency:
   group: elvon-agents
@@ -15,21 +16,27 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 350
     steps:
-      - name: تشغيل وكلاء ELVON
+      - name: تشغيل فريق ELVON
         env:
           SECRET: ${{ secrets.AGENTS_CRON_SECRET }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
           if [ -z "$SECRET" ]; then echo "AGENTS_CRON_SECRET ماكاينش بعد: الجدولة متوقفة مؤقتا (ماكاينش خطأ)"; exit 0; fi
-          CODE=$(curl -sS -m 240 -X POST "https://elvon-store.vercel.app/api/agents" -H "Authorization: Bearer $SECRET" -o out.json -w "%{http_code}")
-          echo "HTTP $CODE"; cat out.json; echo
-          if [ "$CODE" = "401" ]; then echo "السر ف GitHub ماشي بحال اللي ف Vercel، ولا Vercel ما دارش Redeploy"; fi
-          # 🔧 ماهر: إلا الموقع طايح، كنعاودو ننشروه (GitHub Pages) أوتوماتيكيا
-          if grep -q '"siteDown":true' out.json; then
-            echo "الموقع طايح: كنعاودو ننشروه"
-            curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/pages/builds" || true
-          fi
-          grep -q '"ok":true' out.json || { echo "فشل التشغيل"; exit 1; }
+          OK=0
+          for i in 1 2 3 4 5 6; do
+            rm -f out.json
+            CODE=$(curl -sS -m 240 -X POST "https://elvon-store.vercel.app/api/agents" -H "Authorization: Bearer $SECRET" -o out.json -w "%{http_code}" || true)
+            echo "مراجعة $i: HTTP $CODE"; cat out.json 2>/dev/null || true; echo
+            if [ "$CODE" = "401" ]; then echo "السر ف GitHub ماشي بحال اللي ف Vercel، ولا Vercel ما دارش Redeploy"; exit 1; fi
+            if grep -q '"ok":true' out.json 2>/dev/null; then OK=1; fi
+            # 🔧 ماهر: إلا الموقع طايح، كنعاودو ننشروه (GitHub Pages) أوتوماتيكيا
+            if grep -q '"siteDown":true' out.json 2>/dev/null; then
+              echo "الموقع طايح: كنعاودو ننشروه"
+              curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/pages/builds" || true
+            fi
+            if [ "$i" -lt 6 ]; then sleep 3600; fi
+          done
+          [ "$OK" = 1 ] || { echo "فشل التشغيل"; exit 1; }
