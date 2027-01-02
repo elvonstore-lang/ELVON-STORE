@@ -25,7 +25,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.pathname.endsWith('/marketing.html')) return;
+  if (/\/marketing(\.html)?$/.test(url.pathname)) return;
   if (req.mode === 'navigate' && url.origin === self.location.origin) {
     e.respondWith(networkFirst(req));
     return;
